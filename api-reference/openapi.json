@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.5.9",
-    "x-darpan-contract-version": 6,
-    "description": "Public copy of the darpan v3.5.9 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "version": "3.6.0",
+    "x-darpan-contract-version": 7,
+    "description": "Public copy of the darpan v3.6.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -510,9 +510,6 @@
                     "$ref": "#/components/schemas/RunAutomationNowRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/RunGenericDiffRequest"
-                  },
-                  {
                     "$ref": "#/components/schemas/RunReconciliationRequest"
                   },
                   {
@@ -591,9 +588,6 @@
                     "$ref": "#/components/schemas/DeleteTenantChatSpaceRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/GetLlmSettingsRequest"
-                  },
-                  {
                     "$ref": "#/components/schemas/GetNotificationRoutesRequest"
                   },
                   {
@@ -609,22 +603,13 @@
                     "$ref": "#/components/schemas/ListNsAuthConfigsRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/ListNsRestletConfigsRequest"
-                  },
-                  {
                     "$ref": "#/components/schemas/ListSftpServersRequest"
                   },
                   {
                     "$ref": "#/components/schemas/ListTenantChatSpacesRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/SaveLlmSettingsRequest"
-                  },
-                  {
                     "$ref": "#/components/schemas/SaveNsAuthConfigRequest"
-                  },
-                  {
-                    "$ref": "#/components/schemas/SaveNsRestletConfigRequest"
                   },
                   {
                     "$ref": "#/components/schemas/SaveSftpServerRequest"
@@ -918,7 +903,6 @@
                     "facade.ReconciliationFacadeServices.resume#Automation": "#/components/schemas/ResumeAutomationRequest",
                     "facade.ReconciliationFacadeServices.retry#AutomationExecutionFromExtracts": "#/components/schemas/RetryAutomationExecutionFromExtractsRequest",
                     "facade.ReconciliationFacadeServices.run#AutomationNow": "#/components/schemas/RunAutomationNowRequest",
-                    "facade.ReconciliationFacadeServices.run#GenericDiff": "#/components/schemas/RunGenericDiffRequest",
                     "facade.ReconciliationFacadeServices.run#Reconciliation": "#/components/schemas/RunReconciliationRequest",
                     "facade.ReconciliationFacadeServices.run#SavedRunDiff": "#/components/schemas/RunSavedRunDiffRequest",
                     "facade.ReconciliationFacadeServices.save#Automation": "#/components/schemas/SaveAutomationRequest",
@@ -945,18 +929,14 @@
                     "facade.SearchFacadeServices.search#NavigationTargets": "#/components/schemas/SearchNavigationTargetsRequest",
                     "facade.SettingsFacadeServices.delete#NsAuthConfig": "#/components/schemas/DeleteNsAuthConfigRequest",
                     "facade.SettingsFacadeServices.delete#TenantChatSpace": "#/components/schemas/DeleteTenantChatSpaceRequest",
-                    "facade.SettingsFacadeServices.get#LlmSettings": "#/components/schemas/GetLlmSettingsRequest",
                     "facade.SettingsFacadeServices.get#NotificationRoutes": "#/components/schemas/GetNotificationRoutesRequest",
                     "facade.SettingsFacadeServices.get#TenantSettings": "#/components/schemas/GetTenantSettingsRequest",
                     "facade.SettingsFacadeServices.get#UserNotificationDefault": "#/components/schemas/GetUserNotificationDefaultRequest",
                     "facade.SettingsFacadeServices.list#EnumOptions": "#/components/schemas/ListEnumOptionsRequest",
                     "facade.SettingsFacadeServices.list#NsAuthConfigs": "#/components/schemas/ListNsAuthConfigsRequest",
-                    "facade.SettingsFacadeServices.list#NsRestletConfigs": "#/components/schemas/ListNsRestletConfigsRequest",
                     "facade.SettingsFacadeServices.list#SftpServers": "#/components/schemas/ListSftpServersRequest",
                     "facade.SettingsFacadeServices.list#TenantChatSpaces": "#/components/schemas/ListTenantChatSpacesRequest",
-                    "facade.SettingsFacadeServices.save#LlmSettings": "#/components/schemas/SaveLlmSettingsRequest",
                     "facade.SettingsFacadeServices.save#NsAuthConfig": "#/components/schemas/SaveNsAuthConfigRequest",
-                    "facade.SettingsFacadeServices.save#NsRestletConfig": "#/components/schemas/SaveNsRestletConfigRequest",
                     "facade.SettingsFacadeServices.save#SftpServer": "#/components/schemas/SaveSftpServerRequest",
                     "facade.SettingsFacadeServices.save#TenantChatSpace": "#/components/schemas/SaveTenantChatSpaceRequest",
                     "facade.SettingsFacadeServices.save#TenantSettings": "#/components/schemas/SaveTenantSettingsRequest",
@@ -1502,9 +1482,6 @@
                       "$ref": "#/components/schemas/RunAutomationNowResponse"
                     },
                     {
-                      "$ref": "#/components/schemas/RunGenericDiffResponse"
-                    },
-                    {
                       "$ref": "#/components/schemas/RunReconciliationResponse"
                     },
                     {
@@ -1583,9 +1560,6 @@
                       "$ref": "#/components/schemas/DeleteTenantChatSpaceResponse"
                     },
                     {
-                      "$ref": "#/components/schemas/GetLlmSettingsResponse"
-                    },
-                    {
                       "$ref": "#/components/schemas/GetNotificationRoutesResponse"
                     },
                     {
@@ -1601,22 +1575,13 @@
                       "$ref": "#/components/schemas/ListNsAuthConfigsResponse"
                     },
                     {
-                      "$ref": "#/components/schemas/ListNsRestletConfigsResponse"
-                    },
-                    {
                       "$ref": "#/components/schemas/ListSftpServersResponse"
                     },
                     {
                       "$ref": "#/components/schemas/ListTenantChatSpacesResponse"
                     },
                     {
-                      "$ref": "#/components/schemas/SaveLlmSettingsResponse"
-                    },
-                    {
                       "$ref": "#/components/schemas/SaveNsAuthConfigResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/SaveNsRestletConfigResponse"
                     },
                     {
                       "$ref": "#/components/schemas/SaveSftpServerResponse"
@@ -1926,7 +1891,8 @@
         "type": "object",
         "properties": {
           "proposal": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -2081,7 +2047,7 @@
             "description": "Only tickets in this status."
           }
         },
-        "description": "The active tenant's tickets, newest first."
+        "description": "The active tenant's tickets, newest first. Editors and admins only (OC161, Aditi 2026-11-28): a ticket\n            holds another person's words from their agent chat."
       },
       "ListBrainChangeTicketsResult": {
         "type": "object",
@@ -2171,13 +2137,16 @@
             "type": "string"
           },
           "before": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "after": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "backtest": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "status": {
             "type": "string"
@@ -2255,10 +2224,12 @@
             "description": "EXCLUSION_FILTER, STATEMENT_NARROWING, EXPECTED_CAUSES, FIX_TEXT, CONCLUSION_ROWS, AUDIT_SETTINGS, ADD_STATEMENT, ADD_CHECK, STATEMENT_EDIT or REASON_PRIORITY."
           },
           "target": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "after": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "personWords": {
             "type": "string",
@@ -2304,7 +2275,8 @@
             "items": {}
           },
           "backtest": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -2720,10 +2692,12 @@
         "properties": {
           "byCause": {
             "type": "object",
+            "additionalProperties": true,
             "description": "Count of the check's other findings by conclusion code."
           },
           "byState": {
             "type": "object",
+            "additionalProperties": true,
             "description": "Count of the check's other findings by state."
           },
           "sameCause": {
@@ -2814,22 +2788,27 @@
         "properties": {
           "audit": {
             "type": "object",
+            "additionalProperties": true,
             "description": "[name]."
           },
           "schedule": {
             "type": "object",
+            "additionalProperties": true,
             "description": "[active, time, timeZone]."
           },
           "statement": {
             "type": "object",
+            "additionalProperties": true,
             "description": "[code, text] of the finding's statement."
           },
           "check": {
             "type": "object",
+            "additionalProperties": true,
             "description": "[id, label] of the finding's check."
           },
           "run": {
             "type": "object",
+            "additionalProperties": true,
             "description": "[savedRunId, sides]; empty when the check has no run."
           }
         }
@@ -3104,10 +3083,12 @@
           },
           "queryProposal": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{proposal: {queryName, description, readSpecJson, scriptBody, readText}, preview} or empty."
           },
           "question": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{text, options, from} when the agent needs the person's answer."
           },
           "masked": {
@@ -3233,6 +3214,7 @@
           },
           "question": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{text, options, from} when the agent needs the person's answer."
           },
           "masked": {
@@ -3478,6 +3460,7 @@
           },
           "acknowledgement": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{note, by: {id, label}, at, remindOn, reminded}"
           }
         }
@@ -3589,6 +3572,7 @@
           },
           "statement": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{id, code, text, active, checks}, as get#AuditSettings lists\n                it."
           }
         }
@@ -3690,6 +3674,7 @@
           },
           "audit": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{id, name, period}, as get#Audits lists it."
           }
         }
@@ -3895,8 +3880,8 @@
           "extracts": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -3992,7 +3977,8 @@
             }
           },
           "options": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -4088,7 +4074,8 @@
             }
           },
           "finding": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -4304,8 +4291,8 @@
           "findings": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -4403,6 +4390,7 @@
           },
           "progress": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{checks: configured checks, asOf (server time of this answer), activeChecks, active: [{run,\n                checks: [check codes], state: running | queued, attempt, retryAt, stage, progressPercent, elapsedMs,\n                usualDurationMs (a past successful run over a window as long; absent when none), health: healthy | slow |\n                stuck, healthReason, steps: [{stage, status: running | done | failed, records (so far while running),\n                startedDate, completedDate, movedDate (a read's last page heartbeat; absent for reads that never heartbeat), system (extract steps: the system\n                that side reads), expectedRecords (extract steps: the page count the same read heartbeated on this automation's\n                last successful run, metricsJson.readCount)}] in run\n                order (DAR-BE-173), limits ({hotwaxSharePct, netsuiteSerial} while a peak period limits the tenant's reads;\n                DAR-BE-350)}]}"
           }
         }
@@ -4508,6 +4496,7 @@
           },
           "report": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{reportDate, period, totals, groups, flags}"
           }
         }
@@ -4734,7 +4723,8 @@
             }
           },
           "report": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -4831,6 +4821,7 @@
           },
           "settings": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{audit: {id, name, period}, peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed (some check's automation is off the audit's schedule; saving puts it on), automations,\n                checksWithoutRun}, statements: [{id, code, text, active, priority (P0, P1, P2 or KNOWN; a statement with no level\n                reads P2), checks: [{id, label, savedRunId, runName}], reasons (DAR-BE-348: the conclusions its checks' runs can\n                reach, hidden ones left out, and any it holds a level for): [{conclusion (enumId), label, priority (its own level,\n                or null: the statement's), closes (all: expected on every check that reaches it, so it closes every finding and\n                takes no level; some; none), closesOn, checks (how many of the statement's checks reach it)}]}],\n                runEmail: {active, alsoSendTo: [address], members (how many accounts receive it by default: current tenant\n                members and Darpan admins), admins (how many of those are Darpan admins), chatSpaceId or null, canEdit (the caller\n                is a tenant admin; others see it read-only)} (DAR-BE-207:\n                the update emailed after each run to the members and admins, plus alsoSendTo)}"
           }
         }
@@ -5038,7 +5029,8 @@
             }
           },
           "removedCheck": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -5272,8 +5264,8 @@
           "runs": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "[{automationId, savedRunId, submitted, queued, error}]; queued: the\n                run waits for a free slot (DAR-BE-143) and starts on its own."
           }
@@ -5346,7 +5338,8 @@
             "type": "string"
           },
           "check": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "statements": {
             "type": "array",
@@ -5379,7 +5372,8 @@
             }
           },
           "savedCheck": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -5457,25 +5451,27 @@
           "statements": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "[{id, text, active, priority}], only those that changed, a field\n                left out keeps its value. priority: P0, P1, P2 or KNOWN; null clears it (reads P2)."
           },
           "reasons": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-BE-348. [{statement (its id), conclusion (enumId), priority}]: a\n                reason's own level, P0, P1, P2 or KNOWN; null deletes it, and the reason takes the statement's. A reason that\n                closes on every check of its statement takes no level: the save is refused."
           },
           "schedule": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{active, time HH:mm, timeZone}; absent keeps it, a field left out\n                keeps its value."
           },
           "runEmail": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-BE-207. {active (false stops the run email for this audit),\n                alsoSendTo: [addresses sent to as well as the tenant's members], chatSpaceId (the tenant's chat space for a\n                summary card; blank for none)}; absent keeps it, a field left out keeps its value. Any address that is not one\n                refuses the save. Needs tenant admin rights for the active tenant (a Darpan admin has them): without them a\n                save carrying runEmail is refused whole. Every change is kept in EntityAuditLog."
           }
         },
@@ -5504,6 +5500,7 @@
           },
           "settings": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{audit: {id, name, period}, peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed, automations, checksWithoutRun}, statements: [{id, code, text, active, priority, checks: [{id, label,\n                savedRunId, runName}], reasons: [{conclusion, label, priority, closes, closesOn, checks}]}], runEmail: {active, alsoSendTo, members, admins, chatSpaceId, canEdit}}"
           }
         }
@@ -5605,6 +5602,7 @@
           },
           "feedback": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{feedbackId, note, sentAt, by: {id, label}}"
           }
         }
@@ -5709,6 +5707,7 @@
           },
           "acknowledgement": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{note, by: {id, label}, at, remindOn, reminded}"
           }
         }
@@ -5996,13 +5995,8 @@
       },
       "BeginPasskeyFirstSignInParams": {
         "type": "object",
-        "properties": {
-          "username": {
-            "type": "string",
-            "description": "Optional: the username or email typed first."
-          }
-        },
-        "description": "DAR-BE-301. Start a sign-in with a passkey alone (no password). Request options for\n            navigator.credentials.get() and a challengeToken for finish#PasskeyFirstSignIn. With a username, allowCredentials\n            lists that account's passkeys, and for a username that names no account with a passkey one decoy credential\n            (the same for the same username, which no authenticator holds); with no username it is empty and the browser\n            offers its own passkeys for this site. The answer never says whether the username exists. At most 10 begins a minute from one address (TOO_MANY_ATTEMPTS)."
+        "properties": {},
+        "description": "DAR-BE-301. Start a sign-in with a passkey alone (no password). Request options for\n            navigator.credentials.get() and a challengeToken for finish#PasskeyFirstSignIn. Discoverable only (DAR-OPS-029 OC77,\n            Aditi 2026-11-28): allowCredentials is always empty and no account is read, so the browser offers its own passkeys\n            for this site and every begin answers alike. At most 10 begins a minute from one address (TOO_MANY_ATTEMPTS)."
       },
       "BeginPasskeyFirstSignInResult": {
         "type": "object",
@@ -6035,7 +6029,7 @@
           },
           "publicKeyOptions": {
             "type": "string",
-            "description": "PublicKeyCredentialRequestOptionsJSON: {challenge, rpId, timeout, allowCredentials[{type, id,\n                    transports}], userVerification: \"required\"}."
+            "description": "PublicKeyCredentialRequestOptionsJSON: {challenge, rpId, timeout, allowCredentials: [],\n                    userVerification: \"required\"}."
           },
           "expiresInSeconds": {
             "type": "integer",
@@ -10573,6 +10567,7 @@
           },
           "access": {
             "type": "object",
+            "additionalProperties": true,
             "description": "tenantUserGroupId, tenantLabel, state, thruDate, lifetimeDays, canUseCli (the CLI is on in some tenant: what approve#CliLogin checks), request (requestId, statusId, reason, requestedDate, decidedDate, decisionNote) or null. Null with no active tenant."
           }
         }
@@ -10670,6 +10665,7 @@
           },
           "request": {
             "type": "object",
+            "additionalProperties": true,
             "description": "requestId, statusId, reason, requestedDate."
           }
         }
@@ -11620,7 +11616,7 @@
         "properties": {
           "configTypeEnumId": {
             "type": "string",
-            "description": "SCFG_HOTWAX_OMS, SCFG_SHOPIFY_AUTH,\n                SCFG_NS_AUTH, or SCFG_NS_RESTLET."
+            "description": "SCFG_HOTWAX_OMS, SCFG_SHOPIFY_AUTH\n                or SCFG_NS_AUTH."
           },
           "configId": {
             "type": "string",
@@ -12396,7 +12392,8 @@
             }
           },
           "schema": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "code": {
             "type": "string"
@@ -12644,7 +12641,8 @@
             "type": "string"
           },
           "variables": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -12666,7 +12664,8 @@
             }
           },
           "data": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "rowCount": {
             "type": "integer",
@@ -12809,6 +12808,10 @@
           "errors": {
             "type": "array",
             "items": {}
+          },
+          "reason": {
+            "type": "string",
+            "description": "DAR-OPS-029 S40c (C4): with ok false, HEADERS_NOT_CARRIED when the edit moved the base\n                URL or auth type, left the custom headers blank, and the config stores headers: nothing was saved; send the\n                headers again, or {} to remove them. Blank on every other answer."
           },
           "savedOmsRestSourceConfig": {
             "type": "object",
@@ -13203,6 +13206,7 @@
         "properties": {
           "search": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{value, idNorm, records: [{systemCode, systemEnumId, connectionId, recordKind, recordKey, ids: [{fieldPath, idRaw, role}], foundBy, indexedAt}], capped, cappedReason}"
           }
         }
@@ -14410,6 +14414,7 @@
         "properties": {
           "lookup": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{value, records: [{systemCode, systemEnumId, connectionId, recordKind, recordKey, ids, foundBy, indexedAt}], findings, notSeen, capped, cappedReason}"
           }
         }
@@ -14511,15 +14516,15 @@
           "recordTypes": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "stages": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "sampleSize": {
@@ -14638,15 +14643,15 @@
           "fields": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "values": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -14729,7 +14734,8 @@
             }
           },
           "options": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -14824,7 +14830,8 @@
             }
           },
           "query": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -15205,7 +15212,8 @@
             }
           },
           "preview": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -15520,7 +15528,8 @@
             }
           },
           "savedQuery": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -16981,12 +16990,6 @@
                     "systemMessageRemoteLabel": {
                       "type": "string"
                     },
-                    "nsRestletConfigId": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigLabel": {
-                      "type": "string"
-                    },
                     "sourceConfigId": {
                       "type": "string"
                     },
@@ -17225,7 +17228,8 @@
             "type": "string"
           },
           "file1NsRestletConfigId": {
-            "type": "string"
+            "type": "string",
+            "description": "Retired (DAR-BE-424): any value is refused."
           },
           "file1SourceConfigId": {
             "type": "string"
@@ -17255,6 +17259,7 @@
           },
           "file1ExtractOptions": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-UI-064. This side's extract options, only the\n                names its connector declares (SourceSystemConnector.extractOptionsJson), e.g. {\"onlyCancelledReturns\": true}."
           },
           "file2SystemEnumId": {
@@ -17267,7 +17272,8 @@
             "type": "string"
           },
           "file2NsRestletConfigId": {
-            "type": "string"
+            "type": "string",
+            "description": "Retired (DAR-BE-424): any value is refused."
           },
           "file2SourceConfigId": {
             "type": "string"
@@ -17297,6 +17303,7 @@
           },
           "file2ExtractOptions": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-UI-064. This side's extract options, only the\n                names its connector declares (SourceSystemConnector.extractOptionsJson), e.g. {\"onlyCancelledReturns\": true}."
           },
           "rules": {
@@ -17506,12 +17513,6 @@
                       "type": "string"
                     },
                     "systemMessageRemoteLabel": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigId": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigLabel": {
                       "type": "string"
                     },
                     "sourceConfigId": {
@@ -17945,8 +17946,8 @@
           "findings": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -18052,8 +18053,8 @@
           "rules": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -18163,8 +18164,8 @@
           "exceptions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -18759,10 +18760,12 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "syncStatus": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -19220,7 +19223,7 @@
           },
           "buckets": {
             "type": "string",
-            "description": "Comma-separated active diff buckets (file-1,file-2,rule). Empty means all."
+            "description": "Comma-separated active diff buckets (file-1,file-2,rule,duplicate). Empty means all; rule without duplicate also lists duplicates, as before the duplicate bucket existed."
           },
           "ruleFilterKey": {
             "type": "string",
@@ -19263,17 +19266,16 @@
             }
           },
           "metadata": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "summary": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "bucketCounts": {
-            "type": "object"
-          },
-          "conclusionCounts": {
             "type": "object",
-            "description": "DAR-UI-044: whole-document count per conclusion code, ignoring the conclusion filter. Empty for a run without conclusions."
+            "additionalProperties": true
           },
           "ruleOptions": {
             "type": "array",
@@ -19299,7 +19301,8 @@
             "type": "integer"
           },
           "outputFile": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -19404,8 +19407,8 @@
           "questions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -19636,64 +19639,66 @@
             }
           },
           "reconciliation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "questions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "rules": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-050. A lifecycle built from stages: its rules, one per field value it leaves out."
           },
           "stages": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-050. A lifecycle built from stages: its stages in order."
           },
           "exceptions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-050. A lifecycle built from stages: the records a stage is not expected of."
           },
           "lifecycle": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-UI-050. A lifecycle built from stages: the account and\n                record type its start reads, which its rule dropdowns are filled from."
           },
           "details": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-050. A lifecycle built from stages: the custom fields its records show, [fieldId, label]."
           },
           "findings": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-050. A lifecycle built from stages: the findings people wrote for its stages."
           },
           "conclusions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "DAR-UI-052. A lifecycle built from stages: its rules naming the records at its places, in\n                    order, [conclusionEnumId, label, places (empty = every place), conditions]."
           }
@@ -19792,8 +19797,8 @@
           "results": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -20142,8 +20147,8 @@
           "runs": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "imported": {
@@ -20562,10 +20567,6 @@
             "type": "array",
             "items": {}
           },
-          "nsRestletConfigs": {
-            "type": "array",
-            "items": {}
-          },
           "systemRemotes": {
             "type": "array",
             "items": {}
@@ -20845,10 +20846,12 @@
                   "type": "integer"
                 },
                 "lastExecution": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "permissions": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
@@ -21388,8 +21391,8 @@
           "executions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -21480,8 +21483,8 @@
           "reconciliations": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -21707,12 +21710,6 @@
                         "type": "string"
                       },
                       "systemMessageRemoteLabel": {
-                        "type": "string"
-                      },
-                      "nsRestletConfigId": {
-                        "type": "string"
-                      },
-                      "nsRestletConfigLabel": {
                         "type": "string"
                       },
                       "sourceConfigId": {
@@ -21943,7 +21940,8 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -22443,7 +22441,8 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -22689,10 +22688,12 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "runResult": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -22749,275 +22750,6 @@
           },
           "result": {
             "$ref": "#/components/schemas/RunAutomationNowResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
-      "RunGenericDiffParams": {
-        "type": "object",
-        "properties": {
-          "reconciliationMappingId": {
-            "type": "string"
-          },
-          "file1Name": {
-            "type": "string"
-          },
-          "file1Text": {
-            "type": "string"
-          },
-          "file2Name": {
-            "type": "string"
-          },
-          "file2Text": {
-            "type": "string"
-          },
-          "file1SystemEnumId": {
-            "type": "string"
-          },
-          "file2SystemEnumId": {
-            "type": "string"
-          },
-          "hasHeader": {
-            "type": "boolean"
-          },
-          "sparkMaster": {
-            "type": "string"
-          },
-          "sparkAppName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reconciliationMappingId"
-        ],
-        "description": "Run the generic diff flow using text-based file payloads suitable for darpan-ui JSON-RPC calls."
-      },
-      "RunGenericDiffResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "runResult": {
-            "type": "object",
-            "properties": {
-              "reconciliationMappingId": {
-                "type": "string"
-              },
-              "mappingName": {
-                "type": "string"
-              },
-              "reconciliationRunResultId": {
-                "type": "string"
-              },
-              "file1Name": {
-                "type": "string"
-              },
-              "file2Name": {
-                "type": "string"
-              },
-              "file1SystemEnumId": {
-                "type": "string"
-              },
-              "file1SystemLabel": {
-                "type": "string"
-              },
-              "file2SystemEnumId": {
-                "type": "string"
-              },
-              "file2SystemLabel": {
-                "type": "string"
-              },
-              "validationErrors": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "processingWarnings": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "generatedOutput": {
-                "type": "object",
-                "properties": {
-                  "fileName": {
-                    "type": "string"
-                  },
-                  "reconciliationRunResultId": {
-                    "type": "string"
-                  },
-                  "sourceFormat": {
-                    "type": "string"
-                  },
-                  "availableFormats": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "preferredDownloadFormat": {
-                    "type": "string"
-                  },
-                  "companyUserGroupId": {
-                    "type": "string"
-                  },
-                  "reconciliationMappingId": {
-                    "type": "string"
-                  },
-                  "mappingName": {
-                    "type": "string"
-                  },
-                  "reconciliationType": {
-                    "type": "string"
-                  },
-                  "file1Label": {
-                    "type": "string"
-                  },
-                  "file2Label": {
-                    "type": "string"
-                  },
-                  "totalDifferences": {
-                    "type": "integer"
-                  },
-                  "onlyInFile1Count": {
-                    "type": "integer"
-                  },
-                  "onlyInFile2Count": {
-                    "type": "integer"
-                  },
-                  "createdDate": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      }
-                    ],
-                    "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
-                  },
-                  "sizeBytes": {
-                    "type": "integer"
-                  },
-                  "statusEnumId": {
-                    "type": "string"
-                  },
-                  "statusLabel": {
-                    "type": "string"
-                  },
-                  "resultAvailable": {
-                    "type": "boolean"
-                  },
-                  "startedDate": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      }
-                    ],
-                    "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
-                  },
-                  "completedDate": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      }
-                    ],
-                    "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
-                  },
-                  "lastUpdatedDate": {
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      }
-                    ],
-                    "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "RunGenericDiffRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.ReconciliationFacadeServices.run#GenericDiff",
-        "x-darpan-method": "facade.ReconciliationFacadeServices.run#GenericDiff",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.ReconciliationFacadeServices.run#GenericDiff"
-          },
-          "params": {
-            "$ref": "#/components/schemas/RunGenericDiffParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "RunGenericDiffResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.ReconciliationFacadeServices.run#GenericDiff. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/RunGenericDiffResult"
           }
         },
         "required": [
@@ -23498,10 +23230,12 @@
             "type": "string"
           },
           "savedRun": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "newSavedRun": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "scheduleExpr": {
             "type": "string"
@@ -23563,7 +23297,8 @@
             "type": "integer"
           },
           "windowTimeZone": {
-            "type": "string"
+            "type": "string",
+            "description": "The zone the schedule and windows run in. Omitted: the automation's own on\n                an edit, else the active tenant's (as the app sends), never UTC by default (DAR-OPS-029 OC44)."
           },
           "safeConfigJson": {
             "type": "string"
@@ -23607,7 +23342,8 @@
                   "type": "string"
                 },
                 "nsRestletConfigId": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Retired (DAR-BE-424): any value is refused."
                 },
                 "sftpServerId": {
                   "type": "string"
@@ -23700,7 +23436,8 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -24004,8 +23741,8 @@
                     "anyOf": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "description": "Moqui type Map"
+                        "type": "object",
+                        "additionalProperties": true
                       },
                       "description": "DAR-UI-052. For a composite stage (Settled): the\n                        records any one of which reaches it, each [recordType, startField, stageField], or [recordType] for a\n                        linked record, or [recordType, stageField, via: [recordType, startField, stageField]] for a record\n                        naming in stageField the internal id of the via record (a replacement order naming the credit memo)."
                     }
@@ -24141,8 +23878,8 @@
           "conclusions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "[conclusionEnumId, places: [place name], conditions: [field, operator (IN, NOT_IN, BLANK,\n                    NOT_BLANK), values, checkLabel]], in order."
           }
@@ -24173,8 +23910,8 @@
           "conclusions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -24248,8 +23985,8 @@
           "details": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             },
             "description": "[fieldId (custbody_...), label]; an empty list leaves the standard columns only."
           }
@@ -24280,8 +24017,8 @@
           "details": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -24401,8 +24138,8 @@
           "findings": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -24513,8 +24250,8 @@
           "rules": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -24627,8 +24364,8 @@
           "exceptions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "description": "Moqui type Map"
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }
@@ -24725,8 +24462,8 @@
                     "anyOf": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "description": "Moqui type Map"
+                        "type": "object",
+                        "additionalProperties": true
                       },
                       "description": "DAR-UI-052. For a composite stage (Settled): the\n                        records any one of which reaches it, each [recordType, startField, stageField], or [recordType] for a\n                        linked record, or [recordType, stageField, via: [recordType, startField, stageField]] for a record\n                        naming in stageField the internal id of the via record (a replacement order naming the credit memo)."
                     }
@@ -25027,7 +24764,8 @@
             }
           },
           "reconciliation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -25150,7 +24888,8 @@
             }
           },
           "question": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -25236,7 +24975,8 @@
             "type": "string"
           },
           "file1NsRestletConfigId": {
-            "type": "string"
+            "type": "string",
+            "description": "Retired (DAR-BE-424): any value is refused."
           },
           "file1SourceConfigId": {
             "type": "string"
@@ -25271,7 +25011,8 @@
             "type": "string"
           },
           "file2NsRestletConfigId": {
-            "type": "string"
+            "type": "string",
+            "description": "Retired (DAR-BE-424): any value is refused."
           },
           "file2SourceConfigId": {
             "type": "string"
@@ -25297,10 +25038,12 @@
           },
           "file1ExtractOptions": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-UI-148. This side's extract options, only the names\n                its connector declares (SourceSystemConnector.extractOptionsJson), e.g. {\"withLineItems\": true}. Omit to leave the\n                stored options unchanged; send an empty map to clear them."
           },
           "file2ExtractOptions": {
             "type": "object",
+            "additionalProperties": true,
             "description": "DAR-UI-148. As file1ExtractOptions, for the second\n                side."
           },
           "rules": {
@@ -25511,12 +25254,6 @@
                       "type": "string"
                     },
                     "systemMessageRemoteLabel": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigId": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigLabel": {
                       "type": "string"
                     },
                     "sourceConfigId": {
@@ -25840,12 +25577,6 @@
                     "systemMessageRemoteLabel": {
                       "type": "string"
                     },
-                    "nsRestletConfigId": {
-                      "type": "string"
-                    },
-                    "nsRestletConfigLabel": {
-                      "type": "string"
-                    },
                     "sourceConfigId": {
                       "type": "string"
                     },
@@ -26051,7 +25782,8 @@
             }
           },
           "automation": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "changedFields": {
             "type": "array",
@@ -26247,7 +25979,8 @@
             }
           },
           "conclusionCode": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -26342,7 +26075,8 @@
             }
           },
           "conclusions": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -26451,7 +26185,8 @@
             }
           },
           "savedConclusions": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -26595,10 +26330,12 @@
                   "type": "string"
                 },
                 "routeParams": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "routeQuery": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "score": {
                   "type": "integer"
@@ -26684,7 +26421,7 @@
         "required": [
           "nsAuthConfigId"
         ],
-        "description": "Delete one tenant-owned NetSuite auth profile (DAR-BE-114). Refused, naming what is in the way,\n            while anything still signs in with it: RESTlet endpoints, NetSuite checks, saved runs. nsAuthConfigId is\n            referenced without a cascading FK, so deleting under them would surface later as a confusing \"not found\"\n            at run time. Owner-only, and never while shared with another tenant \u2014 the same rules as the Shopify and\n            HotWax deletes."
+        "description": "Delete one tenant-owned NetSuite auth profile (DAR-BE-114). Refused, naming what is in the way,\n            while anything still signs in with it: NetSuite checks, saved runs. nsAuthConfigId is\n            referenced without a cascading FK, so deleting under them would surface later as a confusing \"not found\"\n            at run time. Owner-only, and never while shared with another tenant \u2014 the same rules as the Shopify and\n            HotWax deletes."
       },
       "DeleteNsAuthConfigResult": {
         "type": "object",
@@ -26857,127 +26594,6 @@
           },
           "result": {
             "$ref": "#/components/schemas/DeleteTenantChatSpaceResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
-      "GetLlmSettingsParams": {
-        "type": "object",
-        "properties": {
-          "llmProvider": {
-            "type": "string"
-          }
-        },
-        "description": "Get LLM provider settings with stored-secret indicators."
-      },
-      "GetLlmSettingsResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "llmSettings": {
-            "type": "object",
-            "properties": {
-              "activeProvider": {
-                "type": "string"
-              },
-              "llmProvider": {
-                "type": "string"
-              },
-              "llmModel": {
-                "type": "string"
-              },
-              "llmBaseUrl": {
-                "type": "string"
-              },
-              "llmTimeoutSeconds": {
-                "type": "string"
-              },
-              "llmEnabled": {
-                "type": "string"
-              },
-              "hasStoredLlmApiKey": {
-                "type": "boolean"
-              },
-              "hasFallbackLlmApiKey": {
-                "type": "boolean"
-              },
-              "fallbackLlmKeyEnvName": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "GetLlmSettingsRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.get#LlmSettings",
-        "x-darpan-method": "facade.SettingsFacadeServices.get#LlmSettings",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.SettingsFacadeServices.get#LlmSettings"
-          },
-          "params": {
-            "$ref": "#/components/schemas/GetLlmSettingsParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "GetLlmSettingsResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.get#LlmSettings. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/GetLlmSettingsResult"
           }
         },
         "required": [
@@ -27644,171 +27260,6 @@
           "result"
         ]
       },
-      "ListNsRestletConfigsParams": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string"
-          },
-          "pageIndex": {
-            "type": "integer"
-          },
-          "pageSize": {
-            "type": "integer"
-          }
-        },
-        "description": "List NetSuite endpoint configs joined with auth metadata."
-      },
-      "ListNsRestletConfigsResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "pagination": {
-            "type": "object",
-            "properties": {
-              "pageIndex": {
-                "type": "integer"
-              },
-              "pageSize": {
-                "type": "integer"
-              },
-              "totalCount": {
-                "type": "integer"
-              },
-              "pageCount": {
-                "type": "integer"
-              }
-            }
-          },
-          "restletConfigs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "nsRestletConfigId": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "companyUserGroupId": {
-                  "type": "string"
-                },
-                "companyLabel": {
-                  "type": "string"
-                },
-                "endpointUrl": {
-                  "type": "string"
-                },
-                "httpMethod": {
-                  "type": "string"
-                },
-                "nsAuthConfigId": {
-                  "type": "string"
-                },
-                "authDescription": {
-                  "type": "string"
-                },
-                "authType": {
-                  "type": "string"
-                },
-                "authIsActive": {
-                  "type": "string"
-                },
-                "headersJson": {
-                  "type": "string"
-                },
-                "connectTimeoutSeconds": {
-                  "type": "integer"
-                },
-                "readTimeoutSeconds": {
-                  "type": "integer"
-                },
-                "isActive": {
-                  "type": "string"
-                },
-                "isShared": {
-                  "type": "boolean"
-                }
-              }
-            }
-          }
-        }
-      },
-      "ListNsRestletConfigsRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.list#NsRestletConfigs",
-        "x-darpan-method": "facade.SettingsFacadeServices.list#NsRestletConfigs",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.SettingsFacadeServices.list#NsRestletConfigs"
-          },
-          "params": {
-            "$ref": "#/components/schemas/ListNsRestletConfigsParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "ListNsRestletConfigsResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.list#NsRestletConfigs. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/ListNsRestletConfigsResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
       "ListSftpServersParams": {
         "type": "object",
         "properties": {
@@ -27977,7 +27428,7 @@
       "ListTenantChatSpacesParams": {
         "type": "object",
         "properties": {},
-        "description": "List active-tenant chat spaces (Google Chat or Slack), including the webhook URL in clear text."
+        "description": "List active-tenant chat spaces (Google Chat or Slack). The webhook URL comes in clear text only to those who\n            may edit a space (edit access, as save#TenantChatSpace, or a super admin); everyone else gets it null, and\n            webhookConfigured says whether one is set (OC122)."
       },
       "ListTenantChatSpacesResult": {
         "type": "object",
@@ -28030,12 +27481,6 @@
                   "type": "boolean"
                 },
                 "webhookUrl": {
-                  "type": "string"
-                },
-                "googleChatConfigured": {
-                  "type": "boolean"
-                },
-                "googleChatWebhookUrl": {
                   "type": "string"
                 },
                 "isActive": {
@@ -28127,139 +27572,6 @@
           },
           "result": {
             "$ref": "#/components/schemas/ListTenantChatSpacesResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
-      "SaveLlmSettingsParams": {
-        "type": "object",
-        "properties": {
-          "llmProvider": {
-            "type": "string"
-          },
-          "llmApiKey": {
-            "type": "string"
-          },
-          "llmModel": {
-            "type": "string"
-          },
-          "llmBaseUrl": {
-            "type": "string"
-          },
-          "llmTimeoutSeconds": {
-            "type": "string"
-          },
-          "llmEnabled": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "llmProvider"
-        ],
-        "description": "Save LLM provider settings while preserving existing key when blank."
-      },
-      "SaveLlmSettingsResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "llmSettings": {
-            "type": "object",
-            "properties": {
-              "activeProvider": {
-                "type": "string"
-              },
-              "llmProvider": {
-                "type": "string"
-              },
-              "llmModel": {
-                "type": "string"
-              },
-              "llmBaseUrl": {
-                "type": "string"
-              },
-              "llmTimeoutSeconds": {
-                "type": "string"
-              },
-              "llmEnabled": {
-                "type": "string"
-              },
-              "hasStoredLlmApiKey": {
-                "type": "boolean"
-              }
-            }
-          }
-        }
-      },
-      "SaveLlmSettingsRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.save#LlmSettings",
-        "x-darpan-method": "facade.SettingsFacadeServices.save#LlmSettings",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.SettingsFacadeServices.save#LlmSettings"
-          },
-          "params": {
-            "$ref": "#/components/schemas/SaveLlmSettingsParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "SaveLlmSettingsResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.save#LlmSettings. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/SaveLlmSettingsResult"
           }
         },
         "required": [
@@ -28424,156 +27736,6 @@
           },
           "result": {
             "$ref": "#/components/schemas/SaveNsAuthConfigResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
-      "SaveNsRestletConfigParams": {
-        "type": "object",
-        "properties": {
-          "nsRestletConfigId": {
-            "type": "string",
-            "description": "DAR-BE-135: names an endpoint this tenant owns or was granted, to\n                update it. Leave it out to create one; the server mints the id."
-          },
-          "description": {
-            "type": "string"
-          },
-          "endpointUrl": {
-            "type": "string"
-          },
-          "httpMethod": {
-            "type": "string"
-          },
-          "nsAuthConfigId": {
-            "type": "string"
-          },
-          "headersJson": {
-            "type": "string"
-          },
-          "connectTimeoutSeconds": {
-            "type": "integer"
-          },
-          "readTimeoutSeconds": {
-            "type": "integer"
-          },
-          "isActive": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "endpointUrl",
-          "nsAuthConfigId"
-        ],
-        "description": "Create or update a NetSuite endpoint configuration bound to an auth config."
-      },
-      "SaveNsRestletConfigResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "savedRestletConfig": {
-            "type": "object",
-            "properties": {
-              "nsRestletConfigId": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              },
-              "endpointUrl": {
-                "type": "string"
-              },
-              "httpMethod": {
-                "type": "string"
-              },
-              "nsAuthConfigId": {
-                "type": "string"
-              },
-              "headersJson": {
-                "type": "string"
-              },
-              "connectTimeoutSeconds": {
-                "type": "integer"
-              },
-              "readTimeoutSeconds": {
-                "type": "integer"
-              },
-              "isActive": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "SaveNsRestletConfigRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.save#NsRestletConfig",
-        "x-darpan-method": "facade.SettingsFacadeServices.save#NsRestletConfig",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.SettingsFacadeServices.save#NsRestletConfig"
-          },
-          "params": {
-            "$ref": "#/components/schemas/SaveNsRestletConfigParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "SaveNsRestletConfigResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.save#NsRestletConfig. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/SaveNsRestletConfigResult"
           }
         },
         "required": [
@@ -28753,9 +27915,6 @@
           "webhookUrl": {
             "type": "string"
           },
-          "googleChatWebhookUrl": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           }
@@ -28784,7 +27943,8 @@
             }
           },
           "chatSpace": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -29820,7 +28980,8 @@
             }
           },
           "schema": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "code": {
             "type": "string"
@@ -30056,7 +29217,8 @@
             "type": "string"
           },
           "variables": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -30078,7 +29240,8 @@
             }
           },
           "data": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "rowCount": {
             "type": "integer",
@@ -30517,9 +29680,6 @@
               "type": "string"
             }
           },
-          "slackConfigured": {
-            "type": "boolean"
-          },
           "oauthAvailable": {
             "type": "boolean"
           },
@@ -30627,15 +29787,12 @@
         "properties": {
           "slackInstallId": {
             "type": "string"
-          },
-          "cursor": {
-            "type": "string"
           }
         },
         "required": [
           "slackInstallId"
         ],
-        "description": "One page of channels from a connected workspace, for the chat-space channel\n            picker. Paginated rather than exhaustive: conversations.list is rate-limit Tier 2 and a\n            large workspace has thousands of channels."
+        "description": "Every channel of a connected workspace, for the chat-space channel picker: all\n            pages are read (Slack filters after taking a page, so one page comes back short), and a workspace past\n            the read's cap is told so in a message, never shown a silent subset."
       },
       "ListSlackChannelsResult": {
         "type": "object",
@@ -30674,9 +29831,6 @@
                 }
               }
             }
-          },
-          "nextCursor": {
-            "type": "string"
           },
           "botUserId": {
             "type": "string"
@@ -30866,7 +30020,7 @@
         "properties": {
           "configTypeEnumId": {
             "type": "string",
-            "description": "SCFG_HOTWAX_OMS, SCFG_SHOPIFY_AUTH,\n                SCFG_NS_AUTH, or SCFG_NS_RESTLET."
+            "description": "SCFG_HOTWAX_OMS, SCFG_SHOPIFY_AUTH\n                or SCFG_NS_AUTH."
           },
           "configId": {
             "type": "string"
@@ -31207,7 +30361,8 @@
             "type": "string"
           },
           "flags": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -31767,6 +30922,7 @@
         "properties": {
           "version": {
             "type": "object",
+            "additionalProperties": true,
             "description": "The list's fields plus pack."
           }
         }
@@ -31929,10 +31085,12 @@
         "properties": {
           "version": {
             "type": "object",
+            "additionalProperties": true,
             "description": "The version, as get#TenantConfigVersions lists it."
           },
           "plan": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{lines: [{kind, ref, label, action (CREATE | UPDATE | UNCHANGED |\n                MAPPED), targetId, changes: [{field, from, to}]}], blocking: [{code, ref, message}], warnings: [{code, ref,\n                message}], counts, switchOff: [{statementId, audit, statement}], unlink: [{statementId, checkId, audit,\n                statement, check}], kept: [{kind, label}]}"
           },
           "planHash": {
@@ -32027,14 +31185,17 @@
           },
           "before": {
             "type": "object",
+            "additionalProperties": true,
             "description": "The version kept before the restore (the version itself when nothing\n                changed since it)."
           },
           "after": {
             "type": "object",
+            "additionalProperties": true,
             "description": "The version the restore left (the same as before when the restore\n                changed nothing)."
           },
           "plan": {
             "type": "object",
+            "additionalProperties": true,
             "description": "The plan applied, as preview#TenantConfigRestore answered it."
           }
         }
@@ -32118,6 +31279,7 @@
           },
           "version": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{id, seq, parentId, hash, bundleVersion, counts: {audits, statements,\n                checks, runs, queries, conclusionCodes, connections}, changeSource, reason, createdBy, createdDate}"
           }
         }
@@ -32236,10 +31398,12 @@
           },
           "proposal": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{queryName, description, readSpecJson, scriptBody, readText}"
           },
           "preview": {
             "type": "object",
+            "additionalProperties": true,
             "description": "As run#TenantQuery's result."
           }
         }
@@ -32617,7 +31781,8 @@
             "items": {}
           },
           "limits": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "pinnedQueryIds": {
             "type": "array",
@@ -32818,6 +31983,7 @@
           },
           "result": {
             "type": "object",
+            "additionalProperties": true,
             "description": "{ok, summary, files: [{name, columns, rowCount, previewRows}], data, nothing, invalid, readCounts, units, elapsedMs, logs, error, readText}"
           }
         }
@@ -32916,7 +32082,8 @@
             }
           },
           "outcome": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -33030,7 +32197,8 @@
             }
           },
           "query": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "notes": {
             "type": "array",
@@ -33248,7 +32416,8 @@
             }
           },
           "schedule": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -33477,7 +32646,6 @@
     "facade.ReconciliationFacadeServices.resume#Automation": "ResumeAutomation",
     "facade.ReconciliationFacadeServices.retry#AutomationExecutionFromExtracts": "RetryAutomationExecutionFromExtracts",
     "facade.ReconciliationFacadeServices.run#AutomationNow": "RunAutomationNow",
-    "facade.ReconciliationFacadeServices.run#GenericDiff": "RunGenericDiff",
     "facade.ReconciliationFacadeServices.run#Reconciliation": "RunReconciliation",
     "facade.ReconciliationFacadeServices.run#SavedRunDiff": "RunSavedRunDiff",
     "facade.ReconciliationFacadeServices.save#Automation": "SaveAutomation",
@@ -33504,18 +32672,14 @@
     "facade.SearchFacadeServices.search#NavigationTargets": "SearchNavigationTargets",
     "facade.SettingsFacadeServices.delete#NsAuthConfig": "DeleteNsAuthConfig",
     "facade.SettingsFacadeServices.delete#TenantChatSpace": "DeleteTenantChatSpace",
-    "facade.SettingsFacadeServices.get#LlmSettings": "GetLlmSettings",
     "facade.SettingsFacadeServices.get#NotificationRoutes": "GetNotificationRoutes",
     "facade.SettingsFacadeServices.get#TenantSettings": "GetTenantSettings",
     "facade.SettingsFacadeServices.get#UserNotificationDefault": "GetUserNotificationDefault",
     "facade.SettingsFacadeServices.list#EnumOptions": "ListEnumOptions",
     "facade.SettingsFacadeServices.list#NsAuthConfigs": "ListNsAuthConfigs",
-    "facade.SettingsFacadeServices.list#NsRestletConfigs": "ListNsRestletConfigs",
     "facade.SettingsFacadeServices.list#SftpServers": "ListSftpServers",
     "facade.SettingsFacadeServices.list#TenantChatSpaces": "ListTenantChatSpaces",
-    "facade.SettingsFacadeServices.save#LlmSettings": "SaveLlmSettings",
     "facade.SettingsFacadeServices.save#NsAuthConfig": "SaveNsAuthConfig",
-    "facade.SettingsFacadeServices.save#NsRestletConfig": "SaveNsRestletConfig",
     "facade.SettingsFacadeServices.save#SftpServer": "SaveSftpServer",
     "facade.SettingsFacadeServices.save#TenantChatSpace": "SaveTenantChatSpace",
     "facade.SettingsFacadeServices.save#TenantSettings": "SaveTenantSettings",

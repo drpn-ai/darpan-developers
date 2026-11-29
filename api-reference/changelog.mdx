@@ -7,7 +7,8 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 6 (current) | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
+| 7 (current) | 3.6.0 | 238 |
+| 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
 | 5 | 3.4.0 to 3.4.17 (3.4.17 cut, never deployed) | 243 |
 | 4 | 3.0.0, 3.0.2, 3.0.3, 3.1.0, 3.2.0, 3.2.1, 3.3.0, 3.3.1, 3.3.2 | 208 |
 | 3 | 1.5.0, 1.5.1, 2.0.0, 2.1.0 to 2.1.12 | 147 |
@@ -20,9 +21,23 @@ Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2
 Operator-only methods (`admin.*`) are listed in the [service catalog](/api-reference/service-catalog#administration) but are not part of the public API. They serve the operator admin application and require a super-admin caller, so integrations should not depend on them. The counts below mention them only so the totals add up.
 </Note>
 
+## Contract version 7
+
+Darpan 3.6.0. Current.
+
+### Darpan 3.6.0
+
+Five methods removed, fields removed and published types corrected (238), so the contract moves to 7. Requests and answers on the wire are unchanged apart from the removals below.
+
+- Types: a list of objects is published as an array of objects, not an array of strings, and a bare map as an open object. Generated clients typed from the version 6 contract change shape for those fields (for example `conclusions` on `save#LifecycleConclusions` and `blocks` on the admin `get#EmailTemplate`). A service that reuses another's parameters now publishes them in full.
+- Removed methods: `facade.ReconciliationFacadeServices.run#GenericDiff` (ad hoc compares from uploaded payloads; use a saved run), `facade.SettingsFacadeServices.get#LlmSettings` and `save#LlmSettings` (no feature read them), `list#NsRestletConfigs` and `save#NsRestletConfig` (the NetSuite RESTlet connection type is gone; NetSuite checks use SuiteQL connections).
+- Removed fields: `systemOptions[].nsRestletConfigId` and `nsRestletConfigLabel` on saved-run answers (`create#CsvRun`, `create#RuleSetRun`, `save#RuleSetRun`, `save#SavedRunName`, `list#SavedRuns`); `nsRestletConfigs` on `list#AutomationSourceOptions`; `conclusionCounts` on `get#GeneratedOutputDifferences`; `googleChatWebhookUrl` and `googleChatConfigured` on `list#TenantChatSpaces`, and the `googleChatWebhookUrl` parameter of `save#TenantChatSpace` (a space's webhook is its `webhookUrl`); `slackConfigured` on `get#SlackInstall`; `cursor` and `nextCursor` on `list#SlackChannels` (one call lists every channel); `username` on `begin#PasskeyFirstSignIn` (a passkey-first sign-in always lets the browser offer its own passkeys).
+- Access: `preview#DatabaseQuery`, `validate#DatabaseConnection`, `get#LifecycleOptions` and `get#LifecycleRuleOptions` need run access; a connection's endpoints can be saved by anyone who may save the connection.
+- Operator-only: `admin.SystemAdminServices` adds `get#ServerInfo`, `get#SqlQueryResult`, `get#SqlWindow`, `get#Caches` and `clear#Cache`; `admin.UserAdminServices.create#UserAccount` requires `emailAddress`.
+
 ## Contract version 6
 
-Darpan 3.5.0 to 3.5.9. Current.
+Darpan 3.5.0 to 3.5.9.
 
 ### Darpan 3.5.9
 
