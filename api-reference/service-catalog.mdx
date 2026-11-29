@@ -80,7 +80,6 @@ A Darpan admin turns the CLI on per user and tenant (see CLI access under [Admin
 | Method | Purpose |
 | --- | --- |
 | `list#EnumOptions` | List enumeration options for settings surfaces. |
-| `get#LlmSettings` / `save#LlmSettings` | Read and save AI provider settings. The settings are stored; no product feature reads them yet. |
 | `get#TenantSettings` / `save#TenantSettings` | Read and save tenant-level settings such as timezone. |
 | `list#TenantChatSpaces` / `save#TenantChatSpace` / `delete#TenantChatSpace` | Manage the tenant's registry of named chat spaces (Google Chat or Slack). Webhook URLs are stored in clear text, and `list#TenantChatSpaces` returns them to any tenant member with view access. `delete` succeeds only for unreferenced spaces. |
 | `get#UserNotificationDefault` / `save#UserNotificationDefault` | Read and set the caller's own default chat space for the active tenant. Personal preference — no tenant write access required. |
@@ -89,8 +88,7 @@ A Darpan admin turns the CLI on per user and tenant (see CLI access under [Admin
 | `send#ChatSpaceTest` | Post one short test message to one of the active tenant's chat spaces, the way run notifications are delivered (Google Chat or Slack webhook, or the Slack bot). Answers ok, or why the space did not take it. Needs edit access. |
 | `test#SourceConnection` | Run a connectivity probe against a configured source. |
 | `list#SftpServers` / `save#SftpServer` | List and save SFTP server records. |
-| `list#NsAuthConfigs` / `save#NsAuthConfig` / `delete#NsAuthConfig` | List, save and delete NetSuite auth configurations. `delete` is owner-only, refused while the configuration is shared with another tenant, and refused while RESTlet endpoints, NetSuite checks or saved runs still use it, naming them. |
-| `list#NsRestletConfigs` / `save#NsRestletConfig` | List and save NetSuite RESTlet endpoint configurations. |
+| `list#NsAuthConfigs` / `save#NsAuthConfig` / `delete#NsAuthConfig` | List, save and delete NetSuite auth configurations. `delete` is owner-only, refused while the configuration is shared with another tenant, and refused while NetSuite checks or saved runs still use it, naming them. |
 
 ## App content (`facade.AppContentFacadeServices`)
 
@@ -120,7 +118,6 @@ A Darpan admin turns the CLI on per user and tenant (see CLI access under [Admin
 | `create#CsvRun` | Create a CSV-based saved run. |
 | `list#SavedRuns` / `save#SavedRunName` / `delete#SavedRun` | Manage saved runs. |
 | `run#SavedRunDiff` | Execute a saved run. |
-| `run#GenericDiff` | Execute an ad hoc compare from uploaded or text payloads. |
 | `list#Mappings` / `get#Mapping` / `create#Mapping` / `save#Mapping` | Manage legacy reconciliation mappings. |
 | `save#DashboardPinnedMappings` / `save#DashboardPinnedSavedRuns` | Save dashboard pin preferences. |
 | `list#Automations` / `get#Automation` / `save#Automation` / `delete#Automation` | Manage automations. Each listed automation carries `effectiveNextStart`, when its next run really starts after a peak period's move or hold (equal to `nextScheduledFireTime` when none applies), with `peakPeriodName` when they differ, and `peakHoursUntil` while the tenant is inside peak hours. |
@@ -611,6 +608,16 @@ The knowledge base has a product tier, shipped as files, and one tier per tenant
 | `get#KnowledgeForReview` | Entries due for review within a number of days, expired ones included: the product tier, plus the named tenant's. |
 | `get#KnowledgeIdentifiers` | Every tenant's identifiers that the leak check matches (tenant ids, labels, connection hosts, NetSuite accounts), for checking a product entry before it is committed. |
 | `store#KnowledgeEntry` / `retire#KnowledgeEntry` | Add or replace one tenant entry from its markdown text, or retire one, kept for history and never searched again. A store is refused, writing nothing, when the text names another tenant or holds customer personal data. |
+
+### System (`admin.SystemAdminServices`)
+
+| Method | Purpose |
+| --- | --- |
+| `get#ServerInfo` | The server's facts: Moqui and runtime versions, components, the status map (utilization, heap, disk, threads, datasources without passwords), the worker and job pools, and whether the read-only SQL datasource is set up. |
+| `get#SqlQueryResult` | Run one read-only SQL statement as a SELECT-only database user and return at most `maxRows` rows (500 by default, 5000 at most). The statement must start with `SELECT`, `WITH`, `SHOW`, `EXPLAIN` or `DESCRIBE` and hold no `;`, no write or lock word and no secret column name; it is always rolled back and times out after 30 seconds. Secret columns come back masked and encrypted fields stay ciphertext. Needs a fresh two-factor proof (`adminCode` or `adminPasskeyAssertion`), which opens a 15-minute window for the caller. Every call, refused or not, is written to the admin audit log. |
+| `get#SqlWindow` | The caller's read-only SQL window: open until `thruDate` (15 minutes from the proof that opened it), or closed. Signing out ends it. |
+| `get#Caches` | Every Moqui cache with its size, limits and hit counts; optionally only those whose name matches `filterRegexp`. |
+| `clear#Cache` | Empty one cache by its exact name. One at a time: there is no clear-all. Written to the admin audit log. |
 
 ## Per-method reference
 
