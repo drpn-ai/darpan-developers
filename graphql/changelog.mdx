@@ -3,6 +3,10 @@ title: "Changelog"
 description: "Changes to the GraphQL API."
 ---
 
+## Darpan 3.6.2
+
+No schema change. `Finding.headline`, `fix.action` and `fix.verify.passesWhen` never carry a raw `{placeholder}`. A headline whose check names a value the finding does not have reads as the record and what is wrong; such a fix gives way to the check's own fix, then to the standard instruction. `passesWhen` is the check's own passes-when line filled whole, or `null` when the check has none or names a value the finding does not have.
+
 ## Darpan 3.4.6
 
 No schema change. A Shopify record that carries no status of its own reads its fulfillment status alone in `FindingRecord.status`, such as `Fulfilled`; its financial status was folded in before (`Refunded · Fulfilled`). The payment status the app now shows beside it is not in the schema.

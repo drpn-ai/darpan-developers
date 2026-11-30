@@ -162,6 +162,16 @@ The admin app's read-only SQL runner needs a datasource of its own: a database u
 
 Until the two drops run, a rollback to 3.5.9 (redeploy its image) loses nothing. After them, 3.5.9 still starts (Moqui recreates a dropped table empty and a dropped column null), but without the dropped data.
 
+### Upgrading to 3.6.2
+
+3.6.2 moves `darpan`, `darpan-hotwax` (`v1.5.2`) and `shopify-darpan` (`v0.13.2`); every other component stays at its 3.6.1 tag. Build from the `darpan-docker-config` `v3.6.2` tag, which moves those three pins. HotWax and Shopify orders gain `isCancelled`, and Shopify orders `returnStatus`; no existing rule reads either, so no run's rows change.
+
+1. **Load the upgrade data** (two records, loaded on boot by default). It registers the `PULSE_STALE_EPISODES` and `CHAT_WEBHOOK_URLS` migrations, disabled. The same boot load upserts `darpan-hotwax`'s seed data definition `OMS_ORDERS_GQL_V1` with `isCancelled` (set from `statusId` `ORDER_CANCELLED`).
+2. **Run `PULSE_STALE_EPISODES` right after the roll**, as enable, dry run, read, run. The dry run lists, per tenant and pair, the episodes an earlier peak date left open and the orders it would close; the run ends them, so each pair's next pulse posts the orders that are late now. It posts nothing itself.
+3. **Run `CHAT_WEBHOOK_URLS`** as enable, dry run, read, run. The dry run counts, per tenant, the chat spaces whose webhook link is only in the old column; it writes nothing and names no URL. The run copies each link to where Darpan reads it.
+4. **Where `ORPHAN_SCHEMA_DROPS` already ran** (3.6.0 deploys), dry run it again, then run it with `--force` to drop `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`. Where it has not run, it runs after `CHAT_WEBHOOK_URLS` and needs no `--force`.
+5. **Deploy `darpan-ui` `v4.5.4`** after the backend. Its finding detail shows the check's passes-when line, which an older backend fills with a stock sentence. The API contract stays at 7; no method changes.
+
 ### Upgrading to 3.6.1
 
 3.6.1 moves every component with `darpan`: `darpan-hotwax` `v1.5.1`, `shopify-darpan` `v0.13.1`, `netsuite-darpan` `v0.9.1`, `database-darpan` `v0.4.3`, `darpan-agent` `v0.5.3`, `moqui-gql` `v1.1.3` and `moqui-rules` `v0.2.2`; `moqui-jexl` stays at `v0.2.2`. Build from the `darpan-docker-config` `v3.6.1` tag. `darpan`, `database-darpan`, `darpan-hotwax` and `moqui-gql` call the same live access checks on every write, so no image may mix 3.6.1 core with an older tag of any of them. The image must carry the moqui-framework fork at `3befa4e2` or later: it counts a sign-in attempt before it checks the password, and `EXACT_RECORD_KEYS` below needs it.

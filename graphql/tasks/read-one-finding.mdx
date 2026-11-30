@@ -32,7 +32,7 @@ Finding ids come from [`auditReport`](/graphql/tasks/check-the-morning-audit) or
 | `evidence.expected`, `actual`, `difference` | The amounts and where each came from, when the rule is about money |
 | `evidence.checks` | Each sub-condition, whether it `passed`, and what was seen |
 | `fix.owner`, `fix.where`, `fix.action` | Who fixes it, in which system, and what to change, with this record's values filled in |
-| `fix.verify.passesWhen` | What Darpan's next check must see to close the finding |
+| `fix.verify.passesWhen` | What Darpan's next check must see to close the finding; `null` when the check has no such line, or names a value the finding does not have |
 | `history` | Every state change and sighting, oldest first |
 
 ## Related
