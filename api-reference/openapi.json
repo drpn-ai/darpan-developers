@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.6.0",
+    "version": "3.6.1",
     "x-darpan-contract-version": 7,
-    "description": "Public copy of the darpan v3.6.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.6.1 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -283,6 +283,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ListHotWaxOmsRestSourceConfigsRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreHotWaxOmsRestSourceConfigRequest"
                   },
                   {
                     "$ref": "#/components/schemas/RunOmsGraphqlAgentQueryRequest"
@@ -585,6 +588,9 @@
                     "$ref": "#/components/schemas/DeleteNsAuthConfigRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/DeleteSftpServerRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/DeleteTenantChatSpaceRequest"
                   },
                   {
@@ -597,6 +603,9 @@
                     "$ref": "#/components/schemas/GetUserNotificationDefaultRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/ListBinnedConnectionsRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/ListEnumOptionsRequest"
                   },
                   {
@@ -607,6 +616,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/ListTenantChatSpacesRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreNsAuthConfigRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreSftpServerRequest"
                   },
                   {
                     "$ref": "#/components/schemas/SaveNsAuthConfigRequest"
@@ -646,6 +661,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ListShopifyAuthConfigsRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreShopifyAuthConfigRequest"
                   },
                   {
                     "$ref": "#/components/schemas/RunShopifyGraphqlAgentQueryRequest"
@@ -828,6 +846,7 @@
                     "facade.HotWaxOmsFacadeServices.delete#HotWaxOmsRestSourceConfig": "#/components/schemas/DeleteHotWaxOmsRestSourceConfigRequest",
                     "facade.HotWaxOmsFacadeServices.get#OmsGraphqlSchema": "#/components/schemas/GetOmsGraphqlSchemaRequest",
                     "facade.HotWaxOmsFacadeServices.list#HotWaxOmsRestSourceConfigs": "#/components/schemas/ListHotWaxOmsRestSourceConfigsRequest",
+                    "facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig": "#/components/schemas/RestoreHotWaxOmsRestSourceConfigRequest",
                     "facade.HotWaxOmsFacadeServices.run#OmsGraphqlAgentQuery": "#/components/schemas/RunOmsGraphqlAgentQueryRequest",
                     "facade.HotWaxOmsFacadeServices.save#HotWaxOmsRestSourceConfig": "#/components/schemas/SaveHotWaxOmsRestSourceConfigRequest",
                     "facade.IdIndexFacadeServices.delete#TenantIdIndexField": "#/components/schemas/DeleteTenantIdIndexFieldRequest",
@@ -928,14 +947,18 @@
                     "facade.RunConclusionFacadeServices.save#RunConclusions": "#/components/schemas/SaveRunConclusionsRequest",
                     "facade.SearchFacadeServices.search#NavigationTargets": "#/components/schemas/SearchNavigationTargetsRequest",
                     "facade.SettingsFacadeServices.delete#NsAuthConfig": "#/components/schemas/DeleteNsAuthConfigRequest",
+                    "facade.SettingsFacadeServices.delete#SftpServer": "#/components/schemas/DeleteSftpServerRequest",
                     "facade.SettingsFacadeServices.delete#TenantChatSpace": "#/components/schemas/DeleteTenantChatSpaceRequest",
                     "facade.SettingsFacadeServices.get#NotificationRoutes": "#/components/schemas/GetNotificationRoutesRequest",
                     "facade.SettingsFacadeServices.get#TenantSettings": "#/components/schemas/GetTenantSettingsRequest",
                     "facade.SettingsFacadeServices.get#UserNotificationDefault": "#/components/schemas/GetUserNotificationDefaultRequest",
+                    "facade.SettingsFacadeServices.list#BinnedConnections": "#/components/schemas/ListBinnedConnectionsRequest",
                     "facade.SettingsFacadeServices.list#EnumOptions": "#/components/schemas/ListEnumOptionsRequest",
                     "facade.SettingsFacadeServices.list#NsAuthConfigs": "#/components/schemas/ListNsAuthConfigsRequest",
                     "facade.SettingsFacadeServices.list#SftpServers": "#/components/schemas/ListSftpServersRequest",
                     "facade.SettingsFacadeServices.list#TenantChatSpaces": "#/components/schemas/ListTenantChatSpacesRequest",
+                    "facade.SettingsFacadeServices.restore#NsAuthConfig": "#/components/schemas/RestoreNsAuthConfigRequest",
+                    "facade.SettingsFacadeServices.restore#SftpServer": "#/components/schemas/RestoreSftpServerRequest",
                     "facade.SettingsFacadeServices.save#NsAuthConfig": "#/components/schemas/SaveNsAuthConfigRequest",
                     "facade.SettingsFacadeServices.save#SftpServer": "#/components/schemas/SaveSftpServerRequest",
                     "facade.SettingsFacadeServices.save#TenantChatSpace": "#/components/schemas/SaveTenantChatSpaceRequest",
@@ -949,6 +972,7 @@
                     "facade.ShopifyFacadeServices.get#ShopifyAuthConfig": "#/components/schemas/GetShopifyAuthConfigRequest",
                     "facade.ShopifyFacadeServices.get#ShopifyGraphqlSchema": "#/components/schemas/GetShopifyGraphqlSchemaRequest",
                     "facade.ShopifyFacadeServices.list#ShopifyAuthConfigs": "#/components/schemas/ListShopifyAuthConfigsRequest",
+                    "facade.ShopifyFacadeServices.restore#ShopifyAuthConfig": "#/components/schemas/RestoreShopifyAuthConfigRequest",
                     "facade.ShopifyFacadeServices.run#ShopifyGraphqlAgentQuery": "#/components/schemas/RunShopifyGraphqlAgentQueryRequest",
                     "facade.ShopifyFacadeServices.save#ShopifyAuthConfig": "#/components/schemas/SaveShopifyAuthConfigRequest",
                     "facade.SlackFacadeServices.begin#SlackInstall": "#/components/schemas/BeginSlackInstallRequest",
@@ -1257,6 +1281,9 @@
                       "$ref": "#/components/schemas/ListHotWaxOmsRestSourceConfigsResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/RestoreHotWaxOmsRestSourceConfigResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/RunOmsGraphqlAgentQueryResponse"
                     },
                     {
@@ -1557,6 +1584,9 @@
                       "$ref": "#/components/schemas/DeleteNsAuthConfigResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/DeleteSftpServerResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/DeleteTenantChatSpaceResponse"
                     },
                     {
@@ -1569,6 +1599,9 @@
                       "$ref": "#/components/schemas/GetUserNotificationDefaultResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/ListBinnedConnectionsResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/ListEnumOptionsResponse"
                     },
                     {
@@ -1579,6 +1612,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/ListTenantChatSpacesResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RestoreNsAuthConfigResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RestoreSftpServerResponse"
                     },
                     {
                       "$ref": "#/components/schemas/SaveNsAuthConfigResponse"
@@ -1618,6 +1657,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/ListShopifyAuthConfigsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RestoreShopifyAuthConfigResponse"
                     },
                     {
                       "$ref": "#/components/schemas/RunShopifyGraphqlAgentQueryResponse"
@@ -12283,7 +12325,7 @@
         "required": [
           "omsRestSourceConfigId"
         ],
-        "description": "Delete one tenant-owned HotWax OMS source configuration."
+        "description": "Delete one tenant-owned HotWax OMS source configuration: since DAR-BE-420 it moves to the bin with its\n            kept data (restore#HotWaxOmsRestSourceConfig brings it back; retention's CONNECTION_BIN window purges it). Owner only;\n            never while shared; never while it feeds an audit. The automations that read it are paused."
       },
       "DeleteHotWaxOmsRestSourceConfigResult": {
         "type": "object",
@@ -12304,6 +12346,13 @@
           },
           "deletedOmsRestSourceConfigId": {
             "type": "string"
+          },
+          "binned": {
+            "type": "boolean"
+          },
+          "pausedAutomationIds": {
+            "type": "array",
+            "items": {}
           }
         }
       },
@@ -12466,6 +12515,10 @@
       "ListHotWaxOmsRestSourceConfigsParams": {
         "type": "object",
         "properties": {
+          "includeArchived": {
+            "type": "boolean",
+            "description": "DAR-BE-420: also list the binned\n                configs (Show archived)."
+          },
           "query": {
             "type": "string"
           },
@@ -12548,6 +12601,20 @@
                 },
                 "isShared": {
                   "type": "boolean"
+                },
+                "isArchived": {
+                  "type": "string"
+                },
+                "archivedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
                 }
               }
             }
@@ -12624,6 +12691,97 @@
           },
           "result": {
             "$ref": "#/components/schemas/ListHotWaxOmsRestSourceConfigsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "RestoreHotWaxOmsRestSourceConfigParams": {
+        "type": "object",
+        "properties": {
+          "omsRestSourceConfigId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "omsRestSourceConfigId"
+        ],
+        "description": "DAR-BE-420: bring a binned HotWax OMS source configuration back from the bin, with its kept data and\n            endpoint settings. Owner only. The automations its delete paused stay paused, so a restore never fires a run."
+      },
+      "RestoreHotWaxOmsRestSourceConfigResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {}
+          },
+          "errors": {
+            "type": "array",
+            "items": {}
+          },
+          "restored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RestoreHotWaxOmsRestSourceConfigRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig",
+        "x-darpan-method": "facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RestoreHotWaxOmsRestSourceConfigParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RestoreHotWaxOmsRestSourceConfigResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RestoreHotWaxOmsRestSourceConfigResult"
           }
         },
         "required": [
@@ -19300,6 +19458,53 @@
           "totalFiltered": {
             "type": "integer"
           },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "twoSided": {
+                "type": "boolean"
+              },
+              "missingInFile1": {
+                "type": "integer",
+                "description": "Present in file 2, missing in file 1; null when twoSided is false."
+              },
+              "missingInFile2": {
+                "type": "integer",
+                "description": "Present in file 1, missing in file 2; null when twoSided is false."
+              },
+              "rule": {
+                "type": "integer"
+              },
+              "duplicate": {
+                "type": "integer"
+              },
+              "hidden": {
+                "type": "integer",
+                "description": "Findings conclusions hid, outside total."
+              },
+              "hiddenByBucket": {
+                "type": "object",
+                "properties": {
+                  "MISSING_IN_FILE_1": {
+                    "type": "integer"
+                  },
+                  "MISSING_IN_FILE_2": {
+                    "type": "integer"
+                  },
+                  "RULE": {
+                    "type": "integer"
+                  },
+                  "DUPLICATE": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "description": "DAR-BE-404: the run's counts record, read as-is by the result page's tiles. total is the shown findings (missingInFile1 + missingInFile2 + rule + duplicate); a single-sided run (twoSided false) has no missing counts; a run stored before the record reads a computed fallback."
+          },
           "outputFile": {
             "type": "object",
             "additionalProperties": true
@@ -22936,7 +23141,8 @@
             "type": "boolean"
           },
           "sparkMaster": {
-            "type": "string"
+            "type": "string",
+            "description": "Ignored: the server's spark.master property decides (a caller must not redirect a tenant's data to another cluster)."
           },
           "sparkAppName": {
             "type": "string"
@@ -26421,7 +26627,7 @@
         "required": [
           "nsAuthConfigId"
         ],
-        "description": "Delete one tenant-owned NetSuite auth profile (DAR-BE-114). Refused, naming what is in the way,\n            while anything still signs in with it: NetSuite checks, saved runs. nsAuthConfigId is\n            referenced without a cascading FK, so deleting under them would surface later as a confusing \"not found\"\n            at run time. Owner-only, and never while shared with another tenant \u2014 the same rules as the Shopify and\n            HotWax deletes."
+        "description": "Delete one tenant-owned NetSuite auth profile (DAR-BE-114): since DAR-BE-420 it moves to the bin\n            (restore#NsAuthConfig brings it back; retention's CONNECTION_BIN window purges it). Refused, naming what is in\n            the way, while anything still signs in with it: NetSuite checks, saved runs; and while it feeds an audit.\n            Owner-only, and never while shared with another tenant \u2014 the same rules as the Shopify and HotWax deletes.\n            The automations that read it are paused."
       },
       "DeleteNsAuthConfigResult": {
         "type": "object",
@@ -26446,6 +26652,13 @@
           },
           "deletedNsAuthConfigId": {
             "type": "string"
+          },
+          "binned": {
+            "type": "boolean"
+          },
+          "pausedAutomationIds": {
+            "type": "array",
+            "items": {}
           }
         }
       },
@@ -26502,6 +26715,111 @@
           },
           "result": {
             "$ref": "#/components/schemas/DeleteNsAuthConfigResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "DeleteSftpServerParams": {
+        "type": "object",
+        "properties": {
+          "sftpServerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sftpServerId"
+        ],
+        "description": "DAR-BE-420: move one tenant-owned SFTP server to the bin (restore#SftpServer brings it back;\n            retention's CONNECTION_BIN window purges it). Owner only; refused while another tenant still has access to it\n            (SftpServerTenantAccess) and while it feeds an audit. The automations that read it are paused."
+      },
+      "DeleteSftpServerResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "deletedSftpServerId": {
+            "type": "string"
+          },
+          "binned": {
+            "type": "boolean"
+          },
+          "pausedAutomationIds": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "DeleteSftpServerRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.delete#SftpServer",
+        "x-darpan-method": "facade.SettingsFacadeServices.delete#SftpServer",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.SettingsFacadeServices.delete#SftpServer"
+          },
+          "params": {
+            "$ref": "#/components/schemas/DeleteSftpServerParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "DeleteSftpServerResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.delete#SftpServer. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeleteSftpServerResult"
           }
         },
         "required": [
@@ -26980,6 +27298,126 @@
           "result"
         ]
       },
+      "ListBinnedConnectionsParams": {
+        "type": "object",
+        "properties": {},
+        "description": "DAR-BE-420: the active tenant's connections in the bin, across every connector, newest first, so a\n            CLI user can find one and restore it (P3), and the tenant's bin window (the app's delete confirmation says it). Masked: each entry is only its type, id, name, archivedDate and the\n            restore method; never a credential or a credential field's name (ConnectionBin.LISTED_FIELDS)."
+      },
+      "ListBinnedConnectionsResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionType": {
+                  "type": "string"
+                },
+                "connectionId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "archivedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
+                },
+                "restoreMethod": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "windowDays": {
+            "type": "integer",
+            "description": "DAR-BE-420: how many days a deleted connection stays in this\n                tenant's bin before retention purges it (the tenant's own period, else the instance's\n                darpan.retention.connectionBin.days). Empty when the tenant keeps binned connections forever."
+          }
+        }
+      },
+      "ListBinnedConnectionsRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.list#BinnedConnections",
+        "x-darpan-method": "facade.SettingsFacadeServices.list#BinnedConnections",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.SettingsFacadeServices.list#BinnedConnections"
+          },
+          "params": {
+            "$ref": "#/components/schemas/ListBinnedConnectionsParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "ListBinnedConnectionsResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.list#BinnedConnections. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/ListBinnedConnectionsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "ListEnumOptionsParams": {
         "type": "object",
         "properties": {
@@ -27098,6 +27536,10 @@
       "ListNsAuthConfigsParams": {
         "type": "object",
         "properties": {
+          "includeArchived": {
+            "type": "boolean",
+            "description": "DAR-BE-420: also list the binned\n                profiles (Show archived)."
+          },
           "query": {
             "type": "string"
           },
@@ -27194,6 +27636,20 @@
                 },
                 "isShared": {
                   "type": "boolean"
+                },
+                "isArchived": {
+                  "type": "string"
+                },
+                "archivedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
                 }
               }
             }
@@ -27263,6 +27719,10 @@
       "ListSftpServersParams": {
         "type": "object",
         "properties": {
+          "includeArchived": {
+            "type": "boolean",
+            "description": "DAR-BE-420: also list the binned\n                servers (Show archived)."
+          },
           "query": {
             "type": "string"
           },
@@ -27350,6 +27810,20 @@
                   "description": "DAR-BE-082: the server's key saved on first connection (OpenSSH SHA256); empty until then."
                 },
                 "hostKeyPinnedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
+                },
+                "isArchived": {
+                  "type": "string"
+                },
+                "archivedDate": {
                   "oneOf": [
                     {
                       "type": "string"
@@ -27572,6 +28046,196 @@
           },
           "result": {
             "$ref": "#/components/schemas/ListTenantChatSpacesResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "RestoreNsAuthConfigParams": {
+        "type": "object",
+        "properties": {
+          "nsAuthConfigId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nsAuthConfigId"
+        ],
+        "description": "DAR-BE-420: bring a binned NetSuite auth profile back from the bin, with its kept data and endpoint\n            settings. Owner only. The automations its delete paused stay paused, so a restore never fires a run."
+      },
+      "RestoreNsAuthConfigResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RestoreNsAuthConfigRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.restore#NsAuthConfig",
+        "x-darpan-method": "facade.SettingsFacadeServices.restore#NsAuthConfig",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.SettingsFacadeServices.restore#NsAuthConfig"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RestoreNsAuthConfigParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RestoreNsAuthConfigResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.restore#NsAuthConfig. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RestoreNsAuthConfigResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "RestoreSftpServerParams": {
+        "type": "object",
+        "properties": {
+          "sftpServerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sftpServerId"
+        ],
+        "description": "DAR-BE-420: bring a binned SFTP server back from the bin. Owner only. The automations its delete\n            paused stay paused, so a restore never fires a run."
+      },
+      "RestoreSftpServerResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RestoreSftpServerRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.SettingsFacadeServices.restore#SftpServer",
+        "x-darpan-method": "facade.SettingsFacadeServices.restore#SftpServer",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.SettingsFacadeServices.restore#SftpServer"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RestoreSftpServerParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RestoreSftpServerResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.SettingsFacadeServices.restore#SftpServer. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RestoreSftpServerResult"
           }
         },
         "required": [
@@ -28734,7 +29398,7 @@
         "required": [
           "shopifyAuthConfigId"
         ],
-        "description": "Delete one tenant-owned Shopify auth config."
+        "description": "Delete one tenant-owned Shopify auth config: since DAR-BE-420 it moves to the bin with its kept data\n            (restore#ShopifyAuthConfig or a re-install of the same app brings it back; retention's CONNECTION_BIN window purges\n            it). Owner only; never while shared; never while it feeds an audit. The automations that read it are paused."
       },
       "DeleteShopifyAuthConfigResult": {
         "type": "object",
@@ -28759,6 +29423,13 @@
           },
           "deletedShopifyAuthConfigId": {
             "type": "string"
+          },
+          "binned": {
+            "type": "boolean"
+          },
+          "pausedAutomationIds": {
+            "type": "array",
+            "items": {}
           }
         }
       },
@@ -29054,6 +29725,10 @@
       "ListShopifyAuthConfigsParams": {
         "type": "object",
         "properties": {
+          "includeArchived": {
+            "type": "boolean",
+            "description": "DAR-BE-420: also list the binned\n                stores (Show archived)."
+          },
           "query": {
             "type": "string"
           },
@@ -29141,6 +29816,20 @@
                 },
                 "isShared": {
                   "type": "boolean"
+                },
+                "isArchived": {
+                  "type": "string"
+                },
+                "archivedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds"
                 }
               }
             }
@@ -29200,6 +29889,101 @@
           },
           "result": {
             "$ref": "#/components/schemas/ListShopifyAuthConfigsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "RestoreShopifyAuthConfigParams": {
+        "type": "object",
+        "properties": {
+          "shopifyAuthConfigId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shopifyAuthConfigId"
+        ],
+        "description": "DAR-BE-420: bring a binned Shopify store back from the bin, with its kept data and endpoint settings.\n            Owner only. The automations its delete paused stay paused, so a restore never fires a run."
+      },
+      "RestoreShopifyAuthConfigResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restored": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RestoreShopifyAuthConfigRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.ShopifyFacadeServices.restore#ShopifyAuthConfig",
+        "x-darpan-method": "facade.ShopifyFacadeServices.restore#ShopifyAuthConfig",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.ShopifyFacadeServices.restore#ShopifyAuthConfig"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RestoreShopifyAuthConfigParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RestoreShopifyAuthConfigResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.ShopifyFacadeServices.restore#ShopifyAuthConfig. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RestoreShopifyAuthConfigResult"
           }
         },
         "required": [
@@ -32571,6 +33355,7 @@
     "facade.HotWaxOmsFacadeServices.delete#HotWaxOmsRestSourceConfig": "DeleteHotWaxOmsRestSourceConfig",
     "facade.HotWaxOmsFacadeServices.get#OmsGraphqlSchema": "GetOmsGraphqlSchema",
     "facade.HotWaxOmsFacadeServices.list#HotWaxOmsRestSourceConfigs": "ListHotWaxOmsRestSourceConfigs",
+    "facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig": "RestoreHotWaxOmsRestSourceConfig",
     "facade.HotWaxOmsFacadeServices.run#OmsGraphqlAgentQuery": "RunOmsGraphqlAgentQuery",
     "facade.HotWaxOmsFacadeServices.save#HotWaxOmsRestSourceConfig": "SaveHotWaxOmsRestSourceConfig",
     "facade.IdIndexFacadeServices.delete#TenantIdIndexField": "DeleteTenantIdIndexField",
@@ -32671,14 +33456,18 @@
     "facade.RunConclusionFacadeServices.save#RunConclusions": "SaveRunConclusions",
     "facade.SearchFacadeServices.search#NavigationTargets": "SearchNavigationTargets",
     "facade.SettingsFacadeServices.delete#NsAuthConfig": "DeleteNsAuthConfig",
+    "facade.SettingsFacadeServices.delete#SftpServer": "DeleteSftpServer",
     "facade.SettingsFacadeServices.delete#TenantChatSpace": "DeleteTenantChatSpace",
     "facade.SettingsFacadeServices.get#NotificationRoutes": "GetNotificationRoutes",
     "facade.SettingsFacadeServices.get#TenantSettings": "GetTenantSettings",
     "facade.SettingsFacadeServices.get#UserNotificationDefault": "GetUserNotificationDefault",
+    "facade.SettingsFacadeServices.list#BinnedConnections": "ListBinnedConnections",
     "facade.SettingsFacadeServices.list#EnumOptions": "ListEnumOptions",
     "facade.SettingsFacadeServices.list#NsAuthConfigs": "ListNsAuthConfigs",
     "facade.SettingsFacadeServices.list#SftpServers": "ListSftpServers",
     "facade.SettingsFacadeServices.list#TenantChatSpaces": "ListTenantChatSpaces",
+    "facade.SettingsFacadeServices.restore#NsAuthConfig": "RestoreNsAuthConfig",
+    "facade.SettingsFacadeServices.restore#SftpServer": "RestoreSftpServer",
     "facade.SettingsFacadeServices.save#NsAuthConfig": "SaveNsAuthConfig",
     "facade.SettingsFacadeServices.save#SftpServer": "SaveSftpServer",
     "facade.SettingsFacadeServices.save#TenantChatSpace": "SaveTenantChatSpace",
@@ -32692,6 +33481,7 @@
     "facade.ShopifyFacadeServices.get#ShopifyAuthConfig": "GetShopifyAuthConfig",
     "facade.ShopifyFacadeServices.get#ShopifyGraphqlSchema": "GetShopifyGraphqlSchema",
     "facade.ShopifyFacadeServices.list#ShopifyAuthConfigs": "ListShopifyAuthConfigs",
+    "facade.ShopifyFacadeServices.restore#ShopifyAuthConfig": "RestoreShopifyAuthConfig",
     "facade.ShopifyFacadeServices.run#ShopifyGraphqlAgentQuery": "RunShopifyGraphqlAgentQuery",
     "facade.ShopifyFacadeServices.save#ShopifyAuthConfig": "SaveShopifyAuthConfig",
     "facade.SlackFacadeServices.begin#SlackInstall": "BeginSlackInstall",

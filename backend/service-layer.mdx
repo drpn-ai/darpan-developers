@@ -121,3 +121,5 @@ When you add or change a remote service:
 ## API shape
 
 Darpan APIs are exposed through facade service names and the Moqui JSON-RPC envelope. Service references document required parameters, auth expectations, side effects, and response fields for those facade contracts.
+
+Every facade reply starts with the same three fields: `ok`, `messages` and `errors`. From 3.6.1 they are declared once, in the interface service `common.ReplyInterfaces.define#FacadeEnvelope` (`service/common/ReplyInterfaces.xml`), and a facade service pulls them in with `<implements service="common.ReplyInterfaces.define#FacadeEnvelope"/>` instead of declaring them itself. A service that describes the fields keeps its own `<parameter>` overrides. The interface lives outside `service/facade/` because it is never called. The move changed no published contract: the generator and `FacadeContractSnapshotTests` resolve `<implements>` as Moqui does, interface fields first. Give a new facade service the same `<implements>`.

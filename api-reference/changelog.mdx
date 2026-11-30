@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 7 (current) | 3.6.0 | 238 |
+| 7 (current) | 3.6.0, 3.6.1 | 244 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
 | 5 | 3.4.0 to 3.4.17 (3.4.17 cut, never deployed) | 243 |
 | 4 | 3.0.0, 3.0.2, 3.0.3, 3.1.0, 3.2.0, 3.2.1, 3.3.0, 3.3.1, 3.3.2 | 208 |
@@ -23,7 +23,17 @@ Operator-only methods (`admin.*`) are listed in the [service catalog](/api-refer
 
 ## Contract version 7
 
-Darpan 3.6.0. Current.
+Darpan 3.6.0 and 3.6.1. Current.
+
+### Darpan 3.6.1
+
+Six methods added (238 to 244), and parameters and fields added only, so the contract stays at 7. Nothing was removed. Deleting a connection now moves it to the connection bin, where it waits for the tenant's bin window before retention deletes it.
+
+- `facade.SettingsFacadeServices.delete#SftpServer` moves an SFTP server to the bin (SFTP servers could not be deleted before). `restore#SftpServer`, `restore#NsAuthConfig`, `facade.ShopifyFacadeServices.restore#ShopifyAuthConfig` and `facade.HotWaxOmsFacadeServices.restore#HotWaxOmsRestSourceConfig` bring a binned connection back, owner only, with the automations its delete paused still paused. `list#BinnedConnections` lists the tenant's binned connections (type, id, name, `archivedDate`, restore method; never a credential) and `windowDays`.
+- `delete#NsAuthConfig`, `delete#ShopifyAuthConfig` and `delete#HotWaxOmsRestSourceConfig` answer `binned` and `pausedAutomationIds` beside `deleted`. A delete is also refused while the connection feeds an audit, naming the audit. A binned connection answers "not found" to every other method, and a second delete of it does too.
+- `list#NsAuthConfigs`, `list#SftpServers`, `list#ShopifyAuthConfigs` and `list#HotWaxOmsRestSourceConfigs` take `includeArchived`, and each row carries `isArchived` and `archivedDate`.
+- `get#GeneratedOutputDifferences` answers `counts`: the run's stored counts record (`total`, `twoSided`, `missingInFile1`, `missingInFile2`, `rule`, `duplicate`, `hidden` and the hidden counts by bucket). The run history, diff page and search read the same record.
+- The facade services now declare their `ok` / `messages` / `errors` reply through one shared interface; no request or answer changed.
 
 ### Darpan 3.6.0
 

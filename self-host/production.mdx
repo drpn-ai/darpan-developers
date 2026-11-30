@@ -162,6 +162,19 @@ The admin app's read-only SQL runner needs a datasource of its own: a database u
 
 Until the two drops run, a rollback to 3.5.9 (redeploy its image) loses nothing. After them, 3.5.9 still starts (Moqui recreates a dropped table empty and a dropped column null), but without the dropped data.
 
+### Upgrading to 3.6.1
+
+3.6.1 moves every component with `darpan`: `darpan-hotwax` `v1.5.1`, `shopify-darpan` `v0.13.1`, `netsuite-darpan` `v0.9.1`, `database-darpan` `v0.4.3`, `darpan-agent` `v0.5.3`, `moqui-gql` `v1.1.3` and `moqui-rules` `v0.2.2`; `moqui-jexl` stays at `v0.2.2`. Build from the `darpan-docker-config` `v3.6.1` tag. `darpan`, `database-darpan`, `darpan-hotwax` and `moqui-gql` call the same live access checks on every write, so no image may mix 3.6.1 core with an older tag of any of them. The image must carry the moqui-framework fork at `3befa4e2` or later: it counts a sign-in attempt before it checks the password, and `EXACT_RECORD_KEYS` below needs it.
+
+1. **Load the upgrade data** (loaded on boot by default). It carries the mascot's words for the connection bin and registers the three new migrations, all disabled.
+2. **Check the new columns after the roll.** Moqui adds them, nullable, on boot: six count columns on `RECONCILIATION_RUN_RESULT` (`RULE_DIFFERENCE_COUNT`, `DUPLICATE_DIFFERENCE_COUNT` and the four hidden counts), and `IS_ARCHIVED` and `ARCHIVED_DATE` on each connection table (NetSuite auth, SFTP server, Shopify, HotWax OMS and database connections). Runs stored before 3.6.1 read computed counts; there is no backfill.
+3. **Run the migrations one at a time**, each as enable, dry run, read, run. A disabled migration refuses a dry run too (`DISABLED`), and after a real run a dry run answers only `ALREADY_APPLIED`. With `darpan-admin`, the dry run is `migrations run <id> --dry-run`; never run `migrations run` without an id, since it sweeps every enabled row:
+   - `REKEY_MASCOT_ACTIONS`, once the upgrade data has loaded. It moves admin edits of mascot control entries to their new keys and lists any pair edited on both rows for a person to settle.
+   - `EXACT_RECORD_KEYS`, on MySQL 8 only (the collation does not exist on 5.7; nothing to do on H2 or Postgres). It rebuilds `AUDIT_FINDING` and `SYNC_PULSE_PRESENT_KEY` with `ALGORITHM=COPY, LOCK=SHARED`: reads go on, writes wait for the copy. Read the dry run (rows, size, the groups merged today, keys ending in a space), then run it while no audit or sync pulse is writing (`darpan-admin live` empty). Findings merged before stay merged.
+   - `ORPHAN_KEPT_DATA`. It drops kept copies and ID index rows that connection deletes left behind before the bin, and cannot be undone. Read the dry run's list of groups first. A copy that is refreshing is skipped and listed, so run it again later.
+4. **Resume `run_DataRetention_daily`** if it is paused. Its new `CONNECTION_BIN` pass purges each deleted connection, with its credentials and kept data, after the bin window (`darpan.retention.connectionBin.days`, default 14 days, per tenant too). While the job is paused, a deleted connection keeps them.
+5. **Deploy `darpan-ui` `v4.5.1`** after the backend. The API contract stays at 7: 3.6.1 adds six methods for the connection bin and changes none.
+
 ### Upgrading to 3.5
 
 3.5.0 moves `darpan`, `darpan-hotwax` `v1.4.0`, `shopify-darpan` `v0.12.0` and `netsuite-darpan` `v0.8.0` together; the three system components carry the ID index's sources, and core without them indexes nothing. The ID index tables are created on boot.

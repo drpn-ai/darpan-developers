@@ -71,7 +71,7 @@ Failure detail is sanitized before it is stored, because it is read by an operat
 
 ## Registered migrations
 
-The seed registry currently declares twelve, in sequence:
+The registry lists these, in sequence. Each release pack can register more; a migration from 3.6.0 on ships disabled (`enabled` = `N`) and is enabled on purpose after its dry run.
 
 | Migration | What it translates |
 | --- | --- |
@@ -88,6 +88,17 @@ The seed registry currently declares twelve, in sequence:
 | `RETIRED_JOB_PARAMETERS` | Purge jobs' retention parameters into settings, and deletion of retired job parameters. |
 | `TENANT_SCRIPTS_TO_QUERIES` | Each retired tenant script into a query and each deployment into a schedule on moqui-jexl, switched off, and deletion of the retired `scan_TenantScriptDeployments_5m` job (3.4.0). No dry run; the old rows are kept and a second run skips what exists. See [Tenant queries](/backend/tenant-queries#migration-from-scripts). |
 | `AUTOMATION_FILTER_COPY` | Each automation's own filter rows, copied from its run's, on an instance where 3.4.0's `AUTOMATION_FILTER_TABLE` dropped them (3.4.1). Only sides with no rows are filled, for the automation's own tenant; where the drop never ran it writes nothing. Supports a dry run; a second run writes nothing. |
+| `ACK_NOTE_NULLABLE` | An audit acknowledgement's note becomes nullable (registered in 3.4.16, fixed for MySQL in 3.5.0). Schema only. |
+| `NSRESTLET_DROP` | The retired NetSuite RESTlet connection type's rows, columns and table (3.6.0). |
+| `ORPHAN_SCHEMA_DROPS` | Tables and columns that deleted entities and fields left behind (3.6.0). |
+| `LLM_WORKSPACE_REMOTES` | Deletion of the stored AI provider settings, an API key among them (3.6.0). |
+| `AGENT_TURN_CONVERSATION_NULLABLE` | An agent ledger row's conversation becomes nullable (3.6.0). Schema only. |
+| `DARPAN_SETTING_VALUE_WIDE` | `DarpanSetting.settingValue` widened to 4,095 characters (3.6.0). Schema only. |
+| `RULE_LOGIC_SHAPE_CHECK` | A report of enabled rules whose stored logic the compile gate refuses (3.6.0). Changes nothing. |
+| `RETIRED_SEED_ROWS` | Seed rows a release removed from its data files, which a seed load never deletes (3.6.0). |
+| `REKEY_MASCOT_ACTIONS` | Admin edits of mascot control entries, moved from the old name-keyed rows to their new stable-id keys (3.6.1). A pair edited on both rows is kept and listed for a person to settle. Load the seed first. |
+| `EXACT_RECORD_KEYS` | `AUDIT_FINDING.RECORD_KEY` and `SYNC_PULSE_PRESENT_KEY.RECORD_KEY` from `utf8_general_ci` to `utf8mb4_0900_bin` on MySQL, so keys that differ only by case or a trailing space stay apart (3.6.1). `ALTER ... ALGORITHM=COPY, LOCK=SHARED`: reads go on and writes wait for the copy. Nothing to do on H2 or Postgres. Schema only. |
+| `ORPHAN_KEPT_DATA` | Kept copies and ID index rows that connection deletes left behind before the connection bin (3.6.1), dropped only where no tenant still has a row for that connection id. One group per transaction; a refreshing copy is skipped and listed. |
 
 `AUTOMATION_FILTERS` (sequence 30), which copied a rule set's filters into each automation, is retired in 3.4.0: the upgrade data parks it (`enabled` = `N`), because seed loads never delete a row. `AUTOMATION_FILTER_TABLE` (sequence 140, 3.4.0), which dropped the automations' own filter table, is retired in 3.4.1 the same way: automations keep their own filters again.
 

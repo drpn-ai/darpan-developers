@@ -45,6 +45,10 @@ A run starts from one of two entry points. After the trigger, both execute the s
 
 The verification decisions live in one place, `darpan.facade.reconciliation.RunVerificationSupport`, so a scheduled run and an interactive run apply the same rechecks. On the automation path, one runtime switch can turn all verification off for an instance.
 
+From 3.6.1 the automation path is an orchestrator, `AutomationExecutionSupport`, that calls its steps in their own classes: extract dispatch in `AutomationExtractStep` and verification in `AutomationVerifyStep` (`darpan.reconciliation.automation`). `RunCompareStep.params` builds the compare stage's parameters once for both entry points. `RunPathParityGateTest` keeps the two paths in step; it reads the scheduled path as a declared set of files (`SCHEDULED_PATHS`), every file in the set must be called by the orchestrator, and each method it checks must be declared in exactly one of them.
+
+A rule-set saved run whose sides are all uploads takes the interactive staged path too (3.6.1): each side staged (`EXTRACT_FILE1`, `EXTRACT_FILE2`), compare, conclusions and `HIDE` when the scope has conclusion rules (CSV sides included), `WRITE_OUTPUT`, notify, with a cancel honoured between steps. An upload side has no connection, so the verification passes skip it. `RunExtractSupport.stageTextInput` counts each uploaded side as the compare reads it, and a side with no records closes the run `NO_DATA` before the compare, on every run with an upload. `reconcile#GenericFiles` keeps only its mapping mode.
+
 Separately, a run's compare definition takes one of two shapes:
 
 | Shape | Role |
@@ -73,6 +77,8 @@ Built-in Keep lines are data on the connector row, written by the system's own c
 A key field with no path (`orderId`, record root blank) is read as a field of each record of the `records` array when Keep runs in Spark, as the plan gate (`KeepPlanSupport.keyedOnRecords`) reads it (3.4.6); before, the compare failed on it. Uploads, whose records are a top-level array, never keep in Spark.
 
 `darpan.reconciliation.source.KeepStepSupport` splits the side and writes the set-aside artifact beside the extract (`KeepArtifacts`): `<extract>.keep.json` (the summary, one entry per tenant rule with its counts), `<extract>.set-aside.rows` (one row per set-aside record) and, where the connector asks for it (`excludedRecordsSidecar`), the `.excluded.json` side file. The extract keeps every record; every reader of it skips what Keep set aside. The other side is then read by the kept keys only, and the conclude pass reads its set-aside counts from the summary.
+
+From 3.6.1 the summary records the extract's identity (`extractIdentity`: records, bytes and a SHA-256, streamed once per file version by `ExtractFingerprint`). Readers get the artifact only through `KeepArtifacts.forExtract(File)`, which returns it when the identity matches the extract on disk and `null` otherwise. A stale artifact, left beside an extract that was read again under the same name, therefore reads as no Keep: every record kept, none set aside, for the conclude pass, the sync pulse, return-presence verification and audit backtests alike. A summary written before 3.6.1 has no identity; it is accepted and logged for this release only (`KeepArtifacts.ACCEPT_UNIDENTIFIED`).
 
 A Keep decision saved through moqui-rules (stage `CDS_KEEP_FILE_1` or `CDS_KEEP_FILE_2`) is checked first by `judge.JudgeConfigServices.check#KeepRuleLines`, run as a pre-service ECA on `moqui.rules.RuleServices.store#Rule` (`service/KeepRule.secas.xml`). A line Keep cannot run in Spark (an exists, piece or field-to-field line, an ask, a date or list field, a field of the other side) is refused and nothing is saved.
 
@@ -236,6 +242,10 @@ Generated-output metadata can include:
 - Output location
 - Diff counts and summary fields
 - Created user and tenant scope
+
+From 3.6.1 every run stores one counts record, `darpan.reconciliation.core.RunCounts`: the total, the four disjoint buckets (missing from each side, rule differences, repeated keys) and the hidden count per bucket. It is built after the conclude step and stored on `ReconciliationRunResult` as-is; six nullable columns carry what the row lacked (`ruleDifferenceCount`, `duplicateDifferenceCount`, `hiddenMissingInFile1Count`, `hiddenMissingInFile2Count`, `hiddenRuleCount`, `hiddenDuplicateCount`), added by Moqui's add-missing. The result page (`get#GeneratedOutputDifferences` returns it as `counts`), the descriptors, run history, search and the run-completed notification read it as-is instead of each working out their own. A run stored before 3.6.1 reads a computed fallback; there is no backfill. The conclude step and each verification pass check the record against the rows they kept and log a break at `WARN`; a break never fails the run.
+
+The result page and its CSV stream the result document in one pass (3.6.1): `DiffDocumentStreamSupport.forEachRow` feeds the page window, bucket counts and facets, and the CSV is written row by row, so a page request never loads a whole document into memory. A cut-off or unreadable document is an error on the page and on both downloads, never a shorter result that reads as complete. A download still returns its body as one `contentText` string.
 
 Generated output operations are exposed through facade services such as:
 

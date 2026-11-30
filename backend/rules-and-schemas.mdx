@@ -36,10 +36,10 @@ src/main/groovy/darpan/reconciliation/rule/RuleDiffSupport.groovy
 Key service responsibilities:
 
 - Save and delete RuleSets and Rules
-- Compile active rules into a Drools/KIE container
+- Compile active rules into a Drools `KieBase`
 - Execute rules against compare-ready data
 - Execute rules against matched pairs from the Spark base diff
-- Clear the RuleSet cache after rule changes
+- Forget a RuleSet's compiled `KieBase` after rule changes
 
 The rule engine service file defines:
 
@@ -51,13 +51,14 @@ reconciliation.ReconciliationRuleEngineServices.save#RuleSet
 reconciliation.ReconciliationRuleEngineServices.save#Rule
 reconciliation.ReconciliationRuleEngineServices.delete#Rule
 reconciliation.ReconciliationRuleEngineServices.delete#RuleSet
-reconciliation.ReconciliationRuleEngineServices.clear#RuleSetCache
 reconciliation.ReconciliationRuleEngineServices.sweep#RuleChildTenantStamps
 ```
 
 `sweep#RuleChildTenantStamps` backfills the tenant stamp on rule-set child rows and runs as a registered [data migration](/backend/migrations).
 
 `save#Rule` accepts either structured `ruleLogic` or plain-text `ruleText`; plain text is parsed by `RuleConditionParser` and rejected when it cannot be parsed into an explicit operator expression. Saving or deleting a Rule or RuleSet invalidates the compiled Drools cache for that RuleSet.
+
+From 3.6.1 a RuleSet compiles into a Drools `KieBase` (`KieBaseCompiler`, with no `KieContainer` and nothing left in the `KieRepository`), kept in Moqui's cache `darpan.rule.set.kie.base` (LRU, 200 entries, sized in `MoquiConf.xml`). `entity/RuleSetKieBase.eecas.xml` forgets a RuleSet on any write to it or its `Rule` rows, at once and again at transaction end; a build that a forget overtook is never served. The tenant gate still runs before every cache hit, but a hit no longer queries the rules. The rule-evaluation halt timer is created on first use and stopped by a tool factory (`RuleEvalWatchdogToolFactory`) when Moqui stops. `compile#RuleSet` no longer returns `kieContainer`. A diff's `ruleId` is still the DRL rule name.
 
 Rule logic is validated twice: when `save#Rule` stores it, and again at compile time, so a rule row that reached the database by another path is checked before Drools sees it. Raw DRL `rule … end` blocks authored by a tenant are rejected at compile time. Platform rules loaded from seed data and field-comparison rules, whose DRL the server regenerates, still compile. An environment can allow tenant raw DRL only by setting the `darpan.rules.allowRawDrl` system property to `true`; it is off by default.
 

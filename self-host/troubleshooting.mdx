@@ -52,3 +52,13 @@ These come from Darpan 3.4.0, which runs Keep in Spark and adds the moqui-rules 
 | Scheduled query emails are refused by the mail server, or arrive from the wrong address | `DARPAN_MAIL_FROM` names an address the server may not send from (query email uses the same From address as Darpan's other mail). | Set `DARPAN_MAIL_FROM` to an allowed address and restart. |
 | Query schedules never run on a node | `jexl_deployment_check_seconds` is `0`, or `scheduled_job_check_time` is `0` on that node, which holds them. | Run query schedules on the scheduler node. |
 | Interactive run extracts older than 7 days are gone after the deploy | Expected. From 3.4.0 the extract purge also deletes interactive extracts and captured lookup answers after `darpan.purge.extract.days`. | None. Raise the setting first if you need them longer. |
+
+## Sign-in refusals (3.6.1)
+
+From 3.6.1 every sign-in check, authenticator code and recovery code is counted toward the lockout before it is checked, in a transaction of its own. If the count cannot be written, the attempt is refused, the right password included.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A person with the right password gets the usual invalid-credentials answer, and the log has an `ERROR` `A sign-in attempt for userId … could not be counted, so it was refused` (sign-in also logs `Authenticate failed for user … because the attempt could not be counted [CNTFAIL].`) | The failed-login count on the `UserAccount` row could not be written: a lock wait or a database error. The sign-in fails closed. | Find the database cause (lock waits, connection pool, disk). The person can try again at once; nothing is locked by the refusal. |
+| `A matched sign-in for userId … could not take its count back, so it was refused` | The password matched, but the count taken before the check could not be given back. | The same: fix the database cause and sign in again. |
+| An admin reset a disabled user's password and the user still cannot sign in | From the moqui-framework fork at `3befa4e2`, setting a password no longer re-enables an account. | Re-enable the user: `darpan-admin user enable <user>`. A password reset does not unlock a locked or disabled account. The forgot-password reset still lifts an expired lockout. |

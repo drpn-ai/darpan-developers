@@ -26,6 +26,12 @@ The active tenant is a server-side user preference, `darpan.auth.activeTenantUse
 
 Because the preference belongs to the user, switching tenant in one tab or client re-points every other session of the same user on its next request. Integration users must not share a login with browser users.
 
+### One access scope per request (3.6.1)
+
+`TenantAccessSupport` builds the caller's access once per request, as a `darpan.facade.common.AccessScope` kept in `ec.user.context`: admin flags, tenant memberships and the scope for each tenant asked about. Read gates (`is*`, `has*`, `can*`, `current*`, `list*`, `canAccessTenantRecord`) answer from it, so a list of N rows no longer costs a fresh access read per row. The scope dies with the execution context; nothing is held in static state.
+
+Write gates (every `require*`, the `*Live` predicates and `currentActiveTenantUserGroupIdLive`) read the database again and can only narrow the scope's answer. A demotion, a removal or a tenant disable takes effect at once for writes; a promotion waits for the next request. `entity/AccessScope.eecas.xml` drops the scope after any write to memberships, roles, `UserGroup`, `TenantSetting` or the active-tenant preference, so the next gate in the same request reads again. `AccessScopeTests` fails when a write path decides on a read gate instead of a live one. Connector components call the same `*Live` gates, so `darpan`, `database-darpan`, `darpan-hotwax` and `moqui-gql` ship together.
+
 ## Permission membership
 
 Tenant permission membership is separate from tenant identity. A user can have one active tenant while their permission level for that tenant comes from membership records.
@@ -108,6 +114,15 @@ An API source config (HotWax OMS, Shopify, or NetSuite) can be shared with other
 - `list#ConfigTenantAccess` returns the owner, the peers, the member count, and whether the caller may manage the group.
 
 Shared SFTP servers use a separate assignment entity, `darpan.reconciliation.SftpServerTenantAccess`.
+
+## Connection bin (3.6.1)
+
+Deleting a connection (NetSuite auth profile, SFTP server, Shopify store, HotWax OMS source or database connection) moves it to the bin instead of deleting the row. `darpan.facade.common.ConnectionBin` is the one rule for every connector, listed in `ConnectionBin.CONNECTIONS`:
+
+- The bin sets `isArchived = 'Y'` and `archivedDate` on the owner tenant's row and pauses every automation that reads the connection. It refuses while the connection feeds an audit, naming the audit. Each connector's existing refusals still apply first (shared with other tenants, saved queries still using a database connection).
+- A binned connection reads as missing everywhere: run gates, extracts, pickers, sharing, endpoint settings, Cmd+K and config transfer. Each `list#…` method takes `includeArchived` to list it, and `list#BinnedConnections` lists the tenant's bin with its window (`windowDays`).
+- `restore#…` (owner only) clears both fields and keeps the endpoint settings and kept data. It never resumes the paused automations. A config-version restore or an import that maps onto a binned connection is refused until the connection is restored.
+- After the window, retention's `CONNECTION_BIN` table purges the connection (`darpan.retention.ConnectionBinPurge`): the connector's before-purge step (Shopify's tombstone), its kept data in the owner and every tenant ever granted it, its endpoint settings and grants, then the row. See [Scheduled jobs](/backend/operations-and-validation).
 
 ## Generated file isolation
 
