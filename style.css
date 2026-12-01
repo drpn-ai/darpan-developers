@@ -333,3 +333,47 @@ html.dark .ff-shot-drop { background: #f2f2f2; color: #1c1c1c; }
 html.dark .ff-shot-add { border-color: rgba(255, 255, 255, 0.24); color: #b5b5b5; }
 html.dark .ff-chip-confirmed { background: rgba(220, 150, 40, 0.16); color: #e0ae62; }
 html.dark .ff-chip-fixed { background: rgba(70, 190, 110, 0.16); color: #6fd394; }
+
+/* GraphiQL on graphql/explorer.mdx (graphiql-explorer.js fills #graphiql-explorer) */
+#graphiql-explorer { margin: 1rem 0 1.5rem; min-height: 880px; }
+#graphiql-explorer .gqx-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+#graphiql-explorer .gqx-bar input {
+  background: transparent;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 6px;
+  color: inherit;
+  flex: 1 1 14rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+}
+#graphiql-explorer .gqx-bar button {
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+}
+#graphiql-explorer .gqx-status { flex-basis: 100%; opacity: 0.7; }
+#graphiql-explorer .gqx-status.gqx-bad { color: #b3261e; opacity: 1; }
+html.dark #graphiql-explorer .gqx-status.gqx-bad { color: #f2b8b5; }
+#graphiql-explorer .gqx-host {
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  border-radius: 8px;
+  container-type: inline-size;
+  height: 820px;
+  overflow: hidden;
+}
+#graphiql-explorer .gqx-host .graphiql-container { height: 100%; }
+/* The page column is narrow: stack the response under the editors. */
+@container (max-width: 760px) {
+  #graphiql-explorer #graphiql-session { flex-direction: column; }
+  #graphiql-explorer #graphiql-session > .graphiql-horizontal-drag-bar { display: none; }
+  #graphiql-explorer #graphiql-session > .graphiql-editors { flex: 3 1 0 !important; min-height: 0; }
+  #graphiql-explorer #graphiql-session > .graphiql-response { flex: 2 1 0 !important; min-height: 0; padding-top: 0.5rem; }
+}
