@@ -25,6 +25,10 @@ Operator-only methods (`admin.*`) are listed in the [service catalog](/api-refer
 
 Darpan 3.6.0, 3.6.1 and 3.6.2. Current.
 
+### Next release (on main)
+
+Four methods added (244 to 248), so the contract stays at 7: `facade.SettingsFacadeServices.list#GraphqlApiKeys`, `create#GraphqlApiKey`, `rotate#GraphqlApiKey` and `disable#GraphqlApiKey`, for a tenant admin to manage the tenant's public GraphQL API keys from Tenant Settings. The raw key comes back once, from `create` and `rotate`; `list` never returns a key or its hash.
+
 ### Darpan 3.6.2
 
 No method added, removed or changed (244). In a finding document (`get#AuditFinding` and the report's findings), `headline`, `fix.action` and `fix.verify.passesWhen` never carry a raw `{placeholder}`: a headline falls back to the record and what is wrong, a fix to the check's own fix and then the standard instruction, and `passesWhen` is `null` when the check has no passes-when line or names a value the finding does not have.
