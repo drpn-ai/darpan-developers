@@ -3,6 +3,10 @@ title: "Changelog"
 description: "Changes to the GraphQL API."
 ---
 
+## Darpan 3.6.3 (2026-12-01)
+
+No field or type change; descriptions now match what the API does. A scheduled audit run reports the day before it runs, so `auditReport` with no `date` answers the last reported day: yesterday's once today's run has run, the day before until then, and today's when the audit has no daily schedule. A report's window ends on its date, read whole, so the report of the 1st's run is the month just ended.
+
 ## Darpan 3.6.2 (2026-11-30)
 
 No schema change. `Finding.headline`, `fix.action` and `fix.verify.passesWhen` never carry a raw `{placeholder}`. A headline whose check names a value the finding does not have reads as the record and what is wrong; such a fix gives way to the check's own fix, then to the standard instruction. `passesWhen` is the check's own passes-when line filled whole, or `null` when the check has none or names a value the finding does not have.

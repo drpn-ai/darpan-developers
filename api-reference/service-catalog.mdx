@@ -602,7 +602,7 @@ Turning the Darpan CLI on for one user in one tenant. Not callable from a CLI se
 
 ### Knowledge base (`admin.KnowledgeAdminServices`)
 
-The knowledge base has a product tier, shipped as files, and one tier per tenant. Each call names at most one tenant. Writes run only on an instance where direct writes are enabled (a local instance); other instances receive tenant entries by config transfer.
+The knowledge base has a product tier, shipped as files or published as rows (3.6.3), and one tier per tenant. Each entry has an audience: agent, team or dev. Each call names at most one tenant. Writes run only on an instance where direct writes are enabled (a local instance); other instances receive tenant entries by config transfer.
 
 | Method | Purpose |
 | --- | --- |
@@ -611,6 +611,7 @@ The knowledge base has a product tier, shipped as files, and one tier per tenant
 | `get#KnowledgeForReview` | Entries due for review within a number of days, expired ones included: the product tier, plus the named tenant's. |
 | `get#KnowledgeIdentifiers` | Every tenant's identifiers that the leak check matches (tenant ids, labels, connection hosts, NetSuite accounts), for checking a product entry before it is committed. |
 | `store#KnowledgeEntry` / `retire#KnowledgeEntry` | Add or replace one tenant entry from its markdown text, or retire one, kept for history and never searched again. A store is refused, writing nothing, when the text names another tenant or holds customer personal data. |
+| `publish#ProductKnowledge` | Replace the product tier with the entries given (from the private knowledge repo), so an instance without the files has it without a deploy. Each entry passes the same leak check as a store; an unchanged entry is not rewritten. A dry run lists what would change. |
 
 ### System (`admin.SystemAdminServices`)
 

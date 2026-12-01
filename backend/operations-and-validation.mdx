@@ -48,7 +48,7 @@ Every mutable static in `src/main` has a `static void resetForTests()` that puts
 | Piece | Version or setting |
 | --- | --- |
 | JDK | 21 (the component's Gradle toolchain) |
-| Framework | Moqui 4, built from the `drpn-ai/moqui-framework` fork, with embedded Bitronix as the JTA transaction manager. Darpan needs a fork commit with PBKDF2 password hashing and the password-only sign-in closures. |
+| Framework | Moqui 4.0.1, built from the `drpn-ai/moqui-framework` fork (upstream 4.0.1 merged in Darpan 3.6.3), with embedded Bitronix as the JTA transaction manager. Darpan needs a fork commit with PBKDF2 password hashing and the password-only sign-in closures. |
 | Build | Gradle 9 |
 | Comparison | Apache Spark SQL 4.2.1 (Scala 2.13, ANSI mode on); every embedded `SparkSession` sets `spark.ui.enabled=false` |
 | Rules | Drools 10.2.0 (`drools-engine`, `drools-mvel`, `drools-xml-support`, `kie-api`), with MVEL 2.5.2.Final |
