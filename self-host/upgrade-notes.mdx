@@ -13,10 +13,47 @@ Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.2, app `v4.5.4` and
 
 ### Operators
 
-- 3.6.0 moves every component with it: `darpan-hotwax` `v1.5.0`, `shopify-darpan` `v0.13.0`, `netsuite-darpan` `v0.9.0`, `database-darpan` `v0.4.2`, `darpan-agent` `v0.5.2`, `moqui-gql` `v1.1.2` and `moqui-rules` `v0.2.1`. Pause the retention job (`run_DataRetention_daily`) before the deploy. Its upgrade data (2,285 records, loaded on boot) is mostly the mascot's regenerated words and routes. Run the new migrations one at a time after the deploy, dry run first: the NetSuite RESTlet table drop, the orphaned-schema drops, the AI-settings cleanup, a nullable agent column, the wider setting value, the rule shape report and the retired seed rows cleanup. Run the two drops only after the first checks on the new version pass: a rollback to 3.5.9 still starts, but without the dropped data. Resume the retention job after the drops, then deploy app `v4.5.0`.
+- 3.6.0 moves every component with it: `darpan-hotwax` `v1.5.0`, `shopify-darpan` `v0.13.0`, `netsuite-darpan` `v0.9.0`, `database-darpan` `v0.4.2`, `darpan-agent` `v0.5.2`, `moqui-gql` `v1.1.2` and `moqui-rules` `v0.2.1`. Its upgrade data (2,285 records, loaded on boot) is mostly the mascot's regenerated words and routes, plus the new migrations: the NetSuite RESTlet table drop, the orphaned-schema drops, the AI-settings cleanup, a nullable agent column, the wider setting value, the rule shape report and the retired seed rows cleanup. The retention job pauses across the deploy, and the two drops wait until the first checks pass. Steps: [Upgrade](#upgrade).
 - The framework's System and Tools apps and the old admin screens under `/apps/darpan` are closed; the app and the admin app cover them. API contract version `7`.
-- 3.6.1 moves every component with it: `darpan-hotwax` `v1.5.1`, `shopify-darpan` `v0.13.1`, `netsuite-darpan` `v0.9.1`, `database-darpan` `v0.4.3`, `darpan-agent` `v0.5.3`, `moqui-gql` `v1.1.3` and `moqui-rules` `v0.2.2`; `moqui-jexl` stays at `v0.2.2`. Its upgrade data (loaded on boot) brings the mascot's words for the connection bin and three migrations, all off. Run them one at a time after the deploy, each as enable, dry run, read, run: `REKEY_MASCOT_ACTIONS`, `EXACT_RECORD_KEYS` (MySQL 8; audit and sync pulse writes wait while it copies, so run it with nothing live) and `ORPHAN_KEPT_DATA` (drops data kept for connections deleted before the bin; it cannot be undone). The retention job's new pass empties the bin after its window. Then deploy app `v4.5.1`. The API contract stays at `7` with six new methods for the bin. See [Production](https://developers.drpn.ai/self-host/production), "Upgrading to 3.6.1".
-- 3.6.2 moves `darpan-hotwax` to `v1.5.2` and `shopify-darpan` to `v0.13.2` with it; every other component stays at its 3.6.1 tag. Its upgrade data (two records, loaded on boot) brings two migrations, both off; the boot load also updates the HotWax orders definition with its cancelled field. Right after the deploy, run `PULSE_STALE_EPISODES` as enable, dry run, read, run: it ends a sync pulse episode an earlier peak date left open, so a pair that has gone quiet posts its current late orders again. Then `CHAT_WEBHOOK_URLS`, the same way: it copies chat-space webhook links saved in the old column to where Darpan reads them. Where `ORPHAN_SCHEMA_DROPS` already ran, run it again afterwards with `--force` to drop the old column. Then deploy app `v4.5.4`, which needs the 3.6.2 backend. No method changes; the API contract stays at `7`. See [Production](https://developers.drpn.ai/self-host/production), "Upgrading to 3.6.2".
+- 3.6.1 moves every component with it: `darpan-hotwax` `v1.5.1`, `shopify-darpan` `v0.13.1`, `netsuite-darpan` `v0.9.1`, `database-darpan` `v0.4.3`, `darpan-agent` `v0.5.3`, `moqui-gql` `v1.1.3` and `moqui-rules` `v0.2.2`; `moqui-jexl` stays at `v0.2.2`. Its upgrade data (loaded on boot) brings the mascot's words for the connection bin and three migrations, all off: `REKEY_MASCOT_ACTIONS`, `EXACT_RECORD_KEYS` (MySQL 8; writes wait while it copies) and `ORPHAN_KEPT_DATA` (cannot be undone). The retention job's new pass empties the bin after its window. The API contract stays at `7` with six new methods for the bin. Steps: [Upgrade](#upgrade).
+- 3.6.2 moves `darpan-hotwax` to `v1.5.2` and `shopify-darpan` to `v0.13.2` with it; every other component stays at its 3.6.1 tag. Its upgrade data (two records, loaded on boot) brings two migrations, both off; the boot load also updates the HotWax orders definition with its cancelled field. `PULSE_STALE_EPISODES` ends a sync pulse episode an earlier peak date left open, so a pair that has gone quiet posts its current late orders again; `CHAT_WEBHOOK_URLS` copies chat-space webhook links saved in the old column to where Darpan reads them. App `v4.5.4` needs the 3.6.2 backend. No method changes; the API contract stays at `7`. Steps: [Upgrade](#upgrade).
+
+### Upgrade
+
+Apply the steps of each patch you cross, oldest first. The general procedure (load the upgrade data, start the backend, run the migrations, deploy the app) is in [Production](/self-host/production#upgrade).
+
+**To 3.6.0.** No image may mix 3.6.0 core with an older component tag.
+
+1. **Before the deploy, pause the retention job** (`run_DataRetention_daily`). Until the orphaned-schema drops in step 3 have run, its sweep fails on rows left in a table those drops remove.
+2. **Load the upgrade data** (2,285 records, loaded on boot by default). It also registers the new migrations, all disabled.
+3. **Run the migrations one at a time** from the Migrations screen, with a dry run first where the migration offers one: `RULE_TENANT_STAMPS` (if not yet applied), `AGENT_TURN_CONVERSATION_NULLABLE` and `DARPAN_SETTING_VALUE_WIDE` (schema only), `LLM_WORKSPACE_REMOTES` (removes the stored AI provider settings), `RULE_LOGIC_SHAPE_CHECK` (a report; changes nothing) and `RETIRED_SEED_ROWS` (removes seed rows the release deleted from its data files, which a seed load cannot remove). Then, **only after the first checks on 3.6.0 pass**, `NSRESTLET_DROP` and `ORPHAN_SCHEMA_DROPS`, then resume `run_DataRetention_daily`.
+4. **Deploy `darpan-ui` `v4.5.0`** after the migrations.
+5. The API contract moves to 7: five methods and several reply fields are removed and many reply types are stated exactly. Move to `darpan` CLI `0.7.1`.
+
+3.6.0 adds the admin app's read-only SQL runner, which needs its own datasource; see [Production](/self-host/production#read-only-sql-runner).
+
+**To 3.6.1.** Build from the `darpan-docker-config` `v3.6.1` tag. `darpan`, `database-darpan`, `darpan-hotwax` and `moqui-gql` call the same live access checks on every write, so no image may mix 3.6.1 core with an older tag of any of them. The image must carry the moqui-framework fork at `3befa4e2` or later: it counts a sign-in attempt before it checks the password, and `EXACT_RECORD_KEYS` below needs it.
+
+1. **Load the upgrade data** (loaded on boot by default). It registers the three new migrations, all disabled.
+2. **Check the new columns after the roll.** Moqui adds them, nullable, on boot: six count columns on `RECONCILIATION_RUN_RESULT` (`RULE_DIFFERENCE_COUNT`, `DUPLICATE_DIFFERENCE_COUNT` and the four hidden counts), and `IS_ARCHIVED` and `ARCHIVED_DATE` on each connection table (NetSuite auth, SFTP server, Shopify, HotWax OMS and database connections). Runs stored before 3.6.1 read computed counts; there is no backfill.
+3. **Run the migrations one at a time**, each as enable, dry run, read, run. A disabled migration refuses a dry run too (`DISABLED`), and after a real run a dry run answers only `ALREADY_APPLIED`. With `darpan-admin`, the dry run is `migrations run <id> --dry-run`; never run `migrations run` without an id, since it sweeps every enabled row:
+   - `REKEY_MASCOT_ACTIONS`, once the upgrade data has loaded. It moves admin edits of mascot control entries to their new keys and lists any pair edited on both rows for a person to settle.
+   - `EXACT_RECORD_KEYS`, on MySQL 8 only (the collation does not exist on 5.7; nothing to do on H2 or Postgres). It rebuilds `AUDIT_FINDING` and `SYNC_PULSE_PRESENT_KEY` with `ALGORITHM=COPY, LOCK=SHARED`: reads go on, writes wait for the copy. Read the dry run (rows, size, the groups merged today, keys ending in a space), then run it while no audit or sync pulse is writing (`darpan-admin live` empty). Findings merged before stay merged.
+   - `ORPHAN_KEPT_DATA`. It drops kept copies and ID index rows that connection deletes left behind before the bin, and cannot be undone. Read the dry run's list of groups first. A copy that is refreshing is skipped and listed, so run it again later.
+4. **Resume `run_DataRetention_daily`** if it is paused. Its `CONNECTION_BIN` pass purges each deleted connection, with its credentials and kept data, after the bin window (`darpan.retention.connectionBin.days`, default 14 days, per tenant too). While the job is paused, a deleted connection keeps them.
+5. **Deploy `darpan-ui` `v4.5.1`** after the backend.
+
+**To 3.6.2.** Build from the `darpan-docker-config` `v3.6.2` tag, which moves the `darpan`, `darpan-hotwax` and `shopify-darpan` pins. HotWax and Shopify orders gain `isCancelled`, and Shopify orders `returnStatus`; no existing rule reads either, so no run's rows change.
+
+1. **Load the upgrade data** (two records, loaded on boot by default). It registers the `PULSE_STALE_EPISODES` and `CHAT_WEBHOOK_URLS` migrations, disabled. The same boot load upserts `darpan-hotwax`'s seed data definition `OMS_ORDERS_GQL_V1` with `isCancelled` (set from `statusId` `ORDER_CANCELLED`).
+2. **Run `PULSE_STALE_EPISODES` right after the roll**, as enable, dry run, read, run. The dry run lists, per tenant and pair, the episodes an earlier peak date left open and the orders it would close; the run ends them. It posts nothing itself.
+3. **Run `CHAT_WEBHOOK_URLS`** as enable, dry run, read, run. The dry run counts, per tenant, the chat spaces whose webhook link is only in the old column; it writes nothing and names no URL.
+4. **Where `ORPHAN_SCHEMA_DROPS` already ran** (3.6.0 deploys), dry run it again, then run it with `--force` to drop `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`. Where it has not run, it runs after `CHAT_WEBHOOK_URLS` and needs no `--force`.
+5. **Deploy `darpan-ui` `v4.5.4`** after the backend. Its finding detail shows the check's passes-when line, which an older backend fills with a stock sentence.
+
+### Rollback
+
+- Until `NSRESTLET_DROP` and `ORPHAN_SCHEMA_DROPS` run, a rollback to 3.5.9 (redeploy its image) loses nothing. After them, 3.5.9 still starts (Moqui recreates a dropped table empty and a dropped column null), but without the dropped data.
 
 ## v3.5.9
 
@@ -34,6 +71,26 @@ Cut with app `v4.4.15` and `darpan` CLI `0.6.0`; `darpan` 3.5.9 is the build to 
 - 3.5.3 moves `darpan`, `darpan-hotwax` `v1.4.1` and `netsuite-darpan` `v0.8.1` together. A sync pulse runs on its own small lane, up to 4 at once (setting `darpan.reconciliation.automation.maxConcurrentLightRuns`), so a tenant's audit no longer skips its pulses. A daily NetSuite-only audit check reads what changed since its last complete read instead of the month to date. Its upgrade data (5 records, loaded on boot) adds the shared-read statuses and their tenant filter; one table and two NetSuite check fields are created on boot. Run the pending migrations after the deploy, then deploy app `v4.4.15`.
 - 3.5.2 moves `darpan` alone and has no upgrade data. It fixes the acknowledgement-note migration, which 3.5.1 could not run (MySQL refuses a schema change inside the migration's transaction; nothing changed). Run the pending migrations after the deploy, then deploy app `v4.4.15`.
 - 3.5.1 moves `darpan` alone, on 3.5.0's other pins. Its upgrade data (4 records, loaded on boot) marks HotWax orders and Shopify orders as the systems a pulse can read upstream and rewords two mascot lines; its alerts change adds no data. There is no migration of its own.
+
+### Upgrade
+
+**To 3.5.0.** The three system components carry the ID index's sources, and core without them indexes nothing. The ID index tables are created on boot.
+
+1. **Load the upgrade data** (4 records, loaded on boot by default): the tenant filters of the three ID index tables and the job `maintain_IdIndex_nightly`, which arrives paused. Resume it when the index should be maintained nightly.
+2. **Run the pending migrations** (`run#PendingMigrations`, a dry run first): `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only. 3.4.16 registered it; 3.5.0 fixes its MySQL statement.
+3. **Deploy `darpan-ui` `v4.4.15`** after the migration.
+4. The API contract moves to 6. Move to `darpan` CLI `0.6.0`.
+
+**3.5.1 to 3.5.9.** Each moves `darpan` alone, except 3.5.3 (below). Every one loads its upgrade data on boot and has no migration of its own; run the pending migrations after the deploy anyway, then keep app `v4.4.15`.
+
+- 3.5.1 is deployed in place of 3.5.0, on 3.5.0's other pins. Its upgrade data (4 records) sets `pulseCreatedField` and `pulseNameField` on the `OMS_GQL` and `SHOPIFY` connectors; the two connector columns are created on boot.
+- 3.5.2 has no upgrade data. It fixes `ACK_NOTE_NULLABLE`, which 3.5.1 could not run: MySQL refuses DDL on a connection enlisted in an active XA transaction (`XAER_RMFAIL`), and `run#Migration` runs in one. The migration now suspends that transaction around its statement.
+- 3.5.3 moves `darpan`, `darpan-hotwax` `v1.4.1` and `netsuite-darpan` `v0.8.1` together; load `darpan-hotwax` before `netsuite-darpan`, because the NetSuite read by change asks HotWax first. Its upgrade data (5 records) adds the `AuditSharedRead` statuses and the tenant filter `DARPAN_SCOPE_AUD_SHARED_READ`; the table `AuditSharedRead` and the `NsSuiteQlSourceQuery` fields `omsChangedStatusIds` and `liveLineStates` are created on boot. One new setting, `darpan.reconciliation.automation.maxConcurrentLightRuns` (default 4).
+- 3.5.4 is 3.5.3 plus a sync pulse fix, deployed in its place; same pins as 3.5.3 and no upgrade data of its own. 3.5.3's records load from their `darpan-seed` files on boot.
+- 3.5.5 has no upgrade data.
+- 3.5.6 and 3.5.7 load the mascot seed (and, for 3.5.7, one email copy block); they change only default wording, never an admin's edit.
+- 3.5.8 is deployed in place of 3.5.7. Its upgrade data is diffed from 3.5.6, so 3.5.7's mascot seed and copy block load with it.
+- 3.5.9's upgrade data is two email copy blocks. The daily error email's ignore list is the setting `errors.email.ignorePatterns`.
 
 ## v3.4.16
 
@@ -57,13 +114,78 @@ Cut together with app `v4.4.0` and `darpan` CLI `0.2.4`; `darpan` 3.4.16, app `v
 - Deploy the backend first, then the app, then release `darpan` CLI `0.2.5`. 3.4.3 needs `netsuite-darpan` `v0.7.1` in the image; it has no upgrade data or migration. The CLI's new writes are refused until the backend is deployed. The image must carry `moqui-rules` and `moqui-jexl`: `darpan` 3.4.0 does not start without `moqui-jexl`.
 - Load this release's upgrade data with the deploy, not after. It carries each connector's built-in filters: without them, a run on that source fails with "Load the upgrade data, then run again." It also carries the peak period and sync pulse access rows (without them, saves say not authorized), the sync pulse job and statuses, the welcome email's password line, two conclusion names and three connectors' status fields.
 - The first extract clean-up after the deploy deletes every manual run's extracts and lookup answers older than 7 days, for every tenant. Download any you still need before deploying.
-- Right after loading the upgrade data, run the pending migrations. `TENANT_SCRIPTS_TO_QUERIES` copies every tenant script into a query and every deployment into a schedule, switched off, and removes the old scripts' five-minute job; it has no dry run, keeps the old rows and is safe to run twice. Until it runs, no old scheduled script posts. On an instance that ran 3.4.0, `AUTOMATION_FILTER_COPY` (3.4.1) gives each automation back its own filters, copied from its run's; it has a dry run and is safe to run twice. Until it runs, those automations run unfiltered. Upgrading from before 3.4.0 straight to 3.4.1, it writes nothing and the automations keep the filters they have. See "Upgrading to 3.4" in [Self-host in production](https://developers.drpn.ai/self-host/production).
+- Right after loading the upgrade data, run the pending migrations. `TENANT_SCRIPTS_TO_QUERIES` copies every tenant script into a query and every deployment into a schedule, switched off, and removes the old scripts' five-minute job; it has no dry run, keeps the old rows and is safe to run twice. Until it runs, no old scheduled script posts. On an instance that ran 3.4.0, `AUTOMATION_FILTER_COPY` (3.4.1) gives each automation back its own filters, copied from its run's; it has a dry run and is safe to run twice. Until it runs, those automations run unfiltered. Upgrading from before 3.4.0 straight to 3.4.1, it writes nothing and the automations keep the filters they have. The steps are under Upgrade below.
 - Rolling back from 3.4.1 to 3.4.0 after `AUTOMATION_FILTER_COPY` has run: delete the rows of `RECONCILIATION_AUTOMATION_SOURCE_FILTER` first. 3.4.0 does not clear them, so saving, syncing or deleting an automation would fail on their foreign key.
 - Sync pulse samples are kept 30 days by the daily retention job. Make sure that job is running.
 - Users created before this release have no kept password. For anyone who still needs one, reset the password and send the welcome again.
 - `add#TenantMember` answers `welcomeSent` and `welcomeWithPassword` instead of `welcomeQueued`, and waits for the mail server.
 - Darpan emails carry a Message-ID on the sending domain (`support@drpn.ai`, or `DARPAN_MAIL_FROM`) instead of the server's host name.
 - A scheduled query's email comes from the same address as Darpan's other mail (`DARPAN_MAIL_FROM`, else `support@drpn.ai`); there is nothing new to set. An instance with `scheduled_job_check_time` `0` holds query schedules too.
+
+### Upgrade
+
+**To 3.4.0.** 3.4.0 runs Keep, the step that sets records aside, in Spark after every read instead of in each connector's extractor, and adds the moqui-rules and moqui-jexl components. The upgrade data is a delta on 3.3.2. New tables (`RULES_*`, the `jexl.script` tables (`USER_SCRIPT`, `USER_SCRIPT_DEPLOYMENT`, `USER_SCRIPT_DEPLOYMENT_DELIVERY`, `USER_SCRIPT_RUN`, `SCRIPT_SOURCE`), `DATASET`, `DATASET_READ`, `PEAK_PERIOD`, `PEAK_PERIOD_RUN_TIME`, `SYNC_PAIR`, `PEAK_PERIOD_SYNC`, `SYNC_PULSE_SAMPLE`, `SYNC_PULSE_ORDER`, the judge tables) and new columns on existing tables are created on boot.
+
+1. **Build the set** from `darpan-docker-config` at its 3.4.0 tag. It clones and builds `moqui-rules` and `moqui-jexl` (`MOQUI_JEXL_REF` `v0.2.2`); a `darpan` 3.4.0 ref does not build without moqui-rules and does not start without moqui-jexl. Every connector component moves with `darpan`, because their extractors no longer filter.
+2. **Set `JAVA_OPTS`** on the container. The entrypoint stops without it.
+3. **On MySQL, check two column types after the first boot.** `SOURCE_SYSTEM_CONNECTOR.KEEP_LINES_JSON` and `DATASET.KEPT_FIELDS_JSON` must be `LONGTEXT`. Moqui adds a missing column with the right type but never changes the type of an existing one, so a database that ran a pre-release 3.4.0 build may hold them narrower. Widen them with `ALTER TABLE SOURCE_SYSTEM_CONNECTOR MODIFY KEEP_LINES_JSON LONGTEXT` and `ALTER TABLE DATASET MODIFY KEPT_FIELDS_JSON LONGTEXT`. `SOURCE_SYSTEM_CONNECTOR.LOOKUP_MAX_IDS` is no longer read; it stays.
+4. **Load the upgrade data** with `loadDarpanUpgradeData`. Loading by the `darpan-seed` type (the entrypoint's default) also loads each connector's built-in Keep lines, which `darpan-hotwax`, `netsuite-darpan` and `shopify-darpan` seed in their own `darpan-seed` files; until they are loaded, a run side that Spark keeps fails with "Keep lines (keepLinesJson) are not loaded". For queries the `darpan-seed` files carry the `jexl.script` tenant filters, the read sources, the `JEXL_*` artifact groups and their grants to `DARPAN_USER` (moqui-jexl's own seed is type `seed`, so Darpan carries a copy as `darpan-seed`), the `DARPAN_QUERY_RESULT` email template and its copy, and the `TENANT_SCRIPTS_TO_QUERIES` registry row.
+5. **moqui-rules' seed comes with the upgrade data.** Its `data/RuleSeedData.xml` is type `seed`, which `DARPAN_LOAD_UPGRADE_DATA` does not load, so the 3.4.0 upgrade data carries a verbatim copy of its rows. Without them, generating a check's pair fact type fails on a foreign key to `FVT_TEXT`.
+6. **Run the pending migrations right after the load.** The upgrade data parks the retired `AUTOMATION_FILTERS` and `AUTOMATION_FILTER_TABLE` migrations: 3.4.1 keeps automations' own filters in `RECONCILIATION_AUTOMATION_SOURCE_FILTER`. On an instance that ran 3.4.0, `AUTOMATION_FILTER_COPY` copies each automation's filters back from its run's; until it runs those automations run unfiltered, so stop the scheduler across the deploy and this step. `TENANT_SCRIPTS_TO_QUERIES` then copies every tenant script into a query and every deployment into a schedule, switched off, and deletes the retired `scan_TenantScriptDeployments_5m` job.
+7. **Deploy `darpan-ui` after the backend.**
+
+What changes on its own after the 3.4.0 deploy:
+
+- The first extract purge deletes every interactive extract (`fileN-api` folders) and captured lookup answer (`lookups/`) older than `darpan.purge.extract.days` (7), for every tenant.
+- Stored source filters are no longer sent to the extractors. Spark applies them after the read. A data-defined source still filters at the read.
+- An automation runs on its own copy of its run's filters (3.4.1). An edit on the run reaches the automation's scheduled and audit runs only after a sync.
+- `run_SyncPulse` is seeded running and does nothing until a tenant gives a sync pair a pulse cadence. Sync pulse samples are kept 30 days, but only while `run_DataRetention_daily` runs; it is seeded paused, so resume it on an instance with sync pairs.
+- `scan_DueDatasets_30m` is seeded paused. No dataset reads a source until it is resumed and a dataset is active.
+- moqui-jexl's scheduler checks for due query schedules every 60 seconds on every node, starting two minutes after boot. It is not a service job: `jexl_deployment_check_seconds` `0` turns it off on a node. A node with `scheduled_job_check_time` `0` holds query schedules too.
+- Migrated query schedules stay off until a tenant admin switches each on. The old `darpan.script` tables stay until a later release drops them.
+
+**3.4.4.** Its upgrade data has 53 records. The audit priority column and table are created on boot. Regular runs look up every missing record whatever its share; only audit checks keep the 5% gate, so a tenant whose daily reads leave many records missing makes more lookup calls than on 3.4.3.
+
+**3.4.5.** Its upgrade data has 2,325 records. The browser CORS preflight allows the `X-Darpan-Tenant` request header beside the framework's own list; a proxy in front of the backend that answers preflights itself must allow it too.
+
+**3.4.6.** Its upgrade data has 37 records. The `RUN_ERROR_NOTICE`, `ERROR_LOG_ENTRY` and `ERROR_DIGEST_SEND` tables and four execution columns (`FILE1_READ_COUNT`, `FILE2_READ_COUNT`, `NO_DATA_KIND`, `TRIGGER_TYPE`) are created on boot. Six settings sit under the admin app's Errors area; set them to your own team's destinations, never a client's:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `errors.chat.webhookUrl` | unset | Darpan's own chat space (a Google Chat or Slack incoming webhook) for run error cards. Secret: shown masked. Unset posts no cards. |
+| `errors.email.to` | unset | Addresses, comma-separated, for the daily error email. Unset sends none. |
+| `errors.digest.hourUtc` | 12 | The UTC hour the daily error email goes. |
+| `errors.watchdog.hours` | 30 | An audit check with no successful scheduled run for this long is named in the email. |
+| `errors.emptyStreak.days` | 7 | Scheduled runs in a row that read nothing before the email names the check. |
+| `audit.unexplained.email.to` | unset | Addresses, comma-separated, for a CSV of every Unexplained finding after each audit run. Unset sends none. |
+
+Every `ERROR` log line is counted in memory and stored every 5 minutes, whether or not `errors.email.to` is set. A Shopify completed-returns read asks each order's date, statuses and totals, which costs a little more Shopify query cost per order. See [Run errors](/backend/reconciliation-engine#run-errors).
+
+**3.4.7.** `audit.unexplained.email.to` is refused on save unless it is a list of email addresses. A source's stored `parameters.readFields` ride beside the rules' read fields. Roll back by redeploying 3.4.6; the copy block is ignored there.
+
+**3.4.8.** The `OMS_GQL` row, with its `withOrderItems` option, loads from darpan-hotwax's own `data/HotWaxConnectorSeedData.xml` on every boot. Order lines are turned on in the run editor; see [Order lines for audit findings](/backend/reconciliation-engine#order-lines-for-audit-findings). Roll back by redeploying 3.4.7: the connectors' extra option is ignored there, and a side that stored it keeps it while a 3.4.7 run drops it at run time, without failing.
+
+**3.4.9.** Without the upgrade data load, acknowledging a finding fails on a foreign key to the missing event types. Three settings:
+
+| Setting | Area | Default | What it does |
+| --- | --- | --- | --- |
+| `feedback.chat.webhookUrl` | Errors | unset | Darpan's own chat space for the feedback people send on audit findings. Secret: shown masked. Unset posts no card; the note is still saved and the sender still thanked. |
+| `audit.acknowledge.remindDays` | Audits | 5 | Days after an acknowledgement that a finding still open comes back to Open, when its reminder is on (1 to 60). |
+| `audit.feedback.shownDays` | Audits | 14 | Days a feedback note stays listed in the app (1 to 90). Notes are kept after that. |
+
+Set `feedback.chat.webhookUrl` to your own team's space, never a client's. List and answer feedback with `darpan-admin feedback` and `darpan-admin feedback reply <id> "<answer>"`. Re-check all (`verify#AuditFindings`) starts one automation run per automation, and one more per 1,000 orders, through run admission. The nightly purge deletes a finding's acknowledgement with the finding; feedback rows are not purged. Roll back by redeploying 3.4.8 with app `v4.4.10`: the new tables stay and are not read, so acknowledged findings count as open again.
+
+**3.4.10.** `save#RuleSetRun` takes `file1ExtractOptions` and `file2ExtractOptions` (omitted keeps, sent replaces, an empty map clears). Roll back by redeploying 3.4.9 with app `v4.4.11`: options saved meanwhile stay stored and keep working.
+
+**3.4.11.** `store#SourceConfigEndpointAccess` needs edit access. Roll back by redeploying 3.4.10: CLI changes are then refused at the server (exit 7) and reads keep working.
+
+**3.4.13 to 3.4.15.** 3.4.13 adds the tenant filters for the two lookup override tables, which are created on boot. `lookup#Order` (3.4.14) also lists findings a check keyed by another system's ids. `get#AuditChangeProposal` and `list#AuditChangeProposals` refuse a view-only user (3.4.15). Roll back 3.4.14 and 3.4.15 by redeploying the patch before.
+
+**3.4.16.** **Run the pending migrations after the boot** (`run#PendingMigrations`, a dry run first): `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only, no row changed. Moqui never relaxes an existing column, so until it runs an acknowledgement with no note fails. Deploy app `v4.4.15` after it.
+
+### Rollback
+
+- To roll back to 3.3.2, roll back the whole set, connectors included, so the extractors filter again. New tables, columns and seed rows stay and are ignored. The old scripts' rows are still there, but `TENANT_SCRIPTS_TO_QUERIES` deleted their five-minute job: the 3.3.2 seed load brings it back. Changes made to queries since are not carried back.
 
 ## v3.3.2
 
@@ -95,6 +217,19 @@ Cut together with app `v4.2.0`, `darpan-hotwax v1.2.0` and `darpan-agent v0.3.0`
 - The email line is written at send time when an AI key is configured; otherwise the template's own line is used.
 - Before dating the everyone requirement, make sure your own second way back in is set, move password-only service accounts to GraphQL API keys or enrol them, and tell tenant users.
 
+### Upgrade
+
+The upgrade data is a delta on 3.1.0: four records (the tenant user role's description, the `EVERYONE` two-factor policy row, a reminder email template and the `send_TwoFactorReminders_daily` job). The `PasskeySignInChallenge` and `AuthSecret` tables and the `scopeId` field on the CLI sign-in tables are created on boot; nothing needs backfilling.
+
+1. **Build and deploy the set** from the `darpan-docker-config` tag of the 3.2 release you deploy, then load the upgrade data with `loadDarpanUpgradeData`.
+2. **Deploy the backend before `darpan-ui` `v4.2.0`.**
+3. **Keep the scheduler on one node.** `send_TwoFactorReminders_daily` runs at 15:00 UTC on the scheduler node.
+4. **Before dating the `EVERYONE` policy,** read the list of people not yet enrolled. Setting a date for `DARPAN_SUPER_ADMIN`, `ADMIN` or `EVERYONE` needs the setter to have a passkey and an authenticator app, or unused recovery codes.
+
+### Rollback
+
+- Roll back the whole set to 3.1.0. The new tables, the policy row, the template and the job stay and are ignored; passkeys and enrolments are kept.
+
 ## v3.1.0
 
 Cut together with app `v4.1.0`, `darpan-hotwax v1.1.0`, `shopify-darpan v0.10.0`, `netsuite-darpan v0.6.0`, `database-darpan v0.4.0`, `moqui-gql v1.1.0` and `darpan-agent v0.2.0`. A minor release: the API contract stays at version `4` and only gains methods, and every component deploys together.
@@ -124,6 +259,10 @@ Cut together with app `v4.1.0`, `darpan-hotwax v1.1.0`, `shopify-darpan v0.10.0`
 - Start the new image first: it creates the new tables for two-factor, passkeys, retention and Shopify apps.
 - From `v3.0.3`: load the seed records with `./gradlew loadDarpanUpgradeData` (90 records: two-factor policies and email templates, the tenant welcome template, the extract and retention jobs, and the tenant filters), then `run#PendingMigrations`, dry run first. One migration, `NS_AUTH_ACCOUNTS`, records each NetSuite auth profile's account.
 - From an earlier `v3.0` patch, load the `v3.0.3` records first; see that section.
+- Build with a `MOQUI_FRAMEWORK_REF` that includes PBKDF2 hashing, and deploy app `v4.1.0` with the backend.
+- Check your API clients first. A script that sends a password as HTTP Basic or as `authUsername`/`authPassword` gets HTTP 401: move it to `login#Session` and the `login_key` header, or to a [GraphQL API key](/graphql/authentication). A `/Login` health check gets 404; check `/` (a redirect) or `/status` from inside the container instead.
+- Turn on two-factor sign-in after the deploy: each super admin sets up a second factor, then `admin.SecurityAdminServices.update#TwoFactorPolicy` makes a role required from a date. Set `DARPAN_APP_BASE_URL` (or the `DARPAN_WEBAUTHN_*` variables) first if your users will use passkeys.
+- The retention job is seeded paused and every period is unset, so it deletes nothing until you set a period and resume the job.
 
 ### Rollback
 
@@ -218,15 +357,18 @@ Cut together with app `v3.0.0`, `darpan-hotwax v0.9.0`, `shopify-darpan v0.7.0`,
 ### Upgrade
 
 - Load `v1.5.1`'s 2 records first if they have not been loaded.
-- Before loading, count rows with no tenant stamp, using the queries in the upgrade file's header (expect 0), and list saved source filters on Shopify-orders sources.
+- Before loading, count rows with no tenant stamp, using the queries in the upgrade file's header (expect 0), and list saved source filters on Shopify-orders sources. If a filter, key-field or scope count is not 0, run `reconciliation.ReconciliationRuleEngineServices.sweep#RuleChildTenantStamps` and count again.
+- Build from `darpan-docker-config` `v2.0.0`, which pins all five backend components, and deploy it with app `v3.0.0`.
 - Load `v2.0.0`'s 80 records with `./gradlew loadDarpanUpgradeData`.
 - Then, once per environment, run the `RETIRED_FIELDS` migration with force set (`admin.MigrationAdminServices.run#Migration migrationId=RETIRED_FIELDS force=true`), then `run#PendingMigrations`. Skip the forced run and the rules board offers two return-status fields, one of which matches nothing. Re-add any rule on the old field on **Return status** with `IN_PROGRESS`.
 - Client-specific rule sets ship as tenant configuration and load per tenant, not with the upgrade.
+- Probe the method fence afterwards: an anonymous call to `org.moqui.impl.UserServices.update#Password` over `/rpc/json` must answer HTTP 403.
 
 ### Rollback
 
 - Roll back as a set, backend to `v1.5.1` with the connectors at their previous tags and the app at `v2.6.1`.
-- The tenant filter rows added by this upgrade must be removed before `v1.5.1` runs on the same database; the other records are inert to it.
+- The tenant filter rows added by this upgrade (13 `EntityFilter` rows, listed last in the upgrade file) must be removed before `v1.5.1` runs on the same database; the other records are inert to it.
+- Lifecycle snapshot reads can be switched off without a redeploy with `-Ddarpan.reconciliation.runSnapshot=off`.
 
 ## v1.5.1
 
