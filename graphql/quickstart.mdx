@@ -101,7 +101,7 @@ You have a `dgql_` key and want to know whether it works. This takes about five 
 
 ## When it does not work
 
-Darpan answers a refused key or query with HTTP 200 and an `errors` list, so read `errors`, not only the status code.
+Darpan answers a refused key or query with HTTP 200 and an `errors` list, so read `errors`, not only the status code. The one HTTP 400 is a body that is not JSON, in the table below.
 
 | What you see | What it means | Fix |
 |---|---|---|

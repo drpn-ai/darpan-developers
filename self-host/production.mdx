@@ -146,7 +146,7 @@ An upgrade runs in this order: load the reference data with the new image, start
 
 2. **One-time data migrations.** Once the new backend is running, run the pending migrations from the backend's **Migrations** screen at `/apps/darpan/Migrations`, signed in as a super-admin. A preview shows what would run. Migrations already applied are skipped, so a second run applies nothing.
 
-Each entry in [Release updates](https://docs.drpn.ai/releases/updates) lists anything else that release needs before you deploy.
+Each release in [Upgrade notes](/self-host/upgrade-notes) lists anything else it needs before you deploy.
 
 ### Upgrading to 3.6
 
@@ -156,7 +156,7 @@ Each entry in [Release updates](https://docs.drpn.ai/releases/updates) lists any
 2. **Load the upgrade data** (2,285 records, loaded on boot by default). It is mostly the mascot's regenerated words and routes; it also registers the new migrations, all disabled.
 3. **Run the migrations one at a time** from the Migrations screen, with a dry run first where the migration offers one. `RULE_TENANT_STAMPS` (if not yet applied), `AGENT_TURN_CONVERSATION_NULLABLE` and `DARPAN_SETTING_VALUE_WIDE` (schema only), `LLM_WORKSPACE_REMOTES` (removes the stored AI provider settings), `RULE_LOGIC_SHAPE_CHECK` (a report; changes nothing) and `RETIRED_SEED_ROWS` (removes seed rows the release deleted from its data files, which a seed load cannot remove). Then, **only after the first checks on 3.6.0 pass**, `NSRESTLET_DROP` and `ORPHAN_SCHEMA_DROPS`, then resume `run_DataRetention_daily`.
 4. **Deploy `darpan-ui` `v4.5.0`** after the migrations.
-5. The API contract moves to 7: five methods and several reply fields are removed and many reply types are stated exactly (see the [API changelog](/api-reference/changelog)). Move to `darpan` CLI `0.7.1`.
+5. The API contract moves to 7: five methods and several reply fields are removed and many reply types are stated exactly. Move to `darpan` CLI `0.7.1`.
 
 The admin app's read-only SQL runner needs a datasource of its own: a database user with SELECT grants only on the Darpan schema, given to the backend as `darpan_sql_ro_url`, `darpan_sql_ro_user` and `darpan_sql_ro_password` (environment or system properties, read at boot). Until it is set, the runner refuses; it never falls back to the backend's own database user. The framework's System and Tools apps (`/apps/system`, `/apps/tools`) and `/notws`, `/groovysh` and `/fop` are closed in 3.6.0; the app and the admin app cover them.
 
@@ -192,7 +192,7 @@ Until the two drops run, a rollback to 3.5.9 (redeploy its image) loses nothing.
 1. **Load the upgrade data** (4 records, loaded on boot by default): the tenant filters of the three ID index tables and the job `maintain_IdIndex_nightly`, which arrives paused. Resume it when the index should be maintained nightly.
 2. **Run the pending migrations** (`run#PendingMigrations`, a dry run first): `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only. 3.4.16 registered it; 3.5.0 fixes its MySQL statement.
 3. **Deploy `darpan-ui` `v4.4.15`** after the migration.
-4. The API contract moves to 6: the order lookup's catalog methods are removed (see the [API changelog](/api-reference/changelog)). Move to `darpan` CLI `0.6.0`.
+4. The API contract moves to 6: the order lookup's catalog methods are removed. Move to `darpan` CLI `0.6.0`.
 
 3.5.9 moves only `darpan`: an audit's run update is sent even while another of its checks is still running (a read with no progress metrics no longer breaks the audit's progress), and the daily error email leaves out deliberate refusals (setting `errors.email.ignorePatterns`). Its upgrade data is two email copy blocks; no migration.
 

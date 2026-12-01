@@ -14,7 +14,7 @@ auditReport(audit: String!, date: String, period: String): AuditReportDocument
 | Argument | Type | Description |
 |---|---|---|
 | `audit` | [`String!`](/graphql/scalars/string) | The audit's code, e.g. month-close. |
-| `date` | [`String`](/graphql/scalars/string) | The morning to describe, YYYY-MM-DD; blank is today in the tenant's time zone. |
+| `date` | [`String`](/graphql/scalars/string) | The morning to describe, YYYY-MM-DD. Blank is the last morning that was due: yesterday until the audit's scheduled time today (in its schedule's time zone), then today in the tenant's time zone. Blank is today when the audit's schedule is off, a check of it already ran today, or `period` had not started yesterday. |
 | `period` | [`String`](/graphql/scalars/string) | Which period's run, e.g. 2026-10 while October is extended; blank is the morning's own period. |
 
 ## Returns

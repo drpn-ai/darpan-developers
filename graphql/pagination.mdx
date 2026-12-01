@@ -3,7 +3,7 @@ title: "Pagination"
 description: "Connections, cursors and page info in the GraphQL API."
 ---
 
-A query that can return many records returns a connection: `edges` (each a `node` and its `cursor`) and `pageInfo`. You must ask for a page size with `first` or `last` (at most 100).
+A query that can return many records returns a connection: `edges` (each a `node` and its `cursor`) and `pageInfo`. `reconciliationResults` needs a page size, `first` or `last` (at most 100); without one the query fails with `FIRST_REQUIRED`. On `findings`, `first` is optional (at most 100) and a page holds 50 without it.
 
 ```graphql
 {

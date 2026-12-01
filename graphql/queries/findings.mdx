@@ -14,7 +14,7 @@ findings(after: String, first: Int, query: String, reverse: Boolean, sortKey: Fi
 | Argument | Type | Description |
 |---|---|---|
 | `after` | [`String`](/graphql/scalars/string) | Return findings after this cursor (pageInfo.endCursor). A cursor belongs to its sortKey and reverse. |
-| `first` | [`Int`](/graphql/scalars/int) | Return the first n findings, 1 to 100; default 50. |
+| `first` | [`Int`](/graphql/scalars/int) | Return the first n findings, 1 to 100. Optional: without it a page holds 50. |
 | `query` | [`String`](/graphql/scalars/string) | A search string of key:value terms; see the field description for the keys. |
 | `reverse` | [`Boolean`](/graphql/scalars/boolean) | Reverse the sort order. |
 | `sortKey` | [`FindingListItemSortKey`](/graphql/enums/finding-list-item-sort-key) | The field to sort by. |

@@ -10,7 +10,7 @@ Errors come back in `errors`, each with a `message` and, where Darpan sets one, 
 | `UNAUTHENTICATED` | No API key, or the key is unknown, disabled or expired | Check the key; ask your administrator for a new one |
 | `COST_EXCEEDED` | The query costs more than the limit | Ask for fewer fields or a smaller `first` |
 | `DEPTH_EXCEEDED` | The query nests objects too deeply | Split it into two queries |
-| `FIRST_REQUIRED` | A connection has no `first` or `last` | Add `first:` |
+| `FIRST_REQUIRED` | `reconciliationResults` has no `first` or `last` | Add `first:` |
 | `FIRST_TOO_LARGE` | `first` or `last` is over the limit | Use 100 or less and page |
 | `THROTTLED` | The key's bucket does not hold the query's cost | Wait; it refills at 50 points a second |
 | `DEADLINE_EXCEEDED` | The request ran out of time | Ask for less |

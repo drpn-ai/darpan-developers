@@ -224,6 +224,7 @@
               "self-host/set-up-darpan-independently",
               "self-host/environments",
               "self-host/production",
+              "self-host/upgrade-notes",
               "self-host/troubleshooting"
             ]
           }

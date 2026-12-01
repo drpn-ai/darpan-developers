@@ -146,7 +146,7 @@
         },
         "responses": {
           "200": {
-            "description": "Every response is HTTP 200, a refused one too: read `errors`.",
+            "description": "A query the API ran or refused: a refused key or query is HTTP 200 too, so read `errors`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -201,6 +201,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The body was not JSON or had no `query` (for example `Field cannot be empty`). Send the body as JSON with `Content-Type: application/json`."
           }
         }
       }

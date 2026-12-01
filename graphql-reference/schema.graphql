@@ -135,7 +135,7 @@ type AuditSummary {
 
 "The tenant the report belongs to."
 type AuditTenant {
-  "The tenant's id, e.g. `GORJANA`."
+  "The tenant's id."
   id: String
   "The tenant's display name."
   name: String
@@ -145,7 +145,7 @@ type AuditTenant {
 
 "The days the checks read, both ends inclusive, in the tenant's time zone."
 type AuditWindow {
-  "The first day the checks read: the period's first day, so every open finding of the period is examined again each morning (DAR-BE-091)."
+  "The first day the checks read: the period's first day, so every open finding of the period is examined again each morning."
   from: String
   "The last day the checks read, inclusive: `date` itself while the period is current (\"on the 14th it reconciles 1-14\"), the period's last day once it has ended."
   thru: String
@@ -212,7 +212,7 @@ type CheckRef {
 
 "A conclusion from the tenant's conclusion catalog."
 type Conclusion {
-  "The conclusion's code, e.g. CONC_NO_ETAIL_ID."
+  "The conclusion's code."
   code: String
   "The conclusion's name in plain words."
   label: String
@@ -528,7 +528,7 @@ type Query {
   auditReport(
     "The audit's code, e.g. month-close."
     audit: String!,
-    "The morning to describe, YYYY-MM-DD; blank is today in the tenant's time zone."
+    "The morning to describe, YYYY-MM-DD. Blank is the last morning that was due: yesterday until the audit's scheduled time today (in its schedule's time zone), then today in the tenant's time zone. Blank is today when the audit's schedule is off, a check of it already ran today, or `period` had not started yesterday."
     date: String,
     "Which period's run, e.g. 2026-10 while October is extended; blank is the morning's own period."
     period: String
@@ -537,7 +537,7 @@ type Query {
   findings(
     "Return findings after this cursor (pageInfo.endCursor). A cursor belongs to its sortKey and reverse."
     after: String,
-    "Return the first n findings, 1 to 100; default 50."
+    "Return the first n findings, 1 to 100. Optional: without it a page holds 50."
     first: Int,
     "A search string of key:value terms; see the field description for the keys."
     query: String,
