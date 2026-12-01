@@ -3,5 +3,6 @@
 # JSON-RPC (/rpc/json) is internal: kept here for the contract-drift check, never published
 api-reference/
 
-# Internal
+# Internal authoring guides: not for readers
+AGENTS.md
 VOICE.md
