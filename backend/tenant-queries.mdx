@@ -10,7 +10,7 @@ From 3.4.0 a tenant's query (before 3.4.0, a script) runs on [`moqui-jexl`](http
 | Piece | What it is |
 | --- | --- |
 | Version | `moqui-jexl` 0.2.2 on Apache Commons JEXL 3.7.1. `darpan` compiles against it (`compileOnly`) and declares `depends-on name="moqui-jexl"` in `component.xml`, so the server does not start without it. The `commons-jexl3` dependency moved from `darpan` to `moqui-jexl`. |
-| Sandbox | `org.moqui.jexl.ScriptSupervisor`. A script sees `input` (plain values) and the `fn:` library (`ScriptLibrary`): no host objects, no method calls, no I/O, no clock. Every run has a work budget, a time limit, caps on text, list and number size, and a memory check. See [Query functions](/tenant-queries/functions). |
+| Sandbox | `org.moqui.jexl.ScriptSupervisor`. A script sees `input` (plain values) and the `fn:` library (`ScriptLibrary`): no host objects, no method calls, no I/O, no clock. Every run has a work budget, a time limit, caps on text, list and number size, and a memory check. See [Query functions](https://docs.drpn.ai/reference/query-functions). |
 | Profiles | `ScriptProfiles`: `EXPRESSION`, `SCRIPT`, and Darpan's `QUERY`, which every query uses. |
 | Lane | `ScriptLane`: a few threads, one run at a time per owner key (Darpan passes the tenant), a capped queue, holds while the server is busy, and stuck-run handling. |
 | Read step | A read spec (JSON, up to 10 inputs) names a source per input; `org.moqui.jexl.script.ReadConditions` applies `where`, `window`, `groupBy`, `measures` and `orderBy` in memory. Darpan lists no entities in `JEXL_READABLE`, so the built-in `entity` source reads nothing in Darpan. |

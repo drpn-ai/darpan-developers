@@ -73,7 +73,8 @@
               "graphql/overview",
               "graphql/quickstart",
               "graphql/authentication",
-              "graphql/explorer"
+              "graphql/explorer",
+              "graphql/schema-and-codegen"
             ]
           },
           {
@@ -81,9 +82,11 @@
             "pages": [
               "graphql/tasks",
               "graphql/tasks/check-the-morning-audit",
+              "graphql/tasks/wait-for-the-morning-audit",
               "graphql/tasks/list-open-findings",
               "graphql/tasks/read-one-finding",
               "graphql/tasks/sync-findings",
+              "graphql/tasks/post-new-findings-to-chat",
               "graphql/tasks/recent-reconciliation-runs"
             ]
           },
@@ -105,112 +108,8 @@
               "graphql/queries/audit-finding",
               "graphql/queries/findings",
               "graphql/queries/reconciliation-results",
-              "graphql/queries/reconciliation-result"
-            ]
-          },
-          {
-            "group": "Objects",
-            "pages": [
-              {
-                "group": "Returned by auditReport",
-                "expanded": false,
-                "pages": [
-                  "graphql/objects/audit-report-document",
-                  "graphql/objects/audit-health",
-                  "graphql/objects/audit-report-info",
-                  "graphql/objects/audit-summary",
-                  "graphql/objects/audit-tenant",
-                  "graphql/objects/audit-window",
-                  "graphql/objects/category",
-                  "graphql/objects/category-counts",
-                  "graphql/objects/check-counts",
-                  "graphql/objects/finding-counts",
-                  "graphql/objects/finding-summary",
-                  "graphql/objects/oldest-open",
-                  "graphql/objects/priority-counts",
-                  "graphql/objects/source-health",
-                  "graphql/objects/statement",
-                  "graphql/objects/statement-check",
-                  "graphql/objects/system-count"
-                ]
-              },
-              {
-                "group": "Returned by auditFinding",
-                "expanded": false,
-                "pages": [
-                  "graphql/objects/audit-finding-document",
-                  "graphql/objects/access",
-                  "graphql/objects/category-ref",
-                  "graphql/objects/check-ref",
-                  "graphql/objects/conclusion",
-                  "graphql/objects/diagnosis",
-                  "graphql/objects/event-actor",
-                  "graphql/objects/evidence",
-                  "graphql/objects/evidence-check",
-                  "graphql/objects/finding",
-                  "graphql/objects/finding-event",
-                  "graphql/objects/finding-priority",
-                  "graphql/objects/finding-status",
-                  "graphql/objects/fix",
-                  "graphql/objects/fix-verify",
-                  "graphql/objects/money-source",
-                  "graphql/objects/statement-ref"
-                ]
-              },
-              {
-                "group": "Returned by findings",
-                "expanded": false,
-                "pages": [
-                  "graphql/objects/finding-list-item-connection",
-                  "graphql/objects/finding-list-item",
-                  "graphql/objects/finding-list-item-edge"
-                ]
-              },
-              {
-                "group": "Returned by reconciliationResults",
-                "expanded": false,
-                "pages": [
-                  "graphql/objects/reconciliation-result-connection",
-                  "graphql/objects/reconciliation-result",
-                  "graphql/objects/reconciliation-result-edge"
-                ]
-              },
-              {
-                "group": "Shared",
-                "expanded": false,
-                "pages": [
-                  "graphql/objects/audit-ref",
-                  "graphql/objects/finding-record",
-                  "graphql/objects/money",
-                  "graphql/objects/page-info"
-                ]
-              },
-              {
-                "group": "Enums and scalars",
-                "expanded": false,
-                "pages": [
-                  "graphql/enums/finding-list-item-sort-key",
-                  "graphql/enums/reconciliation-result-sort-key",
-                  "graphql/scalars/boolean",
-                  "graphql/scalars/date-time",
-                  "graphql/scalars/decimal",
-                  "graphql/scalars/id",
-                  "graphql/scalars/int",
-                  "graphql/scalars/string"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Queries",
-        "icon": "code",
-        "groups": [
-          {
-            "group": "Reference",
-            "pages": [
-              "tenant-queries/functions"
+              "graphql/queries/reconciliation-result",
+              "graphql/shared-types"
             ]
           }
         ]
@@ -221,7 +120,6 @@
           {
             "group": "Run Darpan yourself",
             "pages": [
-              "self-host/set-up-darpan-independently",
               "self-host/environments",
               "self-host/production",
               "self-host/upgrade-notes",
@@ -234,6 +132,15 @@
       {
         "tab": "Engineering",
         "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "engineering/overview",
+              "engineering/local-development",
+              "engineering/local-development-troubleshooting",
+              "engineering/contributing"
+            ]
+          },
           {
             "group": "Backend engine",
             "pages": [
@@ -258,8 +165,6 @@
           {
             "group": "Engineering workflow",
             "pages": [
-              "engineering/overview",
-              "engineering/process",
               "engineering/repo-map",
               "engineering/release-discipline"
             ]
@@ -291,11 +196,23 @@
   "redirects": [
     {
       "source": "/tenant-scripts/functions",
-      "destination": "/tenant-queries/functions"
+      "destination": "https://docs.drpn.ai/reference/query-functions"
+    },
+    {
+      "source": "/tenant-queries/functions",
+      "destination": "https://docs.drpn.ai/reference/query-functions"
+    },
+    {
+      "source": "/self-host/set-up-darpan-independently",
+      "destination": "/engineering/local-development"
+    },
+    {
+      "source": "/engineering/process",
+      "destination": "/engineering/contributing"
     },
     {
       "source": "/getting-started/set-up-darpan-independently",
-      "destination": "/self-host/set-up-darpan-independently"
+      "destination": "/engineering/local-development"
     },
     {
       "source": "/getting-started/environments",
@@ -307,7 +224,7 @@
     },
     {
       "source": "/troubleshooting/local-dev-setup",
-      "destination": "/self-host/troubleshooting"
+      "destination": "/engineering/local-development-troubleshooting"
     },
     {
       "source": "/api-reference/:slug*",
@@ -336,6 +253,214 @@
     {
       "source": "/quickstart",
       "destination": "https://docs.drpn.ai/quickstart"
+    },
+    {
+      "source": "/graphql/objects/access",
+      "destination": "/graphql/queries/audit-finding#access"
+    },
+    {
+      "source": "/graphql/objects/audit-finding-document",
+      "destination": "/graphql/queries/audit-finding#auditfindingdocument"
+    },
+    {
+      "source": "/graphql/objects/audit-health",
+      "destination": "/graphql/queries/audit-report#audithealth"
+    },
+    {
+      "source": "/graphql/objects/audit-ref",
+      "destination": "/graphql/shared-types#auditref"
+    },
+    {
+      "source": "/graphql/objects/audit-report-document",
+      "destination": "/graphql/queries/audit-report#auditreportdocument"
+    },
+    {
+      "source": "/graphql/objects/audit-report-info",
+      "destination": "/graphql/queries/audit-report#auditreportinfo"
+    },
+    {
+      "source": "/graphql/objects/audit-summary",
+      "destination": "/graphql/queries/audit-report#auditsummary"
+    },
+    {
+      "source": "/graphql/objects/audit-tenant",
+      "destination": "/graphql/queries/audit-report#audittenant"
+    },
+    {
+      "source": "/graphql/objects/audit-window",
+      "destination": "/graphql/queries/audit-report#auditwindow"
+    },
+    {
+      "source": "/graphql/scalars/boolean",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/objects/category",
+      "destination": "/graphql/queries/audit-report#category"
+    },
+    {
+      "source": "/graphql/objects/category-counts",
+      "destination": "/graphql/queries/audit-report#categorycounts"
+    },
+    {
+      "source": "/graphql/objects/category-ref",
+      "destination": "/graphql/queries/audit-finding#categoryref"
+    },
+    {
+      "source": "/graphql/objects/check-counts",
+      "destination": "/graphql/queries/audit-report#checkcounts"
+    },
+    {
+      "source": "/graphql/objects/check-ref",
+      "destination": "/graphql/queries/audit-finding#checkref"
+    },
+    {
+      "source": "/graphql/objects/conclusion",
+      "destination": "/graphql/queries/audit-finding#conclusion"
+    },
+    {
+      "source": "/graphql/scalars/date-time",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/scalars/decimal",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/objects/diagnosis",
+      "destination": "/graphql/queries/audit-finding#diagnosis"
+    },
+    {
+      "source": "/graphql/objects/event-actor",
+      "destination": "/graphql/queries/audit-finding#eventactor"
+    },
+    {
+      "source": "/graphql/objects/evidence",
+      "destination": "/graphql/queries/audit-finding#evidence"
+    },
+    {
+      "source": "/graphql/objects/evidence-check",
+      "destination": "/graphql/queries/audit-finding#evidencecheck"
+    },
+    {
+      "source": "/graphql/objects/finding",
+      "destination": "/graphql/queries/audit-finding#finding"
+    },
+    {
+      "source": "/graphql/objects/finding-counts",
+      "destination": "/graphql/queries/audit-report#findingcounts"
+    },
+    {
+      "source": "/graphql/objects/finding-event",
+      "destination": "/graphql/queries/audit-finding#findingevent"
+    },
+    {
+      "source": "/graphql/objects/finding-list-item",
+      "destination": "/graphql/queries/findings#findinglistitem"
+    },
+    {
+      "source": "/graphql/objects/finding-list-item-connection",
+      "destination": "/graphql/queries/findings#findinglistitemconnection"
+    },
+    {
+      "source": "/graphql/objects/finding-list-item-edge",
+      "destination": "/graphql/queries/findings#findinglistitemedge"
+    },
+    {
+      "source": "/graphql/enums/finding-list-item-sort-key",
+      "destination": "/graphql/queries/findings#findinglistitemsortkey"
+    },
+    {
+      "source": "/graphql/objects/finding-priority",
+      "destination": "/graphql/queries/audit-finding#findingpriority"
+    },
+    {
+      "source": "/graphql/objects/finding-record",
+      "destination": "/graphql/shared-types#findingrecord"
+    },
+    {
+      "source": "/graphql/objects/finding-status",
+      "destination": "/graphql/queries/audit-finding#findingstatus"
+    },
+    {
+      "source": "/graphql/objects/finding-summary",
+      "destination": "/graphql/queries/audit-report#findingsummary"
+    },
+    {
+      "source": "/graphql/objects/fix",
+      "destination": "/graphql/queries/audit-finding#fix"
+    },
+    {
+      "source": "/graphql/objects/fix-verify",
+      "destination": "/graphql/queries/audit-finding#fixverify"
+    },
+    {
+      "source": "/graphql/scalars/id",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/scalars/int",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/objects/money",
+      "destination": "/graphql/shared-types#money"
+    },
+    {
+      "source": "/graphql/objects/money-source",
+      "destination": "/graphql/queries/audit-finding#moneysource"
+    },
+    {
+      "source": "/graphql/objects/oldest-open",
+      "destination": "/graphql/queries/audit-report#oldestopen"
+    },
+    {
+      "source": "/graphql/objects/page-info",
+      "destination": "/graphql/shared-types#pageinfo"
+    },
+    {
+      "source": "/graphql/objects/priority-counts",
+      "destination": "/graphql/queries/audit-report#prioritycounts"
+    },
+    {
+      "source": "/graphql/objects/reconciliation-result",
+      "destination": "/graphql/queries/reconciliation-results#reconciliationresult"
+    },
+    {
+      "source": "/graphql/objects/reconciliation-result-connection",
+      "destination": "/graphql/queries/reconciliation-results#reconciliationresultconnection"
+    },
+    {
+      "source": "/graphql/objects/reconciliation-result-edge",
+      "destination": "/graphql/queries/reconciliation-results#reconciliationresultedge"
+    },
+    {
+      "source": "/graphql/enums/reconciliation-result-sort-key",
+      "destination": "/graphql/queries/reconciliation-results#reconciliationresultsortkey"
+    },
+    {
+      "source": "/graphql/objects/source-health",
+      "destination": "/graphql/queries/audit-report#sourcehealth"
+    },
+    {
+      "source": "/graphql/objects/statement",
+      "destination": "/graphql/queries/audit-report#statement"
+    },
+    {
+      "source": "/graphql/objects/statement-check",
+      "destination": "/graphql/queries/audit-report#statementcheck"
+    },
+    {
+      "source": "/graphql/objects/statement-ref",
+      "destination": "/graphql/queries/audit-finding#statementref"
+    },
+    {
+      "source": "/graphql/scalars/string",
+      "destination": "/graphql/shared-types#scalars"
+    },
+    {
+      "source": "/graphql/objects/system-count",
+      "destination": "/graphql/queries/audit-report#systemcount"
     }
   ]
 }

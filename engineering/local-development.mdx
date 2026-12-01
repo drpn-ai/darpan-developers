@@ -1,6 +1,6 @@
 ---
-title: "Set up Darpan independently"
-description: "Clone the Darpan repositories and start a local development stack."
+title: "Local development"
+description: "Clone the Darpan repositories, start a local development stack, and run the checks before a pull request."
 ---
 
 Setting up a local Darpan stack is more involved than a typical frontend project. JDK 21 is a hard requirement, Spark needs specific JVM flags before the backend will start, and the backend is a Moqui framework with Darpan components nested inside. This tutorial walks through each step.
@@ -47,18 +47,21 @@ This guide creates this layout:
 
 ```text
 darpan-local/
-  darpan-backend/
+  darpan-backend/                       drpn-ai/moqui-framework
+    runtime/                            from ./gradlew getRuntime
     runtime/component/darpan/
     runtime/component/darpan-hotwax/
     runtime/component/database-darpan/
     runtime/component/moqui-gql/        (optional)
+    runtime/component/moqui-jexl/
+    runtime/component/moqui-rules/
     runtime/component/moqui-sftp/
     runtime/component/netsuite-darpan/
     runtime/component/shopify-darpan/
   darpan-ui/
 ```
 
-`darpan-backend` is a checkout of Darpan's Moqui framework fork. The Darpan backend code lives inside `darpan-backend/runtime/component/**`.
+`darpan-backend` is a checkout of Darpan's Moqui framework fork. The Darpan backend code lives inside `darpan-backend/runtime/component/**`: eight components, plus `moqui-gql` if you want the GraphQL API locally.
 
 <Note>
 Moqui 4 uses the **embedded Bitronix** transaction manager. The old `moqui-atomikos` component is retired and is no longer cloned or built.
@@ -136,7 +139,16 @@ cd ../..
 ./gradlew :runtime:component:moqui-rules:jar :runtime:component:moqui-jexl:jar
 ```
 
-`moqui-sftp` is needed by the Darpan component build and test classpath. The five Darpan components provide the core backend, Shopify integration, NetSuite integration, HotWax integration, and database sources. Without `database-darpan`, the database source that the seed data registers fails at extraction.
+That is eight components: five Darpan components and three Moqui components they need.
+
+| Component | Why it is there |
+| --- | --- |
+| `darpan` | The core backend. |
+| `shopify-darpan`, `netsuite-darpan`, `darpan-hotwax` | The Shopify, NetSuite and HotWax integrations. |
+| `database-darpan` | Database sources. Without it, the database source that the seed data registers fails at extraction. |
+| `moqui-sftp` | On the `darpan` build and test classpath. |
+| `moqui-rules` | Decisions as data (below). |
+| `moqui-jexl` | Tenant queries (below). |
 
 `moqui-rules` holds decisions as data. From Darpan 3.4.0 the `darpan` build compiles against it and fails to configure without it, and Keep in Spark loads its classes at run time. Nothing else in the build triggers its jar, so build it once after cloning, and again after you pull it.
 
@@ -272,11 +284,11 @@ cd darpan-local/darpan-backend
 ./gradlew :runtime:component:darpan:test
 ```
 
-Use focused tests while working, then run broader checks before handing off or opening a pull request.
+Use focused tests while working, then run broader checks before you open a pull request (see [Contributing](/engineering/contributing)).
 
 ## Common fixes
 
-If setup fails — for example a Spark startup error, a JDK version error, a clone failure, or a database lock — see [Local development setup](/self-host/troubleshooting) for recovery steps.
+If setup fails — for example a Spark startup error, a JDK version error, a clone failure, or a database lock — see [Local development troubleshooting](/engineering/local-development-troubleshooting) for recovery steps.
 
 To run Darpan for real users rather than for development, see [Self-host in production](/self-host/production).
 

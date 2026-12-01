@@ -13,11 +13,11 @@ auditFinding(id: ID!): AuditFindingDocument
 
 | Argument | Type | Description |
 |---|---|---|
-| `id` | [`ID!`](/graphql/scalars/id) | The finding's id, e.g. F-20761. |
+| `id` | `ID!` | The finding's id, e.g. F-20761. |
 
 ## Returns
 
-[`AuditFindingDocument`](/graphql/objects/audit-finding-document)
+[`AuditFindingDocument`](#auditfindingdocument)
 
 ## Example
 
@@ -93,6 +93,231 @@ query OneFinding {
 ```
 
 </CodeGroup>
+
 ## Try it
 
 Send this example with your own key in the [API explorer](/graphql/explorer), or follow [Read one finding](/graphql/tasks/read-one-finding).
+
+## Types
+
+What this query returns, except the types other queries also return, which are on [Shared types](/graphql/shared-types).
+
+### AuditFindingDocument
+
+Everything about one finding (darpan.audit.finding/v1), including how to fix and verify it.
+
+| Field | Type | Description |
+|---|---|---|
+| `access` | [`Access`](#access) | What callers may do with it: read only, in v1. |
+| `finding` | [`Finding`](#finding) | One record that breaks one statement. |
+| `schema` | `String` | The document type and major version, always `darpan.audit.report/v1`. |
+
+Returned by the [`auditFinding`](/graphql/queries/audit-finding) query.
+
+### Access
+
+What callers may do with this finding through the API.
+
+| Field | Type | Description |
+|---|---|---|
+| `mode` | `String` | Always `read-only` in v1. |
+| `note` | `String` | That the API has no mutations, and that Darpan closes the finding at its next scheduled check. |
+
+Returned by [`AuditFindingDocument.access`](#auditfindingdocument).
+
+### Finding
+
+One record that breaks one statement.
+
+| Field | Type | Description |
+|---|---|---|
+| `audit` | [`AuditRef`](/graphql/shared-types#auditref) | The audit the broken statement belongs to. |
+| `category` | [`CategoryRef`](#categoryref) | The category of the statement it breaks. |
+| `check` | [`CheckRef`](#checkref) | The check that found it. |
+| `diagnosis` | [`Diagnosis`](#diagnosis) | The named class of the finding. |
+| `evidence` | [`Evidence`](#evidence) | Why the record fails the statement. |
+| `fix` | [`Fix`](#fix) | How to fix it and how Darpan confirms the fix. |
+| `headline` | `String` | One line naming the record and what is wrong. |
+| `history` | [`[FindingEvent!]!`](#findingevent) | Every state change and sighting, oldest first. |
+| `id` | `String` | The finding's id. |
+| `period` | `String` | The period whose run found it; it appears in that period's reports only. |
+| `priority` | [`FindingPriority`](#findingpriority) | How urgent it is and where that level came from. |
+| `records` | [`[FindingRecord!]!`](/graphql/shared-types#findingrecord) | The record ids in each system. |
+| `statement` | [`StatementRef`](#statementref) | The statement it breaks. |
+| `status` | [`FindingStatus`](#findingstatus) | Where the finding stands now. |
+
+Returned by [`AuditFindingDocument.finding`](#auditfindingdocument).
+
+### CategoryRef
+
+The category of the statement a finding breaks.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The category of the statement it breaks. |
+| `label` | `String` | The category's display name. |
+
+Returned by [`Finding.category`](#finding).
+
+### CheckRef
+
+The check that found a finding.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The check that found it. |
+| `label` | `String` | What that check compares. |
+| `matchedBy` | `String` | The shared id the check joins on. |
+
+Returned by [`Finding.check`](#finding).
+
+### Diagnosis
+
+The named class of the finding and what it means for this record.
+
+| Field | Type | Description |
+|---|---|---|
+| `conclusion` | [`Conclusion`](#conclusion) | The named class of the finding, from the tenant's conclusion catalog. |
+| `explanation` | `String` | One sentence on what the conclusion means for this record. |
+
+Returned by [`Finding.diagnosis`](#finding).
+
+### Evidence
+
+Why the record fails the statement: the rule, the amounts, and each sub-condition.
+
+| Field | Type | Description |
+|---|---|---|
+| `actual` | [`MoneySource`](#moneysource) | The amount found and where it came from. |
+| `checks` | [`[EvidenceCheck!]!`](#evidencecheck) | Each sub-condition, in order; this is where non-money detail sits. |
+| `difference` | [`Money`](/graphql/shared-types#money) | `actual - expected`. |
+| `expected` | [`MoneySource`](#moneysource) | The amount the rule expected and where it came from. |
+| `rule` | `String` | The exact condition the record failed, in plain words. |
+
+Returned by [`Finding.evidence`](#finding).
+
+### Fix
+
+Who fixes the finding, where, how, and how Darpan confirms it.
+
+| Field | Type | Description |
+|---|---|---|
+| `action` | `String` | What to change, with this record's values filled in. |
+| `darpanChanges` | `String` | Always "Nothing. Darpan reads NetSuite and the OMS; it never writes to them.". |
+| `owner` | `String` | The team that fixes it, e.g. "HotWax Support". |
+| `verify` | [`FixVerify`](#fixverify) | How Darpan confirms the fix. |
+| `where` | `String` | The system where the fix is made. |
+
+Returned by [`Finding.fix`](#finding).
+
+### FindingEvent
+
+One state change or sighting of a finding.
+
+| Field | Type | Description |
+|---|---|---|
+| `at` | `String` | When it happened. |
+| `by` | [`EventActor`](#eventactor) | Who or what caused it. |
+| `event` | `String` | What happened: found, stillOpen, fixed or reopened. |
+
+Returned by [`Finding.history`](#finding).
+
+### FindingPriority
+
+A finding line's own level and where it came from: its reason's level when one is set, else its statement's. An order's level is its most urgent open line's; see the order unit's priorityLine.
+
+| Field | Type | Description |
+|---|---|---|
+| `level` | `String` | `P0`, `P1`, `P2` or `KNOWN`. |
+| `reason` | `String` | The reason's name when `source` is `reason`; null otherwise. |
+| `source` | `String` | `reason` when the finding's reason sets the level, `statement` when it is the statement's own. |
+
+Returned by [`Finding.priority`](#finding).
+
+### StatementRef
+
+The statement a finding breaks.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The statement it breaks. |
+| `text` | `String` | That statement in the tenant's own words, repeated so the finding stands alone. |
+| `weight` | `String` | `firm` or `derived`. |
+
+Returned by [`Finding.statement`](#finding).
+
+### FindingStatus
+
+Where a finding stands and when it was seen.
+
+| Field | Type | Description |
+|---|---|---|
+| `ageDays` | `Int` | Days from `firstFound` to `lastSeen`, or to the closing day once fixed. |
+| `closedAt` | `String` | When it became fixed. |
+| `closedBy` | [`EventActor`](#eventactor) | What closed it: in v1, always the scheduled check. |
+| `firstFound` | `String` | The morning a check first reported it. |
+| `lastChecked` | `String` | When a check last looked at this record, whether or not it reported it. |
+| `lastSeen` | `String` | The latest morning a check still reported it. |
+| `state` | `String` | Where the finding stands now. |
+| `timesSeen` | `Int` | Mornings on which a check reported it, counting the first. |
+
+Returned by [`Finding.status`](#finding).
+
+### Conclusion
+
+A conclusion from the tenant's conclusion catalog.
+
+| Field | Type | Description |
+|---|---|---|
+| `code` | `String` | The conclusion's code. |
+| `label` | `String` | The conclusion's name in plain words. |
+
+Returned by [`Diagnosis.conclusion`](#diagnosis).
+
+### MoneySource
+
+An amount and where it came from.
+
+| Field | Type | Description |
+|---|---|---|
+| `amount` | `String` | A decimal string at the currency's scale, with a leading - when negative. |
+| `currency` | `String` | The ISO 4217 currency code. |
+| `source` | `String` | Where the amount came from. |
+
+Returned by [`Evidence.actual`](#evidence), [`Evidence.expected`](#evidence).
+
+### EvidenceCheck
+
+One sub-condition the record was tested against.
+
+| Field | Type | Description |
+|---|---|---|
+| `label` | `String` | The sub-condition in plain words. |
+| `passed` | `Boolean` | Whether the record met it. |
+| `value` | `String` | What was seen, e.g. "160.22 vs 160.23". |
+
+Returned by [`Evidence.checks`](#evidence).
+
+### FixVerify
+
+How Darpan confirms the fix.
+
+| Field | Type | Description |
+|---|---|---|
+| `by` | `String` | Always "Darpan's next scheduled check" in v1. |
+| `nextCheck` | `String` | When that check next runs. |
+| `passesWhen` | `String` | What the check must see for the finding to close. |
+
+Returned by [`Fix.verify`](#fix).
+
+### EventActor
+
+Who or what caused a finding event; in v1, always the scheduled check.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The check's id, or the user's. |
+| `label` | `String` | A readable name for the actor. |
+| `type` | `String` | check (a scheduled check) or user. |
+
+Returned by [`FindingEvent.by`](#findingevent), [`FindingStatus.closedBy`](#findingstatus).

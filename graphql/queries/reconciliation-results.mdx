@@ -13,17 +13,17 @@ reconciliationResults(after: String, before: String, first: Int, last: Int, quer
 
 | Argument | Type | Description |
 |---|---|---|
-| `after` | [`String`](/graphql/scalars/string) | Return records after this cursor. |
-| `before` | [`String`](/graphql/scalars/string) | Return records before this cursor. |
-| `first` | [`Int`](/graphql/scalars/int) | Return the first n records (required unless last is given). |
-| `last` | [`Int`](/graphql/scalars/int) | Return the last n records. |
-| `query` | [`String`](/graphql/scalars/string) | A search string of key:value terms; see the field description for the keys. |
-| `reverse` | [`Boolean`](/graphql/scalars/boolean) | Reverse the sort order. |
-| `sortKey` | [`ReconciliationResultSortKey`](/graphql/enums/reconciliation-result-sort-key) | The field to sort by. |
+| `after` | `String` | Return records after this cursor. |
+| `before` | `String` | Return records before this cursor. |
+| `first` | `Int` | Return the first n records (required unless last is given). |
+| `last` | `Int` | Return the last n records. |
+| `query` | `String` | A search string of key:value terms; see the field description for the keys. |
+| `reverse` | `Boolean` | Reverse the sort order. |
+| `sortKey` | [`ReconciliationResultSortKey`](#reconciliationresultsortkey) | The field to sort by. |
 
 ## Returns
 
-[`ReconciliationResultConnection`](/graphql/objects/reconciliation-result-connection)
+[`ReconciliationResultConnection`](#reconciliationresultconnection)
 
 ## Example
 
@@ -65,6 +65,65 @@ query RecentRuns {
 ```
 
 </CodeGroup>
+
 ## Try it
 
 Send this example with your own key in the [API explorer](/graphql/explorer), or follow [Read recent reconciliation runs](/graphql/tasks/recent-reconciliation-runs).
+
+## Types
+
+What this query returns, except the types other queries also return, which are on [Shared types](/graphql/shared-types).
+
+### ReconciliationResultConnection
+
+A page of ReconciliationResult records.
+
+| Field | Type | Description |
+|---|---|---|
+| `edges` | [`[ReconciliationResultEdge]`](#reconciliationresultedge) | The records on this page, in order. |
+| `pageInfo` | [`PageInfo`](/graphql/shared-types#pageinfo) | Whether more pages follow or precede. |
+
+Returned by the [`reconciliationResults`](/graphql/queries/reconciliation-results) query.
+
+### ReconciliationResultEdge
+
+One ReconciliationResult in a connection, with the cursor that marks its place.
+
+| Field | Type | Description |
+|---|---|---|
+| `cursor` | `String` | Pass as after: or before: to page from this ReconciliationResult. |
+| `node` | [`ReconciliationResult`](#reconciliationresult) | The ReconciliationResult. |
+
+Returned by [`ReconciliationResultConnection.edges`](#reconciliationresultconnection).
+
+### ReconciliationResult
+
+One run of a saved reconciliation: which sources it compared, its outcome and how many records were on only one side.
+
+| Field | Type | Description |
+|---|---|---|
+| `createdDate` | [`DateTime`](/graphql/shared-types#scalars) | When the run result was created. |
+| `differenceCount` | `Int` | Records found on only one side (onlyInFile1Count + onlyInFile2Count); value mismatches are not counted. |
+| `file1Name` | `String` | The first source's file or extract name. |
+| `file2Name` | `String` | The second source's file or extract name. |
+| `onlyInFile1Count` | `Int` | Records present in the first source and missing from the second. |
+| `onlyInFile2Count` | `Int` | Records present in the second source and missing from the first. |
+| `reconciliationMappingId` | `String` | The field mapping the run used, if any. |
+| `reconciliationRunId` | `String` | The run definition, when the run came from one. |
+| `reconciliationRunResultId` | `ID` | The run result's id. |
+| `reconciliationType` | `String` | The kind of reconciliation the run performed. |
+| `ruleSetId` | `String` | The rule set the run evaluated. |
+| `savedRunId` | `String` | The saved run (rule set) this run executed. |
+| `savedRunType` | `String` | Which kind of saved run it was. |
+| `statusEnumId` | `String` | How the run ended, e.g. AUT_STAT_SUCCESS. |
+
+Returned by the [`reconciliationResult`](/graphql/queries/reconciliation-result) query, [`ReconciliationResultEdge.node`](#reconciliationresultedge).
+
+### ReconciliationResultSortKey
+
+The orders a reconciliationResults list can be sorted in; reverse: true flips it.
+
+| Value | Description |
+|---|---|
+| `CREATED_DATE` | Sort by createdDate. |
+| `RESULT_ID` | Sort by reconciliationRunResultId. |

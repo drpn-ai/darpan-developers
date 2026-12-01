@@ -8,7 +8,8 @@ The GraphQL API is Darpan's external, read-only API. An API key belongs to one t
 | | |
 |---|---|
 | Endpoint | `POST https://api.drpn.ai/rest/s1/graphql/public` on hosted Darpan; a self-hosted instance uses its own backend URL |
-| Schema (SDL) | `GET https://api.drpn.ai/rest/s1/graphql/sdl`, no key needed |
+| Schema (SDL) | `GET https://api.drpn.ai/rest/s1/graphql/sdl` returns JSON, `{"sdl": "…"}`. This endpoint alone needs no key. See [Schema and codegen](/graphql/schema-and-codegen) |
+| Introspection | `__schema` and `__type` go to `/graphql/public` and need an API key, like any query |
 | Authentication | An API key in the `Authorization: Bearer dgql_…` header. See [Authentication](/graphql/authentication) |
 | Operations | Queries only. A mutation is rejected |
 

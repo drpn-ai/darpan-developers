@@ -13,15 +13,15 @@ findings(after: String, first: Int, query: String, reverse: Boolean, sortKey: Fi
 
 | Argument | Type | Description |
 |---|---|---|
-| `after` | [`String`](/graphql/scalars/string) | Return findings after this cursor (pageInfo.endCursor). A cursor belongs to its sortKey and reverse. |
-| `first` | [`Int`](/graphql/scalars/int) | Return the first n findings, 1 to 100. Optional: without it a page holds 50. |
-| `query` | [`String`](/graphql/scalars/string) | A search string of key:value terms; see the field description for the keys. |
-| `reverse` | [`Boolean`](/graphql/scalars/boolean) | Reverse the sort order. |
-| `sortKey` | [`FindingListItemSortKey`](/graphql/enums/finding-list-item-sort-key) | The field to sort by. |
+| `after` | `String` | Return findings after this cursor (pageInfo.endCursor). A cursor belongs to its sortKey and reverse. |
+| `first` | `Int` | Return the first n findings, 1 to 100. Optional: without it a page holds 50. |
+| `query` | `String` | A search string of key:value terms; see the field description for the keys. |
+| `reverse` | `Boolean` | Reverse the sort order. |
+| `sortKey` | [`FindingListItemSortKey`](#findinglistitemsortkey) | The field to sort by. |
 
 ## Returns
 
-[`FindingListItemConnection`](/graphql/objects/finding-list-item-connection)
+[`FindingListItemConnection`](#findinglistitemconnection)
 
 ## Example
 
@@ -91,6 +91,68 @@ query OpenReturnsFindings {
 ```
 
 </CodeGroup>
+
 ## Try it
 
-Send this example with your own key in the [API explorer](/graphql/explorer), or follow [List open findings](/graphql/tasks/list-open-findings) and [Sync findings every day](/graphql/tasks/sync-findings).
+Send this example with your own key in the [API explorer](/graphql/explorer), or follow [List open findings](/graphql/tasks/list-open-findings) and [Sync findings every day](/graphql/tasks/sync-findings) and [Post new findings to chat](/graphql/tasks/post-new-findings-to-chat).
+
+## Types
+
+What this query returns, except the types other queries also return, which are on [Shared types](/graphql/shared-types).
+
+### FindingListItemConnection
+
+A page of findings.
+
+| Field | Type | Description |
+|---|---|---|
+| `edges` | [`[FindingListItemEdge!]!`](#findinglistitemedge) | The findings on this page, in order. |
+| `pageInfo` | [`PageInfo`](/graphql/shared-types#pageinfo) | Whether more pages follow or precede. |
+
+Returned by the [`findings`](/graphql/queries/findings) query.
+
+### FindingListItemEdge
+
+One finding in a page, with the cursor that marks its place.
+
+| Field | Type | Description |
+|---|---|---|
+| `cursor` | `String` | Pass as after: to page on from this finding, in the same sortKey and reverse. |
+| `node` | [`FindingListItem`](#findinglistitem) | The finding. |
+
+Returned by [`FindingListItemConnection.edges`](#findinglistitemconnection).
+
+### FindingListItem
+
+A finding as findings(query:) lists it: the report's finding summary, plus where it sits.
+
+| Field | Type | Description |
+|---|---|---|
+| `ageDays` | `Int` | Days since `firstFound`, as of today in the tenant's time zone. |
+| `audit` | `String` | The audit's id within the tenant, e.g. `month-close`. |
+| `category` | `String` | The statement's category: `orders`, `refundsAndCredits`, `returns` or `exchangesAndWarranty`. |
+| `difference` | [`Money`](/graphql/shared-types#money) | `actual - expected`. |
+| `firstFound` | `String` | The morning a check first reported it. |
+| `headline` | `String` | One line naming the record and what is wrong. |
+| `id` | `String` | The finding's id. |
+| `lastSeen` | `String` | The last morning a check reported it. |
+| `next` | `String` | The CLI command that shows the full finding, e.g. `darpan findings show F-20761`. |
+| `period` | `String` | The period whose run found it, e.g. `2026-10`. |
+| `priority` | `String` | The finding's level: its reason's level when one is set, else its statement's. |
+| `priorityLine` | `String` | For an order, the id of the open line whose level it takes (its most urgent); null for a single finding. |
+| `priorityReason` | `String` | The reason that put it at this level, by name; null when the level is its statement's. For an order, the winning line's reason. |
+| `prioritySource` | `String` | Where `priority` came from: `reason` or `statement`. |
+| `records` | [`[FindingRecord!]!`](/graphql/shared-types#findingrecord) | The records it names: one entry per system, record type and id. |
+| `state` | `String` | `open` or `fixed`, as of the last check. |
+| `statement` | `String` | The id of the statement it breaks, e.g. `R2`. |
+
+Returned by [`FindingListItemEdge.node`](#findinglistitemedge).
+
+### FindingListItemSortKey
+
+The orders a findings list can be sorted in; reverse: true flips it.
+
+| Value | Description |
+|---|---|
+| `FIRST_FOUND` | Sort by firstFound. |
+| `STATEMENT` | Sort by statement. |

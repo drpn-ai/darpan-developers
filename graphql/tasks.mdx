@@ -10,12 +10,14 @@ Start from the question you want answered. Each recipe names the query, gives a 
 | You want to know | Query | Recipe |
 |---|---|---|
 | Can this morning's audit be trusted, and what is open? | [`auditReport`](/graphql/queries/audit-report) | [Check this morning's audit](/graphql/tasks/check-the-morning-audit) |
+| Has this morning's audit finished, so I can act on it? | [`auditReport`](/graphql/queries/audit-report) | [Wait for the morning audit](/graphql/tasks/wait-for-the-morning-audit) |
 | Which findings are open, filtered by statement, category, priority or date? | [`findings`](/graphql/queries/findings) | [List open findings](/graphql/tasks/list-open-findings) |
 | Everything about one finding: records, evidence, the fix | [`auditFinding`](/graphql/queries/audit-finding) | [Read one finding](/graphql/tasks/read-one-finding) |
 | How do I keep a copy of every finding in my own system? | [`findings`](/graphql/queries/findings) | [Sync findings every day](/graphql/tasks/sync-findings) |
+| How do I tell my team about new findings in Slack or Google Chat? | [`findings`](/graphql/queries/findings) | [Post new findings to chat](/graphql/tasks/post-new-findings-to-chat) |
 | What did the latest reconciliation runs find? | [`reconciliationResults`](/graphql/queries/reconciliation-results) | [Read recent reconciliation runs](/graphql/tasks/recent-reconciliation-runs) |
 
-Every recipe assumes `DARPAN_API` and `DARPAN_GQL_KEY` are set as in the [quickstart](/graphql/quickstart). To try a query without a terminal, use the [API explorer](/graphql/explorer).
+Every recipe assumes `DARPAN_API` and `DARPAN_GQL_KEY` are set as in the [quickstart](/graphql/quickstart). To try a query without a terminal, use the [API explorer](/graphql/explorer). To get typed client code for your queries, see [Schema and codegen](/graphql/schema-and-codegen).
 
 <Note>
 The API is read-only. To fix what a finding reports, change the record in the system it lives in (NetSuite, the OMS, Shopify). Darpan's next scheduled check looks again and closes the finding.

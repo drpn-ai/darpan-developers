@@ -13,13 +13,13 @@ auditReport(audit: String!, date: String, period: String): AuditReportDocument
 
 | Argument | Type | Description |
 |---|---|---|
-| `audit` | [`String!`](/graphql/scalars/string) | The audit's code, e.g. month-close. |
-| `date` | [`String`](/graphql/scalars/string) | The morning to describe, YYYY-MM-DD. Blank is the last morning that was due: yesterday until the audit's scheduled time today (in its schedule's time zone), then today in the tenant's time zone. Blank is today when the audit's schedule is off, a check of it already ran today, or `period` had not started yesterday. |
-| `period` | [`String`](/graphql/scalars/string) | Which period's run, e.g. 2026-10 while October is extended; blank is the morning's own period. |
+| `audit` | `String!` | The audit's code, e.g. month-close. |
+| `date` | `String` | The morning to describe, YYYY-MM-DD. Blank is the last morning that was due: yesterday until the audit's scheduled time today (in its schedule's time zone), then today in the tenant's time zone. Blank is today when the audit's schedule is off, a check of it already ran today, or `period` had not started yesterday. |
+| `period` | `String` | Which period's run, e.g. 2026-10 while October is extended; blank is the morning's own period. |
 
 ## Returns
 
-[`AuditReportDocument`](/graphql/objects/audit-report-document)
+[`AuditReportDocument`](#auditreportdocument)
 
 ## Example
 
@@ -121,6 +121,255 @@ query MorningReport {
 ```
 
 </CodeGroup>
+
 ## Try it
 
-Send this example with your own key in the [API explorer](/graphql/explorer), or follow [Check this morning's audit](/graphql/tasks/check-the-morning-audit).
+Send this example with your own key in the [API explorer](/graphql/explorer), or follow [Check this morning's audit](/graphql/tasks/check-the-morning-audit) and [Wait for the morning audit](/graphql/tasks/wait-for-the-morning-audit).
+
+## Types
+
+What this query returns, except the types other queries also return, which are on [Shared types](/graphql/shared-types).
+
+### AuditReportDocument
+
+One audit's report for one morning (darpan.audit.report/v1): whether the checks can be trusted, what is open, and every statement by category. The JSON's keyed objects are lists here, each element carrying its key.
+
+| Field | Type | Description |
+|---|---|---|
+| `about` | `String` | One sentence saying what this report covers for this tenant. |
+| `categories` | [`[Category!]!`](#category) | The four categories, each holding its statements and their findings. |
+| `category`<br/>`id` | [`Category`](#category) | One of the four categories by its id; null for an id that is not one of them. |
+| `health` | [`AuditHealth`](#audithealth) | Whether this morning's reads and checks can be trusted. |
+| `report` | [`AuditReportInfo`](#auditreportinfo) | Which tenant and audit, which morning, which days were read, and which period. |
+| `schema` | `String` | The document type and major version, always `darpan.audit.report/v1`. |
+| `summary` | [`AuditSummary`](#auditsummary) | Counts across the whole tenant, and the oldest open finding. |
+
+Returned by the [`auditReport`](/graphql/queries/audit-report) query.
+
+### Category
+
+One of the four categories (orders, refundsAndCredits, returns, exchangesAndWarranty), with its statements.
+
+| Field | Type | Description |
+|---|---|---|
+| `counts` | [`FindingCounts`](#findingcounts) | `open`, `newToday` and `fixedToday` for this category, and `byPriority`: open findings per priority level. |
+| `id` | `String` | The category: orders, refundsAndCredits, returns or exchangesAndWarranty. |
+| `label` | `String` | The category's display name, e.g. "Refunds and credits". |
+| `statement`<br/>`id` | [`Statement`](#statement) | One statement of this category by its id; null when the category has no statement with that id. |
+| `statements` | [`[Statement!]!`](#statement) | Every catalog statement in this category; [] only when the tenant has none in it. |
+
+Returned by [`AuditReportDocument.categories`](#auditreportdocument), [`AuditReportDocument.category`](#auditreportdocument).
+
+### AuditHealth
+
+Whether this morning's reads and checks can be trusted.
+
+| Field | Type | Description |
+|---|---|---|
+| `checks` | [`CheckCounts`](#checkcounts) | How many configured checks ran, ran partially, or did not run. |
+| `complete` | `Boolean` | True only when every source read was complete and every configured check ran. Statements with no configured check do not make it false; they are listed in `notCovered`. |
+| `notCovered` | `[String!]!` | Statements in the catalog with no configured check, for example deferred ones. |
+| `sources` | [`[SourceHealth!]!`](#sourcehealth) | One entry for each system that any check read this morning. |
+| `summary` | `String` | One or two sentences naming any source or check that was not complete, or saying that all were. |
+
+Returned by [`AuditReportDocument.health`](#auditreportdocument).
+
+### AuditReportInfo
+
+Which tenant and audit, which morning, which days were read, and which period.
+
+| Field | Type | Description |
+|---|---|---|
+| `audit` | [`AuditRef`](/graphql/shared-types#auditref) | Which audit this report is for. |
+| `date` | `String` | The morning this report describes: the day the scheduled checks ran. |
+| `generatedAt` | `String` | When the assembler built this document. |
+| `period` | `String` | Which period's run this report describes. Each period of an audit is its own run and report; by default the period `date` falls in. |
+| `running` | `Boolean` | Whether `date` falls inside this period, so its audit still runs that morning. |
+| `tenant` | [`AuditTenant`](#audittenant) | Which tenant this report is for. |
+| `window` | [`AuditWindow`](#auditwindow) | The days the checks read. |
+
+Returned by [`AuditReportDocument.report`](#auditreportdocument).
+
+### AuditSummary
+
+Counts across the whole tenant, and the oldest open finding.
+
+| Field | Type | Description |
+|---|---|---|
+| `byCategory` | [`[CategoryCounts!]!`](#categorycounts) | The same counts (`open`, `newToday`, `fixedToday`, `byPriority`) for each category; all four categories are present. |
+| `byPriority` | [`PriorityCounts`](#prioritycounts) | Open findings at each level (`P0`, `P1`, `P2`, `KNOWN`); every open finding is counted once, so they add up to `open`. |
+| `fixedToday` | `Int` | Findings that became `fixed` on `report.date`. |
+| `newToday` | `Int` | Findings first found on `report.date` and still open. |
+| `oldestOpen` | [`OldestOpen`](#oldestopen) | The open finding with the earliest `firstFound`. |
+| `open` | `Int` | Findings in state `open`. |
+
+Returned by [`AuditReportDocument.summary`](#auditreportdocument).
+
+### FindingCounts
+
+Findings by state for a category or statement: open, new today and fixed today, and `byPriority`: open findings per priority level.
+
+| Field | Type | Description |
+|---|---|---|
+| `byPriority` | [`PriorityCounts`](#prioritycounts) | Open findings at each level (`P0`, `P1`, `P2`, `KNOWN`); every open finding is counted once, so they add up to `open`. |
+| `fixedToday` | `Int` | Findings that became `fixed` on `report.date`. |
+| `newToday` | `Int` | Findings first found on `report.date` and still open. |
+| `open` | `Int` | Findings in state `open`. |
+
+Returned by [`Category.counts`](#category), [`Statement.counts`](#statement).
+
+### Statement
+
+One thing the tenant needs to be true, its checks this morning, and the findings that break it.
+
+| Field | Type | Description |
+|---|---|---|
+| `checks` | [`[StatementCheck!]!`](#statementcheck) | Each configured check that tests this statement; `[]` when none is configured. |
+| `counts` | [`FindingCounts`](#findingcounts) | Ledger counts for this statement; never null, even when its check did not run today. |
+| `findings` | [`[FindingSummary!]!`](#findingsummary) | Open and fixed-today findings, oldest first, at most 50. |
+| `findingsOmitted` | `Int` | How many findings were left out by the 50 cap; `0` when all are shown. |
+| `id` | `String` | The statement id, e.g. R4. |
+| `priority` | `String` | The statement's own level: `P0`, `P1`, `P2` or `KNOWN`; `P2` when none is set. A reason may set its findings' level apart. |
+| `reason` | `String` | Why the statement's checks were partial or did not run. |
+| `status` | `String` | The worst status among this statement's checks; `notRun` when it has none. |
+| `text` | `String` | The statement in the tenant's own words. |
+| `weight` | `String` | Whether the tenant stated it (`firm`) or it was derived and awaits confirmation (`derived`). |
+
+Returned by [`Category.statement`](#category), [`Category.statements`](#category).
+
+### CheckCounts
+
+How the configured checks ran this morning.
+
+| Field | Type | Description |
+|---|---|---|
+| `notRun` | `Int` | Configured checks that did not run this morning. |
+| `partial` | `Int` | Configured checks that ran over at least one partial or failed read. |
+| `ran` | `Int` | Configured checks that ran over complete reads. |
+
+Returned by [`AuditHealth.checks`](#audithealth).
+
+### SourceHealth
+
+One system's reads this morning, across every check that read it.
+
+| Field | Type | Description |
+|---|---|---|
+| `affects` | `[String!]!` | Statements whose checks read this system and are not `ran` as a result; `[]` when the read was complete. |
+| `read` | `String` | The worst status among this system's reads this morning. |
+| `readAt` | `String` | When the last of this system's reads finished. |
+| `reason` | `String` | Why the read was partial or failed, in plain words. |
+| `records` | `Int` | Records read from this system, summed over its reads. |
+| `system` | `String` | The system: OMS, NetSuite or Shopify. |
+
+Returned by [`AuditHealth.sources`](#audithealth).
+
+### AuditTenant
+
+The tenant the report belongs to.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The tenant's id. |
+| `name` | `String` | The tenant's display name. |
+| `timeZone` | `String` | The IANA zone that every `Date`, `DateTime` and day window in this document uses. |
+
+Returned by [`AuditReportInfo.tenant`](#auditreportinfo).
+
+### AuditWindow
+
+The days the checks read, both ends inclusive, in the tenant's time zone.
+
+| Field | Type | Description |
+|---|---|---|
+| `from` | `String` | The first day the checks read: the period's first day, so every open finding of the period is examined again each morning. |
+| `thru` | `String` | The last day the checks read, inclusive: `date` itself while the period is current ("on the 14th it reconciles 1-14"), the period's last day once it has ended. |
+
+Returned by [`AuditReportInfo.window`](#auditreportinfo).
+
+### CategoryCounts
+
+The finding counts for one category.
+
+| Field | Type | Description |
+|---|---|---|
+| `byPriority` | [`PriorityCounts`](#prioritycounts) | Open findings at each level (`P0`, `P1`, `P2`, `KNOWN`); every open finding is counted once, so they add up to `open`. |
+| `category` | `String` | The category: orders, refundsAndCredits, returns or exchangesAndWarranty. |
+| `fixedToday` | `Int` | Findings that became `fixed` on `report.date`. |
+| `newToday` | `Int` | Findings first found on `report.date` and still open. |
+| `open` | `Int` | Findings in state `open`. |
+
+Returned by [`AuditSummary.byCategory`](#auditsummary).
+
+### PriorityCounts
+
+Open findings by priority, most urgent first. An order counts once, at its most urgent line; a finding waiting on an earlier step is not counted.
+
+| Field | Type | Description |
+|---|---|---|
+| `KNOWN` | `Int` | Open findings at KNOWN: understood and tracked. |
+| `P0` | `Int` | Open findings at P0: fix now. |
+| `P1` | `Int` | Open findings at P1: fix soon. |
+| `P2` | `Int` | Open findings at P2: fix when convenient. A statement with no level set counts here. |
+
+Returned by [`AuditSummary.byPriority`](#auditsummary), [`CategoryCounts.byPriority`](#categorycounts), [`FindingCounts.byPriority`](#findingcounts).
+
+### OldestOpen
+
+The open finding with the earliest `firstFound`.
+
+| Field | Type | Description |
+|---|---|---|
+| `ageDays` | `Int` | Days since `firstFound`, as of `report.date`. |
+| `firstFound` | `String` | The morning it was first found. |
+| `id` | `String` | The finding's id. |
+| `statement` | `String` | The statement id it breaks. |
+
+Returned by [`AuditSummary.oldestOpen`](#auditsummary).
+
+### StatementCheck
+
+A configured check that tests a statement, and how it ran this morning.
+
+| Field | Type | Description |
+|---|---|---|
+| `compared` | [`[SystemCount!]!`](#systemcount) | Records compared on each side. |
+| `id` | `String` | The check's id. |
+| `label` | `String` | What the check compares, in a few words. |
+| `matchedBy` | `String` | The shared id that the two sides are joined on, e.g. "return id (custbody_hc_return_id)". |
+| `reason` | `String` | Why it was partial or did not run. |
+| `status` | `String` | How this check ran this morning. |
+
+Returned by [`Statement.checks`](#statement).
+
+### FindingSummary
+
+A finding as a report lists it; auditFinding(id:) returns the whole finding.
+
+| Field | Type | Description |
+|---|---|---|
+| `ageDays` | `Int` | Days since `firstFound`, as of `report.date`. |
+| `difference` | [`Money`](/graphql/shared-types#money) | `actual - expected`. |
+| `firstFound` | `String` | The morning a check first reported it. |
+| `headline` | `String` | One line naming the record and what is wrong. |
+| `id` | `String` | The finding's id. |
+| `next` | `String` | The CLI command that shows the full finding, e.g. `darpan findings show F-20761`. |
+| `priority` | `String` | The finding's level: its reason's level when one is set, else its statement's (an order takes its most urgent line's). |
+| `priorityLine` | `String` | For an order, the id of the open line whose level it takes (its most urgent); null for a single finding. |
+| `priorityReason` | `String` | The reason that put it at this level, by name; null when the level is its statement's. For an order, the winning line's reason. |
+| `prioritySource` | `String` | Where `priority` came from: `reason` or `statement`. |
+| `records` | [`[FindingRecord!]!`](/graphql/shared-types#findingrecord) | The records it names: one entry per system, record type and id. |
+| `state` | `String` | `open` or `fixed` (fixed today). |
+
+Returned by [`Statement.findings`](#statement).
+
+### SystemCount
+
+Records compared in one system.
+
+| Field | Type | Description |
+|---|---|---|
+| `count` | `Int` | Records compared in that system. |
+| `system` | `String` | The system: OMS, NetSuite or Shopify. |
+
+Returned by [`StatementCheck.compared`](#statementcheck).
