@@ -144,6 +144,37 @@ cd /moqui-framework
 
 Keep every type in the list. A data file whose type is not listed is skipped, and the load still reports success, so a missing type shows up later as missing configuration rather than as a load error. The `seed` type also loads moqui-rules' `data/RuleSeedData.xml`.
 
+## Create the first super admin
+
+The production load creates no users, and the framework's own setup and sign-in screens are closed, so the first account comes from a one-time data load. The framework service `org.moqui.impl.UserServices.create#InitialAdminAccount` creates a user in the `ADMIN` group, which Darpan treats as a super admin. It runs only while the database has no user accounts, so it cannot add a second administrator later.
+
+1. Write the account to a file inside the container, for example `/tmp/first-admin.xml`. The password needs at least 12 characters, including a digit and a character that is neither a letter nor a digit; write `&`, `<` and `"` in it as `&amp;`, `&lt;` and `&quot;`. The email is where password resets go:
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <entity-facade-xml>
+       <org.moqui.impl.UserServices.create-InitialAdminAccount username="<username>"
+           newPassword="<password>" newPasswordVerify="<password>"
+           userFullName="<full name>" emailAddress="<email>"/>
+   </entity-facade-xml>
+   ```
+
+2. Load that file from `/moqui-framework`, in a container with the same environment, after the first data load:
+
+   ```bash
+   /moqui-framework/gradlew --no-daemon :runtime:component:darpan:loadDarpanUpgradeData \
+     -PmoquiConf=/moqui-framework/runtime/conf/MoquiProductionConf.xml \
+     -PmoquiRuntime=/moqui-framework/runtime \
+     -PmoquiWar=/moqui-framework/moqui-plus-runtime.war \
+     -PupgradeDataLocation=/tmp/first-admin.xml
+   ```
+
+   The output logs `Called service org.moqui.impl.UserServices.create#InitialAdminAccount`. A refusal, such as a weak password or an existing user, is logged as `Skipping to next file after error` and the task still ends successfully, so read the output.
+
+3. Delete the file. Sign in to the app with the new account, and set up two-factor sign-in from **User Settings**.
+
+Create everyone else from the admin app or with `admin.UserAdminServices.create#UserAccount`, and add each person to a tenant with `admin.MembershipAdminServices.add#TenantMember`.
+
 ## Upgrade
 
 An upgrade runs in this order: load the reference data with the new image, start the new backend, run the pending migrations, then deploy the matching app version. Both data steps are safe to repeat.
@@ -173,6 +204,16 @@ The app (`darpan-ui`) is a static site built against one API. Set these at build
 | `VITE_DARPAN_COOKIE_AUTH` | `true` to keep the session in an HttpOnly cookie, sent with an `X-CSRF-Token` header. `false` keeps a per-tab session in the browser instead. |
 
 Cookie mode needs the backend to list the app's origin in `Moqui_WEBAPP_ALLOW_ORIGINS`, and needs whatever sits in front of the backend to pass the backend's CORS headers through unchanged. A proxy that rewrites `Access-Control-Allow-Origin` to `*` breaks cookie sign-in, because browsers refuse credentialed calls answered with `*`.
+
+## Issue the first API key
+
+An API key belongs to one tenant and is created by that tenant's admin, so the tenant comes first.
+
+1. As the super admin, create the tenant (`admin.TenantAdminServices.create#Tenant`, or the admin app) and add a tenant admin to it with the role `DARPAN_TENANT_ADMIN`.
+2. Sign in to the app as that tenant admin, with the tenant active, and open **Tenant Settings**.
+3. Under **API keys**, choose **Add API key**, name the integration, and choose **Create**. Copy the `dgql_` key: it is shown once.
+
+Test it with the [Quickstart](/graphql/quickstart), using your backend's URL as the API host. [Authentication](/graphql/authentication#get-a-key) covers expiry, rotation and disabling.
 
 ## Next step
 

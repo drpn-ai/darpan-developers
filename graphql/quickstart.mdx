@@ -9,7 +9,7 @@ You have a `dgql_` key and want to know whether it works. This takes about five 
 
 ## Before you start
 
-- **An API key** that starts with `dgql_`. A Darpan administrator creates it for one tenant and shows it once. If you lost it, ask for a new one; nobody can show it again. See [Authentication](/graphql/authentication).
+- **An API key** that starts with `dgql_`. A tenant admin creates it in the Darpan app's Tenant Settings and sees it once. If you are not a tenant admin, ask one; if you lost the key, ask for a new one, since nobody can show it again. See [Get a key](/graphql/authentication#get-a-key).
 - **Your API host.** On hosted Darpan it is `https://api.drpn.ai`. A self-hosted instance has its own backend URL. The app's address (`app.drpn.ai`) is not the API host.
 
 ## Run your first request
@@ -106,7 +106,7 @@ Darpan answers a refused key or query with HTTP 200 and an `errors` list, so rea
 | What you see | What it means | Fix |
 |---|---|---|
 | `missing API key` (`UNAUTHENTICATED`) | No key reached the API, or the header has no `Bearer ` before the key | Send `Authorization: Bearer dgql_…`, with the space. Check that `$DARPAN_GQL_KEY` is set in this shell |
-| `invalid API key` (`UNAUTHENTICATED`) | The key is unknown, disabled or expired. The API does not say which | Check for a missing character when you copied it. Otherwise ask your administrator for a new key |
+| `invalid API key` (`UNAUTHENTICATED`) | The key is unknown, disabled or expired. The API does not say which | Check for a missing character when you copied it. Otherwise ask your tenant admin for a new key |
 | An HTML page instead of JSON | The request went to the app, not the API | Use the API host (`https://api.drpn.ai` on hosted Darpan), not `app.drpn.ai` |
 | HTTP 400, `Field cannot be empty` | The body was not sent as JSON | Add `-H "Content-Type: application/json"` |
 | A message ending `Audit month-close was not found` or `Finding F-… was not found` | The key works. The tenant has no audit with that code, or no finding with that id. Another tenant's finding reads as not found too | Use an audit code and a finding id from your own tenant |

@@ -1,6 +1,6 @@
 ---
 title: "Authentication"
-description: "API keys for the GraphQL API: one tenant per key, read-only, sent in a header."
+description: "API keys for the GraphQL API: created by a tenant admin in Tenant Settings, one tenant per key, read-only, sent in a header."
 ---
 
 The GraphQL API authenticates with an API key. A key belongs to one tenant: every query made with it reads that tenant's data and nothing else. A query cannot name a tenant.
@@ -17,19 +17,35 @@ Authorization: Bearer dgql_9bPq…
 
 ## Get a key
 
-A tenant administrator creates keys for the tenant they are signed into; a Darpan super-admin can too. Each key has a label that names the agent or integration using it. The key is shown once, when it is created; Darpan stores only its SHA-256 digest and the user who created it, and cannot show the key again.
+A tenant admin creates keys in the Darpan app, for the tenant they are signed into; a Darpan super admin can too. If you are not a tenant admin, ask one on the tenant whose data you need: a key reads only the tenant it was created in.
+
+<Steps>
+  <Step title="Open Tenant Settings">
+    Sign in to the Darpan app and check that the right tenant is active. Open **Ask Darpan** (`Cmd/Ctrl+K`), search for **Open Tenant Settings**, and scroll to **API keys**. Only tenant admins and super admins see the section.
+  </Step>
+  <Step title="Add the key">
+    Choose the plus icon (**Add API key**). Give it a **Name** for the agent or integration that will hold it. In **Expires in days**, enter 1 to 90, or leave it blank for the maximum. Choose **Create**.
+  </Step>
+  <Step title="Copy it once">
+    Choose **Copy** and store the key as a secret, then choose **Done**. The key is not shown again.
+  </Step>
+</Steps>
+
+The list shows each key's name, whether it is **Active**, **Expired** or **Disabled**, when it expires and when it was last used. Darpan stores only the key's SHA-256 digest and the user who created it, so a lost key cannot be recovered: create a new one.
 
 Every key expires. A key lasts at most 90 days from when it is created or rotated. A key created without an expiry date gets that maximum, and an expiry date later than the maximum is refused. A self-hosted instance sets the maximum with the `gql.apiKey.maxDays` property. Keys created before Darpan 3.1.0 without an expiry date keep working until they are rotated or disabled.
 
-| Change | What happens |
-|---|---|
-| Rotate | A new key is issued for the same tenant and label. The old key keeps working for a grace period (60 minutes unless set otherwise, at most 24 hours), then stops. The new key keeps the old key's expiry date when that date is within the maximum, and gets the maximum otherwise. |
-| Disable | The key stops working from the next request. |
-| Expire | After its expiry date the key stops working. Ask for a new key before then. |
+| Change | How | What happens |
+|---|---|---|
+| Rotate | **Rotate** on the key's row | A new key is issued for the same tenant and name, and shown once. The old key keeps working for 60 minutes, then stops. The new key keeps the old key's expiry date, so rotating does not extend it. An expired or disabled key cannot be rotated. |
+| Disable | **Disable** on the key's row | The key stops working from the next request. It cannot be turned back on; create a new key instead. |
+| Expire | Nothing to do | After its expiry date the key stops working. Create the next key and switch to it before then. |
 
-Creating, rotating and disabling a key each writes a row to Darpan's admin audit log, naming the key's id and the user. The row never holds the key or its digest.
+Disable a key that may have leaked rather than rotate it: rotating leaves the old key working for an hour.
 
-Ask your Darpan administrator to rotate or disable a key; there is no self-service key endpoint.
+Creating, rotating and disabling a key each writes a row to Darpan's admin audit log, naming the key and the user. The row never holds the key or its digest.
+
+The same steps, written for tenant admins, are in [Manage tenant settings](https://docs.drpn.ai/guides/manage-tenant-settings#api-keys).
 
 ## Tenant scope
 
