@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.6.4",
+    "version": "3.6.5",
     "x-darpan-contract-version": 7,
-    "description": "Public copy of the darpan v3.6.4 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.6.5 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -387,6 +387,9 @@
                     "$ref": "#/components/schemas/SavePeakPeriodSyncRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/AcknowledgeRunRecordRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/ArchiveAutomationRequest"
                   },
                   {
@@ -421,6 +424,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/DeleteReconciliationQuestionRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteRunRecordAcknowledgementRequest"
                   },
                   {
                     "$ref": "#/components/schemas/DeleteSavedRunRequest"
@@ -562,6 +568,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SaveSavedRunNameRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAutomationRunEmailRequest"
                   },
                   {
                     "$ref": "#/components/schemas/SubscribeRunNotificationRequest"
@@ -892,6 +901,7 @@
                     "facade.PeakPeriodFacadeServices.save#PeakPeriod": "#/components/schemas/SavePeakPeriodRequest",
                     "facade.PeakPeriodFacadeServices.save#PeakPeriodRunTime": "#/components/schemas/SavePeakPeriodRunTimeRequest",
                     "facade.PeakPeriodFacadeServices.save#PeakPeriodSync": "#/components/schemas/SavePeakPeriodSyncRequest",
+                    "facade.ReconciliationFacadeServices.acknowledge#RunRecord": "#/components/schemas/AcknowledgeRunRecordRequest",
                     "facade.ReconciliationFacadeServices.archive#Automation": "#/components/schemas/ArchiveAutomationRequest",
                     "facade.ReconciliationFacadeServices.archive#SavedRun": "#/components/schemas/ArchiveSavedRunRequest",
                     "facade.ReconciliationFacadeServices.cancel#ReconciliationRun": "#/components/schemas/CancelReconciliationRunRequest",
@@ -904,6 +914,7 @@
                     "facade.ReconciliationFacadeServices.delete#LifecycleRule": "#/components/schemas/DeleteLifecycleRuleRequest",
                     "facade.ReconciliationFacadeServices.delete#LifecycleStageException": "#/components/schemas/DeleteLifecycleStageExceptionRequest",
                     "facade.ReconciliationFacadeServices.delete#ReconciliationQuestion": "#/components/schemas/DeleteReconciliationQuestionRequest",
+                    "facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement": "#/components/schemas/DeleteRunRecordAcknowledgementRequest",
                     "facade.ReconciliationFacadeServices.delete#SavedRun": "#/components/schemas/DeleteSavedRunRequest",
                     "facade.ReconciliationFacadeServices.disable#SavedRun": "#/components/schemas/DisableSavedRunRequest",
                     "facade.ReconciliationFacadeServices.enable#SavedRun": "#/components/schemas/EnableSavedRunRequest",
@@ -951,6 +962,7 @@
                     "facade.ReconciliationFacadeServices.save#ReconciliationQuestion": "#/components/schemas/SaveReconciliationQuestionRequest",
                     "facade.ReconciliationFacadeServices.save#RuleSetRun": "#/components/schemas/SaveRuleSetRunRequest",
                     "facade.ReconciliationFacadeServices.save#SavedRunName": "#/components/schemas/SaveSavedRunNameRequest",
+                    "facade.ReconciliationFacadeServices.set#AutomationRunEmail": "#/components/schemas/SetAutomationRunEmailRequest",
                     "facade.ReconciliationFacadeServices.subscribe#RunNotification": "#/components/schemas/SubscribeRunNotificationRequest",
                     "facade.ReconciliationFacadeServices.sync#Automation": "#/components/schemas/SyncAutomationRequest",
                     "facade.ReconciliationFacadeServices.unsubscribe#RunNotification": "#/components/schemas/UnsubscribeRunNotificationRequest",
@@ -1399,6 +1411,9 @@
                       "$ref": "#/components/schemas/SavePeakPeriodSyncResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/AcknowledgeRunRecordResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/ArchiveAutomationResponse"
                     },
                     {
@@ -1433,6 +1448,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/DeleteReconciliationQuestionResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeleteRunRecordAcknowledgementResponse"
                     },
                     {
                       "$ref": "#/components/schemas/DeleteSavedRunResponse"
@@ -1574,6 +1592,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/SaveSavedRunNameResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SetAutomationRunEmailResponse"
                     },
                     {
                       "$ref": "#/components/schemas/SubscribeRunNotificationResponse"
@@ -16745,6 +16766,117 @@
           "result"
         ]
       },
+      "AcknowledgeRunRecordParams": {
+        "type": "object",
+        "properties": {
+          "savedRunId": {
+            "type": "string",
+            "description": "The saved run, e.g. RS_100260."
+          },
+          "recordKey": {
+            "type": "string",
+            "description": "The record's id on the run page (a difference row's recordId), e.g. EX-3305."
+          },
+          "note": {
+            "type": "string",
+            "description": "Why the record is known; optional (blank is no note), at most 4,000 characters."
+          },
+          "remind": {
+            "type": "boolean",
+            "description": "Bring the record back to Open after the remind days."
+          }
+        },
+        "required": [
+          "savedRunId",
+          "recordKey"
+        ],
+        "description": "Acknowledges one record of a saved run for the active tenant, replacing an earlier acknowledgement of\n            it: the note and one remind day (today in the tenant's zone plus the audit.acknowledge.remindDays setting; none\n            when remind is off). A saved run the tenant has no run of reads as not found."
+      },
+      "AcknowledgeRunRecordResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acknowledgement": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "{note, by: {id, label}, at, remindOn, reminded}"
+          }
+        }
+      },
+      "AcknowledgeRunRecordRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.ReconciliationFacadeServices.acknowledge#RunRecord",
+        "x-darpan-method": "facade.ReconciliationFacadeServices.acknowledge#RunRecord",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.ReconciliationFacadeServices.acknowledge#RunRecord"
+          },
+          "params": {
+            "$ref": "#/components/schemas/AcknowledgeRunRecordParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "AcknowledgeRunRecordResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.ReconciliationFacadeServices.acknowledge#RunRecord. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/AcknowledgeRunRecordResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "ArchiveAutomationParams": {
         "type": "object",
         "properties": {
@@ -18516,6 +18648,102 @@
           "result"
         ]
       },
+      "DeleteRunRecordAcknowledgementParams": {
+        "type": "object",
+        "properties": {
+          "savedRunId": {
+            "type": "string"
+          },
+          "recordKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "savedRunId",
+          "recordKey"
+        ],
+        "description": "Un-acknowledges one record of a saved run for the active tenant: it reads Open again. Nothing to remove\n            is not an error; a saved run the tenant has no run of reads as not found."
+      },
+      "DeleteRunRecordAcknowledgementResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DeleteRunRecordAcknowledgementRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement",
+        "x-darpan-method": "facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement"
+          },
+          "params": {
+            "$ref": "#/components/schemas/DeleteRunRecordAcknowledgementParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "DeleteRunRecordAcknowledgementResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeleteRunRecordAcknowledgementResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "DeleteSavedRunParams": {
         "type": "object",
         "properties": {
@@ -19434,6 +19662,10 @@
           "includeFacets": {
             "type": "boolean",
             "description": "Skip bucket counts + rule options for pure page navigation."
+          },
+          "state": {
+            "type": "string",
+            "description": "DAR-BE-450: open (records no one acknowledged on this saved run, or past their remind day),\n                    acknowledged, or empty / all for every record."
           }
         },
         "required": [
@@ -19475,9 +19707,29 @@
             "type": "array",
             "items": {}
           },
+          "stateCounts": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "integer"
+              },
+              "acknowledged": {
+                "type": "integer"
+              },
+              "all": {
+                "type": "integer"
+              }
+            },
+            "description": "DAR-BE-450: every record of the run by state, unfiltered as the other facets; with facets only."
+          },
+          "remindDays": {
+            "type": "integer",
+            "description": "DAR-BE-450: audit.acknowledge.remindDays, the days an\n                acknowledgement keeps a record out of Open when remind is on; with facets only."
+          },
           "differences": {
             "type": "array",
-            "items": {}
+            "items": {},
+            "description": "Each row says acknowledged (true/false) and, when true,\n                carries its acknowledgement {note, by: {id, label}, at, remindOn, reminded}."
           },
           "pageIndex": {
             "type": "integer"
@@ -25885,6 +26137,108 @@
           },
           "result": {
             "$ref": "#/components/schemas/SaveSavedRunNameResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "SetAutomationRunEmailParams": {
+        "type": "object",
+        "properties": {
+          "automationId": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {},
+            "description": "The addresses; empty or left out sends none."
+          }
+        },
+        "required": [
+          "automationId"
+        ],
+        "description": "DAR-BE-451 (Aditi 2026-12-03). Who each finished run of an automation is emailed to, beside its chat card: the\n            addresses in `to`, lowercased, each once; an empty list sends none. Only a tenant admin may change it (as an audit's\n            run email); edit access alone cannot. An address that is not one refuses the whole change. Another tenant's\n            automation reads as not found. An automation an audit's checks run through is refused: its audit sends the run\n            email. Every change is kept in EntityAuditLog."
+      },
+      "SetAutomationRunEmailResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "runEmail": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "{to: [address], canEdit}, as get#Automation's automation.runEmail."
+          }
+        }
+      },
+      "SetAutomationRunEmailRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.ReconciliationFacadeServices.set#AutomationRunEmail",
+        "x-darpan-method": "facade.ReconciliationFacadeServices.set#AutomationRunEmail",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.ReconciliationFacadeServices.set#AutomationRunEmail"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SetAutomationRunEmailParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "SetAutomationRunEmailResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.ReconciliationFacadeServices.set#AutomationRunEmail. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/SetAutomationRunEmailResult"
           }
         },
         "required": [
@@ -33688,6 +34042,10 @@
             "type": "string",
             "description": "DAR-BE-449. One of the tenant's audits: the schedule runs once each time its run is done, instead of dailyAt or cronExpression."
           },
+          "afterAutomationId": {
+            "type": "string",
+            "description": "DAR-BE-452. One of the tenant's automations: the schedule runs once each time its run ends complete (a failed or cancelled run does not fire it), instead of dailyAt, cronExpression or afterAuditId."
+          },
           "isActive": {
             "type": "boolean"
           },
@@ -33704,7 +34062,7 @@
         "required": [
           "tenantQueryId"
         ],
-        "description": "Create or update a schedule of one of the active tenant's queries: when (daily at HH:mm, a cron, or after one of the tenant's audits: afterAuditId, once each time the audit's run is done), in the tenant's zone, and where its answer goes (email addresses, a chat space). Whoever saves it owns it. Needs tenant-admin access."
+        "description": "Create or update a schedule of one of the active tenant's queries: when (one of: daily at HH:mm, a cron, after one of the tenant's audits: afterAuditId, once each time the audit's run is done, or after one of the tenant's automations: afterAutomationId, once each time its run ends complete), in the tenant's zone, and where its answer goes (email addresses, a chat space). An update that sends none of dailyAt, cronExpression, afterAuditId and afterAutomationId keeps the stored one; one that sends one replaces it. Whoever saves it owns it. Needs tenant-admin access."
       },
       "SaveTenantQueryScheduleResult": {
         "type": "object",
@@ -33914,6 +34272,7 @@
     "facade.PeakPeriodFacadeServices.save#PeakPeriod": "SavePeakPeriod",
     "facade.PeakPeriodFacadeServices.save#PeakPeriodRunTime": "SavePeakPeriodRunTime",
     "facade.PeakPeriodFacadeServices.save#PeakPeriodSync": "SavePeakPeriodSync",
+    "facade.ReconciliationFacadeServices.acknowledge#RunRecord": "AcknowledgeRunRecord",
     "facade.ReconciliationFacadeServices.archive#Automation": "ArchiveAutomation",
     "facade.ReconciliationFacadeServices.archive#SavedRun": "ArchiveSavedRun",
     "facade.ReconciliationFacadeServices.cancel#ReconciliationRun": "CancelReconciliationRun",
@@ -33926,6 +34285,7 @@
     "facade.ReconciliationFacadeServices.delete#LifecycleRule": "DeleteLifecycleRule",
     "facade.ReconciliationFacadeServices.delete#LifecycleStageException": "DeleteLifecycleStageException",
     "facade.ReconciliationFacadeServices.delete#ReconciliationQuestion": "DeleteReconciliationQuestion",
+    "facade.ReconciliationFacadeServices.delete#RunRecordAcknowledgement": "DeleteRunRecordAcknowledgement",
     "facade.ReconciliationFacadeServices.delete#SavedRun": "DeleteSavedRun",
     "facade.ReconciliationFacadeServices.disable#SavedRun": "DisableSavedRun",
     "facade.ReconciliationFacadeServices.enable#SavedRun": "EnableSavedRun",
@@ -33973,6 +34333,7 @@
     "facade.ReconciliationFacadeServices.save#ReconciliationQuestion": "SaveReconciliationQuestion",
     "facade.ReconciliationFacadeServices.save#RuleSetRun": "SaveRuleSetRun",
     "facade.ReconciliationFacadeServices.save#SavedRunName": "SaveSavedRunName",
+    "facade.ReconciliationFacadeServices.set#AutomationRunEmail": "SetAutomationRunEmail",
     "facade.ReconciliationFacadeServices.subscribe#RunNotification": "SubscribeRunNotification",
     "facade.ReconciliationFacadeServices.sync#Automation": "SyncAutomation",
     "facade.ReconciliationFacadeServices.unsubscribe#RunNotification": "UnsubscribeRunNotification",
