@@ -9,7 +9,7 @@ Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`da
 
 ## v3.6.8
 
-Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.8, app `v4.5.11` and CLI `0.7.3` are the builds to deploy. App 4.5.5 adds the Tenant Settings API keys section, which needs `darpan` 3.6.3 and `moqui-gql` `v1.1.4`. 3.6.1 puts a deleted connection in a bin you can restore it from, runs uploaded files through the same steps as connected runs, and counts every sign-in attempt before checking it. 3.6.2 names every order a sync pulse finds late and shows when a finding's check will close it. 3.6.3 moves the framework to Moqui 4.0.1, makes each morning's audit report the day before it runs, and adds the GraphQL API key methods. A minor release that moves the API contract to version `7`, because five methods and some fields are removed and list fields are typed as they are sent; 3.6.1 adds six methods and 3.6.2 none, so it stays at `7`. The theme: every number Darpan shows can be trusted, and every run says plainly when it could not finish.
+Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.8, app `v4.5.12` and CLI `0.7.3` are the builds to deploy. App 4.5.5 adds the Tenant Settings API keys section, which needs `darpan` 3.6.3 and `moqui-gql` `v1.1.4`. 3.6.1 puts a deleted connection in a bin you can restore it from, runs uploaded files through the same steps as connected runs, and counts every sign-in attempt before checking it. 3.6.2 names every order a sync pulse finds late and shows when a finding's check will close it. 3.6.3 moves the framework to Moqui 4.0.1, makes each morning's audit report the day before it runs, and adds the GraphQL API key methods. A minor release that moves the API contract to version `7`, because five methods and some fields are removed and list fields are typed as they are sent; 3.6.1 adds six methods and 3.6.2 none, so it stays at `7`. The theme: every number Darpan shows can be trusted, and every run says plainly when it could not finish.
 
 ### Operators
 
@@ -23,6 +23,7 @@ Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.8, app `v4.5.11` an
 - 3.6.6 moves `darpan`, `darpan-hotwax` (`v1.5.4`), `shopify-darpan` (`v0.13.5`) and `netsuite-darpan` (`v0.9.3`), with app `v4.5.10`; every other component stays at its 3.6.4 tag. No upgrade data, migration, table or method. Every HotWax order read carries the order's `billToCustomer`, `salesChannelEnumId` and `shipGroups`, whatever its run keeps (DAR-BE-453): a run that asked none of them reads 26 orders a page instead of 50, about twice the HotWax calls. A kept HotWax orders copy from before lacks them, so its sides read live until the copy is rebuilt. Shopify orders carry `shippingLine.title` and `app.name` (still protected-data Level 1). A NetSuite query column can be `ADDRESSEE(billingaddress, shippingaddress) AS name`, the record's own bill-to else ship-to addressee. The API contract stays at `7`.
 - 3.6.7 moves `darpan` alone; every component stays at its 3.6.6 tag. No upgrade data, migration or method. A conclusion condition that reads a lookup (`soByShopifyId.tranId`) no longer puts the lookup's name into its side's keep and read fields: on 3.6.6 a live HotWax order read refused such a run ("cannot supply field(s) [soByShopifyId]"), and 3.6.6 sends every HotWax copy kept before it to a live read. Never deploy 3.6.6 alone.
 - 3.6.8 moves `darpan` alone, with app `v4.5.11`; every component stays at its 3.6.6 tag. No upgrade data, migration or method. An audit card names a Shopify order read with its `app` and no `shippingLine` as ship method "No shipping", and takes a record's `total` (a NetSuite query's `foreigntotal`) as its order total on every kind but a return. App 4.5.11 lists a run record's lines when its read carries them (a Shopify side with the `withLineItems` extract option). On an audit morning the missing-diff pass's 5% lookup gate no longer counts or looks up the rows its ledger leaves unjudged (only the non-OMS side holds them, dated before the recent OMS read could hold their twin), which raised a false "Verification pass skipped".
+- App 4.5.12 (no backend change; pairs with 3.6.8): the acknowledgement box on an audit finding and a run record folds to its who-and-when line (DAR-UI-175), and a sync pair's Oldest fact takes the past orders table's first row, else the pulse's last reading, 0 included (DRP-175).
 
 ### Upgrade
 
@@ -86,7 +87,7 @@ Apply the steps of each patch you cross, oldest first. The general procedure (lo
 
 **To 3.6.7.** Build from the `darpan-docker-config` `v3.6.7` tag, which moves only the `darpan` pin; it carries 3.6.6 whole, so apply 3.6.6's steps if you cross it. Nothing to load.
 
-**To 3.6.8.** Build from the `darpan-docker-config` `v3.6.8` tag, which moves only the `darpan` pin, then deploy app `v4.5.11`. Nothing to load.
+**To 3.6.8.** Build from the `darpan-docker-config` `v3.6.8` tag, which moves only the `darpan` pin, then deploy app `v4.5.12`. Nothing to load.
 
 ### Rollback
 
