@@ -47,7 +47,7 @@ Three gates apply, to the sweep and to a targeted run alike:
 - A migration whose **prerequisites** have not succeeded is refused and recorded as blocked, rather than run against the state it was not written for.
 - An **already-applied** migration is skipped.
 
-`run#Migration` runs one named migration for targeted remediation, under the same gates, except that `admin.MigrationAdminServices.run#Migration` with `force=true` re-runs one that is already applied. Upgrading to 2.0.0 needs this once for `RETIRED_FIELDS`, because 1.5.0's run already marked it applied. `dryRun#Migration` previews one, and `run#PendingMigrations` with `dryRun` set previews the whole sweep. `set#MigrationEnabled` parks or unparks a migration.
+`run#Migration` runs one named migration for targeted remediation, under the same gates, except that `admin.MigrationAdminServices.run#Migration` with `force=true` re-runs one that is already applied. Upgrading to 2.0.0 needs this once for `RETIRED_FIELDS`, because 1.5.0's run already marked it applied. `dryRun#Migration` previews one, and `run#PendingMigrations` with `dryRun` set previews the whole sweep. From 3.7.0 `dryRun#Migration` previews a parked migration too, since a preview changes nothing; a real run of a parked migration still answers `DISABLED`, and a sweep, dry run or not, still skips it. `set#MigrationEnabled` parks or unparks a migration.
 
 ## Operator surface
 
@@ -71,7 +71,7 @@ Failure detail is sanitized before it is stored, because it is read by an operat
 
 ## Registered migrations
 
-The registry lists these, in sequence. Each release pack can register more; a migration from 3.6.0 on ships disabled (`enabled` = `N`) and is enabled on purpose after its dry run.
+The registry lists these, in sequence. Each release pack can register more; a migration from 3.6.0 on ships disabled (`enabled` = `N`) and is enabled on purpose after its dry run. `SHOPIFY_API_2026_10` (3.7.0) ships enabled: nothing runs it on boot, but the next sweep does, so start a sweep only once 3.7.0 is live.
 
 | Migration | What it translates |
 | --- | --- |
@@ -101,6 +101,8 @@ The registry lists these, in sequence. Each release pack can register more; a mi
 | `ORPHAN_KEPT_DATA` | Kept copies and ID index rows that connection deletes left behind before the connection bin (3.6.1), dropped only where no tenant still has a row for that connection id. One group per transaction; a refreshing copy is skipped and listed. |
 | `CHAT_WEBHOOK_URLS` | Chat-space webhook links saved only in the old `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL` column, copied to `WEBHOOK_URL` with the Google Chat provider (3.6.2). Sequenced before `ORPHAN_SCHEMA_DROPS`, so a sweep copies before the drop looks; where the drop already ran, run it again with `--force` afterwards. Its dry run counts per tenant and writes nothing; no message names a URL. |
 | `PULSE_STALE_EPISODES` | Sync pulse episodes that began on an earlier pulse day than the pair's last pulse, which 3.6.1 kept open into a new peak date (3.6.2). Ends each one and closes as `DROPPED`, at their last check, only the open orders first past on that earlier day; orders past in the current stretch stay open, so the next pulse posts them. Posts nothing itself. Its dry run lists, per tenant and pair, what it would end and close, by order name. Idempotent. |
+| `STRAY_PERIOD_FINDINGS` | The later-period copy of a finding that a past-period re-check wrote on 3.6.3 or older (3.6.9, sequence 280): an open finding whose check, statement and record have an open finding in an earlier period, and that a complete morning of its own period did not see again. It could never close and raised `FINDINGS_CANNOT_CLOSE` each morning. Deleted with its records, conditions, events and acknowledgement; the earlier finding stays. Its dry run lists each copy with its twin. Idempotent. |
+| `SHOPIFY_API_2026_10` | Every Shopify connection (live, switched off or in the bin) on a dated Admin API version older than `2026-10`, moved to `2026-10` before Shopify retires `2026-01` on 2027-01-16 15:00 UTC (3.7.0, `shopify-darpan`, sequence 290, `migrate#ApiVersionTo202610`). `unstable` and newer are left; a value that is not a dated version is named and left. Its dry run lists each connection by tenant with its old and new version. Idempotent. Builds before 3.7.0 refuse `2026-10`, so move connections back before rolling back past it. |
 
 `AUTOMATION_FILTERS` (sequence 30), which copied a rule set's filters into each automation, is retired in 3.4.0: the upgrade data parks it (`enabled` = `N`), because seed loads never delete a row. `AUTOMATION_FILTER_TABLE` (sequence 140, 3.4.0), which dropped the automations' own filter table, is retired in 3.4.1 the same way: automations keep their own filters again.
 

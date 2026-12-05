@@ -7,6 +7,36 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.7.0
+
+Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. Audit mornings read HotWax by what changed, from open-order snapshots that replace the order status timeline. Shopify Admin API `2026-07` and `2026-10` are supported, with a version board in the admin app and a daily retirement alert, and the agent works on every run results page. A minor release: the API contract stays at `7`, with two operator-only methods added (`admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`, not on the CLI allowlist) and three optional `send#AgentTurn` parameters. The theme: read only what changed, and move off a Shopify version before it retires.
+
+### Operators
+
+- 3.7.0 moves `darpan-hotwax` to `v1.6.0`, `shopify-darpan` to `v0.14.0`, `netsuite-darpan` to `v0.10.0` and `darpan-agent` to `v0.6.0` with it; `database-darpan` (`v0.4.3`), `moqui-gql` (`v1.1.4`), `moqui-rules` and `moqui-jexl` (`v0.2.2`) stay. The image builds the moqui-framework fork's `master` at `e3f4ea3f`, whose actions transition answers an unknown form or tree name with 404 instead of 500; moqui-runtime stays at `726c3ef7`.
+- Its upgrade data (2,647 records, loaded on boot) is the tenant filter `DARPAN_SCOPE_HW_OPEN_ORDER_SNAPSHOT`, two `DARPAN_AUDIT_RUN` email copy blocks (`reads.oneConnection`, `reads.once`), the Shopify connector's label for fulfillment status "Fulfillment not required" and the mascot's regenerated seed (the agent on the run page). The same boot load registers `shopify-darpan`'s `SHOPIFY_API_2026_10` migration and its `send_ShopifyApiVersionAlerts_daily` job. No retirement dates are seeded, so a date saved in the admin app is never overwritten.
+- The first boot creates the table `HotWaxOmsOpenOrderSnapshot` (`darpan-hotwax`), the global table `ShopifyApiVersion` (`shopify-darpan`), and nullable columns `ReconciliationAutomationExecution.changeMarksJson` and `auditPlayChecks`, `AuditSourceRead.sharedReadFrom`, and `AgentConversation.savedRunId`, `runResultId` and `recordKey`.
+- An audit morning reads HotWax by change from open-order snapshots, which replace the order status timeline: nothing reads `orderStatusTimeline` any more. Each morning keeps a snapshot of a window's open orders and their line statuses per tenant, connection and window start (reused for six hours, pruned at 45 days), and the next morning reads only the orders that changed since the last complete read. A NetSuite query with `omsChangedStatusIds` asks HotWax through the same snapshots. With no usable snapshot, a side reads its whole window, so the first morning after the roll reads each HotWax window whole once. See [Reconciliation engine](/backend/reconciliation-engine#current-execution-paths).
+- New migration `SHOPIFY_API_2026_10` (`shopify-darpan`, sequence 290, dry run supported) ships **enabled**. It moves every Shopify connection on an older dated version (live, switched off or in the bin) to `2026-10`, ahead of Shopify retiring `2026-01` on 2027-01-16 15:00 UTC. Nothing runs it on boot, but a sweep (`run#PendingMigrations`) would. Run it only once 3.7.0 is live: older builds refuse `2026-10`, so a rollback after it has run needs the connections moved back first.
+- New daily job `send_ShopifyApiVersionAlerts_daily` (03:30 UTC) posts to Darpan's alerts room (`errors.chat.webhookUrl`) when a Shopify API version a live connection uses is 90, 30 or 7 days from retiring, and every day once it has retired. The admin app's Shopify API version board reads and saves the retirement dates.
+- A dry run of one migration by id now works while the migration is disabled, so a destructive migration can be previewed without enabling it. A real run of a disabled migration still answers `DISABLED`, and a sweep still skips it.
+- An audit check's run sends no client notice of its own (no chat, subscriber or quiet-day post); Darpan's warnings and error cards still go. `record#CheckFindings` is much faster on large checks.
+- App `v4.6.0` must deploy after the backend: it starts new Shopify connections on `2026-10`, which an older backend refuses.
+
+### Upgrade
+
+**To 3.7.0.** Build from the `darpan-docker-config` `v3.7.0` tag, which moves the `darpan`, `darpan-hotwax`, `shopify-darpan`, `netsuite-darpan` and `darpan-agent` pins together. Move them together: `darpan` 3.7.0 keeps the change marks that `darpan-hotwax` `v1.6.0` and `netsuite-darpan` `v0.10.0` answer.
+
+1. **Check live runs before the roll.** The roll replaces the running task, and a run in flight on it is reaped as failed.
+2. **Load the upgrade data** (2,647 records, loaded on boot by default). Moqui creates the new tables and columns on the same boot.
+3. **Start the backend** and expect the first audit morning to read each HotWax window whole; the mornings after read by change.
+4. **Run `SHOPIFY_API_2026_10` once 3.7.0 is settled**, as dry run, read, run. With `darpan-admin`, the dry run is `migrations run SHOPIFY_API_2026_10 --dry-run`; it lists each connection by tenant with its old and new version. Keep that list: it names the version to move each connection back to before any rollback.
+5. **Deploy `darpan-ui` `v4.6.0`** after the backend.
+
+### Rollback
+
+- From 3.7.0, redeploy the `v3.6.10` image (`darpan-docker-config` `v3.6.10`) and app `v4.5.16`, together. The new tables and columns are additive and ignored there. 3.6.10 (`shopify-darpan` `v0.13.6`) supports Shopify API versions up to `2026-04` and refuses every read on a connection set to `2026-07` or `2026-10`: if `SHOPIFY_API_2026_10` has run, or a connection was created on app 4.6.0, move those connections back to a supported version first.
+
 ## v3.6.10
 
 Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.10, app `v4.5.16` and CLI `0.7.3` are the builds to deploy. App 4.5.5 adds the Tenant Settings API keys section, which needs `darpan` 3.6.3 and `moqui-gql` `v1.1.4`. 3.6.1 puts a deleted connection in a bin you can restore it from, runs uploaded files through the same steps as connected runs, and counts every sign-in attempt before checking it. 3.6.2 names every order a sync pulse finds late and shows when a finding's check will close it. 3.6.3 moves the framework to Moqui 4.0.1, makes each morning's audit report the day before it runs, and adds the GraphQL API key methods. A minor release that moves the API contract to version `7`, because five methods and some fields are removed and list fields are typed as they are sent; 3.6.1 adds six methods and 3.6.2 none, so it stays at `7`. The theme: every number Darpan shows can be trusted, and every run says plainly when it could not finish.

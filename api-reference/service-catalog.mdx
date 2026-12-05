@@ -247,9 +247,9 @@ The audit agent answers questions about an audit and drafts changes to it. It wo
 
 | Method | Purpose |
 | --- | --- |
-| `send#AgentTurn` | Send one message about an audit (by `auditId` or `auditCode`), optionally with a finding open, or with `statement` (a statement code, such as `R2`) to give the agent that statement and a sample of its open Unexplained findings. Questions are answered; comments on causes and rules become one draft change for a person to approve, or a ticket for Darpan staff. Keys, secrets, emails and phone numbers are masked before anything is stored or sent. `outcome` reports a refusal, such as no live grant, the per-person hourly message limit (`RATE_LIMITED`) or the tenant's daily budget (`OVER_BUDGET`). |
+| `send#AgentTurn` | Send one message about an audit (by `auditId` or `auditCode`), optionally with a finding open, or with `statement` (a statement code, such as `R2`) to give the agent that statement and a sample of its open Unexplained findings. From 3.7.0 it can come from a run results page instead: `savedRunId` in place of an audit (never with `auditId`, `auditCode`, `findingId` or `statement`), optionally with `runResultId` and a `recordKey` open in it; the turn reads the run and drafts only the run's own changes. Questions are answered; comments on causes and rules become one draft change for a person to approve, or a ticket for Darpan staff. Keys, secrets, emails and phone numbers are masked before anything is stored or sent. `outcome` reports a refusal, such as no live grant, the per-person hourly message limit (`RATE_LIMITED`) or the tenant's daily budget (`OVER_BUDGET`). |
 | `get#AgentStatus` | Whether the agent can run for the person now (`state`), their AI access in the tenant (`grantState`: `LIVE`, `NOT_GRANTED`, `EXPIRED` or `PAUSED`), and whether they may approve its changes (`canApprove`). |
-| `get#AgentConversation` | The person's own conversation: its messages and its proposals with their status now. Another person's or another tenant's conversation reads as not found. |
+| `get#AgentConversation` | The person's own conversation: its messages and its proposals with their status now. A conversation started on a run results page carries its `savedRunId`, `runResultId` and `recordKey` (3.7.0). Another person's or another tenant's conversation reads as not found. |
 | `send#AgentQueryTurn` | One message from the queries page, with the page's `readSpecJson` and `scriptBody` (optional, masked, 8,000 characters each) so the agent builds on the person's edits. The agent reads `facade.TenantScriptFacadeServices.get#TenantQueryCatalog` and proposes one query through `facade.TenantScriptFacadeServices.create#TenantQueryProposal`, so `queryProposal` (`proposal`, `preview`) has already run; or it asks one question (`question`), or answers that the data is not kept. Nothing is saved. Its model sees ids, field names, counts and error kinds, never rows or summaries. Same gates and `outcome` values as `send#AgentTurn`. A query conversation never continues as an audit one. |
 
 ### Proposed changes (`facade.AgentChangeFacadeServices`)
@@ -471,8 +471,8 @@ Operator-only. The `admin.*` methods below are not part of the public API, and i
 | `run#PendingMigrations` | Run every registered migration with no success recorded, in sequence order. Idempotent — a second call applies nothing. |
 | `dryRun#PendingMigrations` | Preview what running the pending migrations would do. Writes dry-run ledger rows only, which never satisfy the already-applied check. |
 | `run#Migration` | Run one named migration for targeted remediation. Parked migrations are refused, prerequisites enforced, already-applied migrations skipped. |
-| `dryRun#Migration` | Preview one named migration. |
-| `set#MigrationEnabled` | Park or unpark a migration. Parking lets the rest of a sweep proceed when one migration is broken, rather than stranding all of them. |
+| `dryRun#Migration` | Preview one named migration, parked or not (3.7.0; a preview changes nothing). |
+| `set#MigrationEnabled` | Park or unpark a migration. Parking lets the rest of a sweep proceed when one migration is broken, rather than stranding all of them. A parked migration reports `DISABLED`, and a real run of it is refused even when named directly. |
 
 ### Retention (`admin.RetentionAdminServices`)
 
@@ -555,6 +555,15 @@ Served by the `shopify-darpan` component.
 | --- | --- |
 | `list#ShopifyApps` | Every Shopify app Darpan owns, with distribution, store, tenant, client id, scopes, active flag and whether a client secret is stored. Never the client secret. |
 | `save#ShopifyApp` | Create or update a Darpan Shopify app: `CUSTOM` (one store, and the one tenant allowed to install it) or `PUBLIC`. A new app needs client id, client secret and scopes; on update an empty value keeps the stored one. One active custom app per store and one active public app. |
+
+### Shopify API versions (`admin.ShopifyApiVersionAdminServices`)
+
+Served by the `shopify-darpan` component (3.7.0). Not on the CLI allowlist.
+
+| Method | Purpose |
+| --- | --- |
+| `list#ShopifyApiVersions` | Every Shopify Admin API version a live connection names, every dated version Darpan supports and every saved one: its retirement date (saved, or Shopify's rule), days left, state (`OK`, `DUE` within `warnDays`, `RETIRED`, `UNDATED`) and the connections on it, across every tenant. `warnDays` is 90. |
+| `save#ShopifyApiVersion` | Save the date Shopify retires one dated version (`apiVersion`, such as `2026-10`) when it is not Shopify's usual one, with an optional `note`. An empty `retiresDate` removes the saved date, so the version goes back to Shopify's rule. Answers the version's row as `list#ShopifyApiVersions` reads it. |
 
 ### Observe (`admin.ObserveAdminServices`)
 

@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.6.10",
+    "version": "3.7.0",
     "x-darpan-contract-version": 7,
-    "description": "Public copy of the darpan v3.6.10 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.7.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -2985,6 +2985,16 @@
           "findingId": {
             "type": "string"
           },
+          "savedRunId": {
+            "type": "string",
+            "description": "DAR-UI-176. The run of a conversation started on a run results page."
+          },
+          "runResultId": {
+            "type": "string"
+          },
+          "recordKey": {
+            "type": "string"
+          },
           "messages": {
             "type": "array",
             "items": {},
@@ -3272,6 +3282,18 @@
             "type": "string",
             "description": "DAR-BE-252. The statement code (e.g. R2) the panel is open on; the turn then carries the statement and a sample of its open Unexplained findings."
           },
+          "savedRunId": {
+            "type": "string",
+            "description": "DAR-UI-176. The run whose results page the panel is on, in place of an audit (never with\n                auditId, auditCode, findingId or statement). The turn then has no audit: it reads the run and drafts only the run's own changes."
+          },
+          "runResultId": {
+            "type": "string",
+            "description": "DAR-UI-176. The run result open on that page (the active tenant's, of that run)."
+          },
+          "recordKey": {
+            "type": "string",
+            "description": "DAR-UI-176. The record open in that result, as acknowledge#RunRecord names it; needs runResultId."
+          },
           "text": {
             "type": "string"
           }
@@ -3279,7 +3301,7 @@
         "required": [
           "text"
         ],
-        "description": "One message from the person about an audit, optionally with a finding open. The router splits it into\n            items; read questions are grounded and answered; cause and rule comments become one draft change (for a person to\n            approve with apply#AuditChange) or a staff ticket. Keys, secrets, emails and phones are masked before anything is\n            stored or sent. outcome: AGENT_OFF, AGENT_UNAVAILABLE, RATE_LIMITED, OVER_BUDGET, DECLINED, QUESTION, DONE,\n            INCOMPLETE, TENANT_CHANGED or ERROR."
+        "description": "One message from the person about an audit, optionally with a finding open, or (DAR-UI-176) from a run\n            results page, optionally with a record open. The router splits it into\n            items; read questions are grounded and answered; cause and rule comments become one draft change (for a person to\n            approve with apply#AuditChange) or a staff ticket. Keys, secrets, emails and phones are masked before anything is\n            stored or sent. outcome: AGENT_OFF, AGENT_UNAVAILABLE, RATE_LIMITED, OVER_BUDGET, DECLINED, QUESTION, DONE,\n            INCOMPLETE, TENANT_CHANGED or ERROR."
       },
       "SendAgentTurnResult": {
         "type": "object",

@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 7 (current) | 3.6.0 to 3.6.5 | 251 |
+| 7 (current) | 3.6.0 to 3.6.10, 3.7.0 | 251 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
 | 5 | 3.4.0 to 3.4.17 (3.4.17 cut, never deployed) | 243 |
 | 4 | 3.0.0, 3.0.2, 3.0.3, 3.1.0, 3.2.0, 3.2.1, 3.3.0, 3.3.1, 3.3.2 | 208 |
@@ -15,7 +15,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 | 2 | 1.2.0, 1.3.0, 1.4.0 | 73 |
 | 1 | 1.0.0 to 1.1.0 | 66 |
 
-Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9 and 3.6.2 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
+Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2 and 3.6.6 to 3.6.10 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
 
 <Note>
 Operator-only methods (`admin.*`) are listed in the [service catalog](/api-reference/service-catalog#administration) but are not part of the public API. They serve the operator admin application and require a super-admin caller, so integrations should not depend on them. The counts below mention them only so the totals add up.
@@ -23,7 +23,16 @@ Operator-only methods (`admin.*`) are listed in the [service catalog](/api-refer
 
 ## Contract version 7
 
-Darpan 3.6.0 to 3.6.5. Current.
+Darpan 3.6.0 to 3.6.10 and 3.7.0. Current.
+
+### Darpan 3.7.0
+
+No public method added or removed (251), so the contract stays at 7. Two operator-only methods are added (354 in all), `admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`: the Shopify Admin API versions live connections use, with their retirement dates. They are admin-only and not on the CLI allowlist; see the [service catalog](/api-reference/service-catalog#administration).
+
+Parameters and fields added:
+
+- `send#AgentTurn` takes `savedRunId`, `runResultId` and `recordKey`: a turn from a run results page, in place of an audit.
+- `get#AgentConversation` answers `savedRunId`, `runResultId` and `recordKey`.
 
 ### Darpan 3.6.5
 
