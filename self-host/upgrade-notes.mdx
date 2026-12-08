@@ -9,7 +9,7 @@ Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`da
 
 ## v3.7.2
 
-Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app `v4.6.3` are the builds to deploy. Audit mornings read HotWax by what changed, from open-order snapshots that replace the order status timeline. Shopify Admin API `2026-07` and `2026-10` are supported, with a version board in the admin app and a daily retirement alert, and the agent works on every run results page. A minor release: the API contract stays at `7`, with two operator-only methods added (`admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`, not on the CLI allowlist) and three optional `send#AgentTurn` parameters. The theme: read only what changed, and move off a Shopify version before it retires.
+Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app `v4.6.4` are the builds to deploy. Audit mornings read HotWax by what changed, from open-order snapshots that replace the order status timeline. Shopify Admin API `2026-07` and `2026-10` are supported, with a version board in the admin app and a daily retirement alert, and the agent works on every run results page. A minor release: the API contract stays at `7`, with two operator-only methods added (`admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`, not on the CLI allowlist) and three optional `send#AgentTurn` parameters. The theme: read only what changed, and move off a Shopify version before it retires.
 
 ### Operators
 
@@ -45,7 +45,7 @@ Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app
 2. **Load the upgrade data** (27 records, loaded on boot by default). Moqui creates `KnownDevice` on the same boot.
 3. **Deploy `darpan-ui` `v4.6.2`** after the backend: it sends the device token the new-device email needs.
 
-**To 3.7.2.** Build from the `darpan-docker-config` `v3.7.2` tag, which moves the `darpan` pin. Check live runs before the roll; there is nothing to load. App `v4.6.3` (a query schedule's **Sends to** no longer lists its addresses) deploys any time after 3.7.1.
+**To 3.7.2.** Build from the `darpan-docker-config` `v3.7.2` tag, which moves the `darpan` pin. Check live runs before the roll; there is nothing to load. Apps `v4.6.3` and `v4.6.4` (a query schedule's **Sends to** no longer lists its addresses, and **Sends as** names only the owner) deploy any time after 3.7.1.
 
 ### Rollback
 
