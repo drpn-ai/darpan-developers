@@ -33,6 +33,7 @@ Finding ids come from [`auditReport`](/graphql/tasks/check-the-morning-audit) or
 | `evidence.checks` | Each sub-condition, whether it `passed`, and what was seen |
 | `fix.owner`, `fix.where`, `fix.action` | Who fixes it, in which system, and what to change, with this record's values filled in |
 | `fix.verify.passesWhen` | What Darpan's next check must see to close the finding; `null` when the check has no such line, or names a value the finding does not have |
+| `hints` | From 3.8.0: the statement's yes/no facts about this finding's records, each `label`, `why` and `passed` (`null` when unknown). Add `hints { label why passed }` to the selection to read them |
 | `history` | Every state change and sighting, oldest first |
 
 ## Related

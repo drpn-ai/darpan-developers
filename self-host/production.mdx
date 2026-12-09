@@ -107,6 +107,8 @@ The admin app's read-only SQL runner needs a datasource of its own: a database u
 
 Retention periods, purge days and the retention batch size (`darpan.retention.batchSize`, 500 rows per batch) are not properties you set here. They are settings, edited from the admin app's Schedule page (Retention) or with `darpan-admin retention` and `darpan-admin settings`; a `-D` property of the same name is only a fallback below a setting row. See [Scheduled data cleanup](/backend/operations-and-validation#scheduled-data-cleanup).
 
+The upload size cap for a run file (500 MB) and the saved schema cap (5 MB) are server settings read from the environment or a `-D` property (3.8.0): `DARPAN_UPLOAD_RECONCILIATION_MAXBYTES` or `-Ddarpan.upload.reconciliation.maxBytes`, and `DARPAN_JSONSCHEMA_MAXSCHEMATEXTBYTES` or `-Ddarpan.jsonschema.maxSchemaTextBytes`, in bytes.
+
 The database configuration is MySQL (`mysql8`). Database sources that point at private, loopback or metadata addresses are refused by default; to allow a private database host, add `-Ddatabase_source_allow_private_hosts=true` to `JAVA_OPTS`.
 
 The entrypoint exports the JDK 21 flags Spark needs through `JAVA_TOOL_OPTIONS`. A value you set in that variable is kept, and the flags are added after it. The server listens on port `8080`, and the image health check calls `/status` from inside the container.

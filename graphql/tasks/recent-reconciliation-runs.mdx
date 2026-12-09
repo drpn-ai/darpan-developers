@@ -19,7 +19,7 @@ curl -s "$DARPAN_API/rest/s1/graphql/public" \
 
 | Field | Tells you |
 |---|---|
-| `statusEnumId` | How the run ended, e.g. `AUT_STAT_SUCCESS` |
+| `statusEnumId` | How the run ended, e.g. `AUT_STAT_SUCCESS`. `AUT_STAT_PARTIAL` (3.8.0) finished but left records unchecked, so read its counts as incomplete |
 | `onlyInFile1Count`, `onlyInFile2Count` | Records present in one source and missing from the other |
 | `differenceCount` | The sum of those two. Records on both sides with different values are not counted here |
 | `file1Name`, `file2Name` | Which sources the run compared |

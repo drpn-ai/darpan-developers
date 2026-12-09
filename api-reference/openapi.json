@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.7.2",
+    "version": "3.8.0",
     "x-darpan-contract-version": 7,
-    "description": "Public copy of the darpan v3.7.2 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.8.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -591,6 +591,9 @@
                     "$ref": "#/components/schemas/SaveRunConclusionsRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/SetConclusionKindRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/SearchNavigationTargetsRequest"
                   },
                   {
@@ -778,6 +781,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/SaveTenantQueryScheduleRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetMyPreferenceRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StoreMyPreferenceRequest"
                   }
                 ],
                 "discriminator": {
@@ -972,6 +981,7 @@
                     "facade.RunConclusionFacadeServices.create#RunConclusionCode": "#/components/schemas/CreateRunConclusionCodeRequest",
                     "facade.RunConclusionFacadeServices.get#RunConclusions": "#/components/schemas/GetRunConclusionsRequest",
                     "facade.RunConclusionFacadeServices.save#RunConclusions": "#/components/schemas/SaveRunConclusionsRequest",
+                    "facade.RunConclusionFacadeServices.set#ConclusionKind": "#/components/schemas/SetConclusionKindRequest",
                     "facade.SearchFacadeServices.search#NavigationTargets": "#/components/schemas/SearchNavigationTargetsRequest",
                     "facade.SettingsFacadeServices.create#GraphqlApiKey": "#/components/schemas/CreateGraphqlApiKeyRequest",
                     "facade.SettingsFacadeServices.delete#NsAuthConfig": "#/components/schemas/DeleteNsAuthConfigRequest",
@@ -1034,7 +1044,9 @@
                     "facade.TenantScriptFacadeServices.run#TenantQuerySchedule": "#/components/schemas/RunTenantQueryScheduleRequest",
                     "facade.TenantScriptFacadeServices.save#TenantQuery": "#/components/schemas/SaveTenantQueryRequest",
                     "facade.TenantScriptFacadeServices.save#TenantQueryPins": "#/components/schemas/SaveTenantQueryPinsRequest",
-                    "facade.TenantScriptFacadeServices.save#TenantQuerySchedule": "#/components/schemas/SaveTenantQueryScheduleRequest"
+                    "facade.TenantScriptFacadeServices.save#TenantQuerySchedule": "#/components/schemas/SaveTenantQueryScheduleRequest",
+                    "facade.UserPreferenceFacadeServices.get#MyPreference": "#/components/schemas/GetMyPreferenceRequest",
+                    "facade.UserPreferenceFacadeServices.store#MyPreference": "#/components/schemas/StoreMyPreferenceRequest"
                   }
                 }
               }
@@ -1619,6 +1631,9 @@
                       "$ref": "#/components/schemas/SaveRunConclusionsResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/SetConclusionKindResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/SearchNavigationTargetsResponse"
                     },
                     {
@@ -1806,6 +1821,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/SaveTenantQueryScheduleResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetMyPreferenceResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StoreMyPreferenceResponse"
                     }
                   ]
                 }
@@ -1983,7 +2004,7 @@
         "required": [
           "proposalId"
         ],
-        "description": "DAR-CLI-008: one of the active tenant's audit change proposals as a person reviews it (editors and admins,\n            who are the only roles that reach proposals in the app): before and after,\n            the backtest against the last run, unconfirmed values, and the planHash apply#AuditChange needs."
+        "description": "DAR-CLI-008: one of the active tenant's audit change proposals as a person reviews it (editors and admins,\n            who are the only roles that reach proposals in the app): before and after,\n            the backtest against the last run, unconfirmed values, and the planHash apply#AuditChange needs. DAR-OPS-034 (final\n            review item 11): openRevertProposalId names the open revert of this proposal, if any (revert#AuditChange keeps one\n            at a time), so a retry finds it exactly."
       },
       "GetAuditChangeProposalResult": {
         "type": "object",
@@ -2063,7 +2084,7 @@
           },
           "origin": {
             "type": "string",
-            "description": "PERSON (made through the CLI) or AGENT (the in-app agent)."
+            "description": "PERSON (made through the CLI, a self-starting loop's included: its proposals show origin LOOP), AGENT (the in-app agent) or FOLD (a run's automatic tree change and its next-run revert)."
           }
         },
         "description": "DAR-CLI-008: the active tenant's audit change proposals, newest first, at most 100, without before/after.\n            Editors and admins only, as in the app."
@@ -4950,7 +4971,7 @@
           "settings": {
             "type": "object",
             "additionalProperties": true,
-            "description": "{audit: {id, name, period}, peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed (some check's automation is off the audit's schedule; saving puts it on), automations,\n                checksWithoutRun}, statements: [{id, code, text, active, priority (P0, P1, P2 or KNOWN; a statement with no level\n                reads P2), checks: [{id, label, savedRunId, runName}], reasons (DAR-BE-348: the conclusions its checks' runs can\n                reach, hidden ones left out, and any it holds a level for): [{conclusion (enumId), label, priority (its own level,\n                or null: the statement's), closes (all: expected on every check that reaches it, so it closes every finding and\n                takes no level; some; none), closesOn, checks (how many of the statement's checks reach it)}]}],\n                runEmail: {active, alsoSendTo: [address], members (how many accounts receive it by default: current tenant\n                members and Darpan admins), admins (how many of those are Darpan admins), chatSpaceId or null, canEdit (the caller\n                is a tenant admin; others see it read-only)} (DAR-BE-207:\n                the update emailed after each run to the members and admins, plus alsoSendTo)}"
+            "description": "{audit: {id, name, period}, categories: [{id, label}] (DAR-BE-314: the AuditCategory rows in order, the new-statement category choices), peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed (some check's automation is off the audit's schedule; saving puts it on), automations,\n                checksWithoutRun}, statements: [{id, code, text, active, priority (P0, P1, P2 or KNOWN; a statement with no level\n                reads P2), hints (DAR-BE-349: as stored, [] when none), checks: [{id, label, savedRunId, runName}], reasons (DAR-BE-348: the conclusions its checks' runs can\n                reach, hidden ones left out, and any it holds a level for): [{conclusion (enumId), label, priority (its own level,\n                or null: the statement's), closes (all: expected on every check that reaches it, so it closes every finding and\n                takes no level; some; none), closesOn, checks (how many of the statement's checks reach it)}]}],\n                runEmail: {active, alsoSendTo: [address], members (how many accounts receive it by default: current tenant\n                members and Darpan admins), admins (how many of those are Darpan admins), chatSpaceId or null, canEdit (the caller\n                is a tenant admin; others see it read-only)} (DAR-BE-207:\n                the update emailed after each run to the members and admins, plus alsoSendTo)}"
           }
         }
       },
@@ -5582,7 +5603,7 @@
               "type": "object",
               "additionalProperties": true
             },
-            "description": "[{id, text, active, priority}], only those that changed, a field\n                left out keeps its value. priority: P0, P1, P2 or KNOWN; null clears it (reads P2)."
+            "description": "[{id, text, active, priority, hints}], only those that changed, a field\n                left out keeps its value. priority: P0, P1, P2 or KNOWN; null clears it (reads P2). hints (DAR-BE-349): a list of\n                {id, label, why?, system (OMS, NetSuite or Shopify), path, op (a conclusion operator), value?, match? (any or all)},\n                or its JSON text, at most 20 with unique ids; null or [] clears them. A bad hint refuses the save and is named."
           },
           "reasons": {
             "type": "array",
@@ -5606,7 +5627,7 @@
         "required": [
           "audit"
         ],
-        "description": "Changes an audit's name, statements (text, on/off, priority), reasons' priorities and its daily schedule, which is the audit's own and\n            is written to the automation of every check it runs (DAR-BE-199). A check whose run has no automation gets one,\n            on that schedule, when the schedule is saved. Answers the settings as saved."
+        "description": "Changes an audit's name, statements (text, on/off, priority, hints), reasons' priorities and its daily schedule, which is the audit's own and\n            is written to the automation of every check it runs (DAR-BE-199). A check whose run has no automation gets one,\n            on that schedule, when the schedule is saved. Answers the settings as saved."
       },
       "SaveAuditSettingsResult": {
         "type": "object",
@@ -5629,7 +5650,7 @@
           "settings": {
             "type": "object",
             "additionalProperties": true,
-            "description": "{audit: {id, name, period}, peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed, automations, checksWithoutRun}, statements: [{id, code, text, active, priority, checks: [{id, label,\n                savedRunId, runName}], reasons: [{conclusion, label, priority, closes, closesOn, checks}]}], runEmail: {active, alsoSendTo, members, admins, chatSpaceId, canEdit}}"
+            "description": "{audit: {id, name, period}, categories: [{id, label}] (DAR-BE-314: the AuditCategory rows in order, the new-statement category choices), peakHoursUntil: ISO instant (only while now is inside the tenant's peak hours; DAR-BE-328), playableFrom: YYYY-MM-DD (the earliest\n                day play can record today), schedule: {active, time HH:mm,\n                timeZone, mixed, automations, checksWithoutRun}, statements: [{id, code, text, active, priority, checks: [{id, label,\n                savedRunId, runName}], reasons: [{conclusion, label, priority, closes, closesOn, checks}]}], runEmail: {active, alsoSendTo, members, admins, chatSpaceId, canEdit}}"
           }
         }
       },
@@ -19735,6 +19756,10 @@
           "state": {
             "type": "string",
             "description": "DAR-BE-450: open (records no one acknowledged on this saved run, or past their remind day),\n                    acknowledged, or empty / all for every record."
+          },
+          "expected": {
+            "type": "string",
+            "description": "DAR-BE-427: exclude (only the differences that count), only (only the expected ones, which\n                    stay in the result and count in nothing), or empty for every row."
           }
         },
         "required": [
@@ -19791,6 +19816,10 @@
             },
             "description": "DAR-BE-450: every record of the run by state, unfiltered as the other facets; with facets only."
           },
+          "expectedCount": {
+            "type": "integer",
+            "description": "DAR-BE-427: the run's expected rows, which no\n                other facet or total counts; with facets only."
+          },
           "remindDays": {
             "type": "integer",
             "description": "DAR-BE-450: audit.acknowledge.remindDays, the days an\n                acknowledgement keeps a record out of Open when remind is on; with facets only."
@@ -19798,7 +19827,7 @@
           "differences": {
             "type": "array",
             "items": {},
-            "description": "Each row says acknowledged (true/false) and, when true,\n                carries its acknowledgement {note, by: {id, label}, at, remindOn, reminded}."
+            "description": "Each row says acknowledged (true/false) and, when true,\n                carries its acknowledgement {note, by: {id, label}, at, remindOn, reminded}, and expected (true/false; DAR-BE-427)."
           },
           "pageIndex": {
             "type": "integer"
@@ -20978,8 +21007,13 @@
       },
       "ListAutomationSourceOptionsParams": {
         "type": "object",
-        "properties": {},
-        "description": "List active-tenant saved runs, SFTP servers, NetSuite endpoints, system remotes, and enum options needed by automation workflows."
+        "properties": {
+          "automationId": {
+            "type": "string",
+            "description": "The automation being edited, if any."
+          }
+        },
+        "description": "List active-tenant saved runs, SFTP servers, NetSuite endpoints, system remotes, and enum options needed by automation workflows.\n            DAR-BE-421: saved runs are rule-set runs only; with automationId, an automation still on a mapping also gets its own mapping, so its edit page keeps showing its run."
       },
       "ListAutomationSourceOptionsResult": {
         "type": "object",
@@ -26829,7 +26863,7 @@
         "required": [
           "savedRunId"
         ],
-        "description": "Replaces a run's conclusion tree: [{key, parent, conclusion, bucket, question, outcome, engine,\n            suggestedFilterJson, owner, conditions: [{subject, presence, keyScope, quantifier, field, operator, values, checkLabel}]}].\n            All or nothing; an empty list clears it, absent keeps it (DAR-BE-198: lookups can be set alone). A node that does not\n            name outcome (HIDE, EXPECTED), engine (BRAIN), suggestedFilterJson or owner keeps its rule's: same key, same conclusion.\n            owner (DAR-BE-444): on an EXPECTED \"not mine\" node, the checkCode of this tenant's check that reports its rows."
+        "description": "Replaces a run's conclusion tree: [{key, parent, conclusion, bucket, question, outcome, engine,\n            suggestedFilterJson, owner, fixedWhen, fixWhere, fixOwner, headline, conditions: [{subject, presence, keyScope, quantifier, field, operator, values, checkLabel}]}].\n            All or nothing; an empty list clears it, absent keeps it (DAR-BE-198: lookups can be set alone). A node that does not\n            name outcome (HIDE, EXPECTED), engine (BRAIN), suggestedFilterJson or owner keeps its rule's: same key, same conclusion.\n            owner (DAR-BE-444): on an EXPECTED \"not mine\" node, the checkCode of this tenant's check that reports its rows.\n            fixedWhen, fixWhere (OMS, NETSUITE, SHOPIFY), fixOwner, headline (DAR-BE-448): what a finding this cause explains shows\n            in place of the check's (Fixed when, where and owner while the node's fix shows; the headline when the finding is\n            seen); a node that does not name one keeps its rule's, a blank clears it."
       },
       "SaveRunConclusionsResult": {
         "type": "object",
@@ -26908,6 +26942,106 @@
           },
           "result": {
             "$ref": "#/components/schemas/SaveRunConclusionsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "SetConclusionKindParams": {
+        "type": "object",
+        "properties": {
+          "enumId": {
+            "type": "string"
+          },
+          "causeKind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enumId",
+          "causeKind"
+        ],
+        "description": "DAR-OPS-034. Marks a conclusion code of the active tenant's catalog (shared or its own) as CAUSE, GENERIC\n            (a catch-all such as \"Not in NetSuite\") or HANDOFF (it names another rule's finding). A run never borrows the\n            cause of a GENERIC or HANDOFF code. CAUSE, the default, removes the mark. Needs tenant write access."
+      },
+      "SetConclusionKindResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "code": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "SetConclusionKindRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.RunConclusionFacadeServices.set#ConclusionKind",
+        "x-darpan-method": "facade.RunConclusionFacadeServices.set#ConclusionKind",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.RunConclusionFacadeServices.set#ConclusionKind"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SetConclusionKindParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "SetConclusionKindResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.RunConclusionFacadeServices.set#ConclusionKind. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/SetConclusionKindResult"
           }
         },
         "required": [
@@ -34320,6 +34454,200 @@
           "jsonrpc",
           "result"
         ]
+      },
+      "GetMyPreferenceParams": {
+        "type": "object",
+        "properties": {
+          "preferenceKey": {
+            "type": "string",
+            "description": "darpan.seen.newYear followed by the four-digit year, the one moment that remembers a person."
+          }
+        },
+        "required": [
+          "preferenceKey"
+        ],
+        "description": "The signed-in user's value for one darpan.seen.* key, or null when it was never stored."
+      },
+      "GetMyPreferenceResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferenceValue": {
+            "type": "string"
+          }
+        }
+      },
+      "GetMyPreferenceRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.UserPreferenceFacadeServices.get#MyPreference",
+        "x-darpan-method": "facade.UserPreferenceFacadeServices.get#MyPreference",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.UserPreferenceFacadeServices.get#MyPreference"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetMyPreferenceParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetMyPreferenceResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.UserPreferenceFacadeServices.get#MyPreference. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetMyPreferenceResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "StoreMyPreferenceParams": {
+        "type": "object",
+        "properties": {
+          "preferenceKey": {
+            "type": "string",
+            "description": "darpan.seen.newYear followed by the four-digit year, the one moment that remembers a person."
+          },
+          "preferenceValue": {
+            "type": "string",
+            "description": "At most 255 characters (the app stores the ISO time it was shown)."
+          }
+        },
+        "required": [
+          "preferenceKey",
+          "preferenceValue"
+        ],
+        "description": "Stores the signed-in user's value for one darpan.seen.* key, replacing any earlier value."
+      },
+      "StoreMyPreferenceResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "StoreMyPreferenceRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.UserPreferenceFacadeServices.store#MyPreference",
+        "x-darpan-method": "facade.UserPreferenceFacadeServices.store#MyPreference",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.UserPreferenceFacadeServices.store#MyPreference"
+          },
+          "params": {
+            "$ref": "#/components/schemas/StoreMyPreferenceParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "StoreMyPreferenceResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.UserPreferenceFacadeServices.store#MyPreference. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/StoreMyPreferenceResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
       }
     }
   },
@@ -34513,6 +34841,7 @@
     "facade.RunConclusionFacadeServices.create#RunConclusionCode": "CreateRunConclusionCode",
     "facade.RunConclusionFacadeServices.get#RunConclusions": "GetRunConclusions",
     "facade.RunConclusionFacadeServices.save#RunConclusions": "SaveRunConclusions",
+    "facade.RunConclusionFacadeServices.set#ConclusionKind": "SetConclusionKind",
     "facade.SearchFacadeServices.search#NavigationTargets": "SearchNavigationTargets",
     "facade.SettingsFacadeServices.create#GraphqlApiKey": "CreateGraphqlApiKey",
     "facade.SettingsFacadeServices.delete#NsAuthConfig": "DeleteNsAuthConfig",
@@ -34575,6 +34904,8 @@
     "facade.TenantScriptFacadeServices.run#TenantQuerySchedule": "RunTenantQuerySchedule",
     "facade.TenantScriptFacadeServices.save#TenantQuery": "SaveTenantQuery",
     "facade.TenantScriptFacadeServices.save#TenantQueryPins": "SaveTenantQueryPins",
-    "facade.TenantScriptFacadeServices.save#TenantQuerySchedule": "SaveTenantQuerySchedule"
+    "facade.TenantScriptFacadeServices.save#TenantQuerySchedule": "SaveTenantQuerySchedule",
+    "facade.UserPreferenceFacadeServices.get#MyPreference": "GetMyPreference",
+    "facade.UserPreferenceFacadeServices.store#MyPreference": "StoreMyPreference"
   }
 }

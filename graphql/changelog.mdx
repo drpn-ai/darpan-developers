@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Changes to the GraphQL API."
 ---
 
+## Darpan 3.8.0 (2026-12-09)
+
+Additive; existing queries are unchanged.
+
+- `Finding.hints`: the statement's hints judged on this finding's records, in the statement's order, `[]` when it has none. Each is a new `FindingHint`: `id`, `label`, `why` (null when the statement gives no reason), `passed` (null when unknown: no record of that system, or a field the read never returned) and `problem` (why the hint could not be judged as written; null when it was). A hint never changes the finding's reason or level.
+- No other schema change. A finding whose cause carries its own words takes them: `headline` is the cause's when it has one, `fix.verify.passesWhen` is the cause's alone while the finding shows its cause's fix (null when the cause has none), and `fix.where` and `fix.owner` are the cause's where it sets them, else the check's.
+- A reconciliation result's `statusEnumId` can be `AUT_STAT_PARTIAL`: the run finished, but left records unchecked, so its counts are incomplete. A row a cause concludes expected no longer counts in `differenceCount` or the other counts.
+
 ## Darpan 3.6.3 (2026-12-01)
 
 No field or type change; descriptions now match what the API does. A scheduled audit run reports the day before it runs, so `auditReport` with no `date` answers the last reported day: yesterday's once today's run has run, the day before until then, and today's when the audit has no daily schedule. A report's window ends on its date, read whole, so the report of the 1st's run is the month just ended.
