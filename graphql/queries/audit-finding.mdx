@@ -138,6 +138,7 @@ One record that breaks one statement.
 | `evidence` | [`Evidence`](#evidence) | Why the record fails the statement. |
 | `fix` | [`Fix`](#fix) | How to fix it and how Darpan confirms the fix. |
 | `headline` | `String` | One line naming the record and what is wrong. |
+| `hints` | [`[FindingHint!]!`](#findinghint) | The statement's hints judged on this finding's records, in the statement's order; `[]` when it has none. |
 | `history` | [`[FindingEvent!]!`](#findingevent) | Every state change and sighting, oldest first. |
 | `id` | `String` | The finding's id. |
 | `period` | `String` | The period whose run found it; it appears in that period's reports only. |
@@ -209,6 +210,20 @@ Who fixes the finding, where, how, and how Darpan confirms it.
 | `where` | `String` | The system where the fix is made. |
 
 Returned by [`Finding.fix`](#finding).
+
+### FindingHint
+
+One yes/no fact about a finding's records, from a field the check already reads; it never changes the finding's reason or level.
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `String` | The hint's id within its statement. |
+| `label` | `String` | The fact in plain words, e.g. "Has a payment preference". |
+| `passed` | `Boolean` | Whether the record shows the fact; null when unknown: no record of that system, or a field the read never returned. |
+| `problem` | `String` | Why the hint could not be judged as written; null when it was. |
+| `why` | `String` | Why the fact matters; null when the statement gives no reason. |
+
+Returned by [`Finding.hints`](#finding).
 
 ### FindingEvent
 

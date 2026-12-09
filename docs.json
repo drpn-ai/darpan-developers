@@ -355,6 +355,10 @@
       "destination": "/graphql/queries/audit-finding#findingevent"
     },
     {
+      "source": "/graphql/objects/finding-hint",
+      "destination": "/graphql/queries/audit-finding#findinghint"
+    },
+    {
       "source": "/graphql/objects/finding-list-item",
       "destination": "/graphql/queries/findings#findinglistitem"
     },

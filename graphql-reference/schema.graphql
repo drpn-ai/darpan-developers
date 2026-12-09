@@ -276,6 +276,8 @@ type Finding {
   fix: Fix
   "One line naming the record and what is wrong."
   headline: String
+  "The statement's hints judged on this finding's records, in the statement's order; `[]` when it has none."
+  hints: [FindingHint!]!
   "Every state change and sighting, oldest first."
   history: [FindingEvent!]!
   "The finding's id."
@@ -312,6 +314,20 @@ type FindingEvent {
   by: EventActor
   "What happened: found, stillOpen, fixed or reopened."
   event: String
+}
+
+"One yes/no fact about a finding's records, from a field the check already reads; it never changes the finding's reason or level."
+type FindingHint {
+  "The hint's id within its statement."
+  id: String
+  "The fact in plain words, e.g. \"Has a payment preference\"."
+  label: String
+  "Whether the record shows the fact; null when unknown: no record of that system, or a field the read never returned."
+  passed: Boolean
+  "Why the hint could not be judged as written; null when it was."
+  problem: String
+  "Why the fact matters; null when the statement gives no reason."
+  why: String
 }
 
 "A finding as findings(query:) lists it: the report's finding summary, plus where it sits."
