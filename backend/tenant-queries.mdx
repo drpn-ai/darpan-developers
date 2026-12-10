@@ -5,17 +5,19 @@ description: "How Darpan runs tenant queries on the moqui-jexl component: the je
 
 From 3.4.0 a tenant's query (before 3.4.0, a script) runs on [`moqui-jexl`](https://github.com/drpn-ai/moqui-jexl), a separate Moqui component with no Darpan code. moqui-jexl stores and runs scripts in a sandbox, reads their inputs, and schedules and delivers them. Darpan adds the tenant, three read sources over what audits keep, two deliveries, and the facade the app calls. Darpan's own engine (`darpan.script.*`) is deleted.
 
+The app calls these queries *insights*; the code keeps the query names (`TenantQuery`, `run#TenantQuery`, moqui-jexl's `UserScript`).
+
 ## The component
 
 | Piece | What it is |
 | --- | --- |
 | Version | `moqui-jexl` 0.2.2 on Apache Commons JEXL 3.7.1. `darpan` compiles against it (`compileOnly`) and declares `depends-on name="moqui-jexl"` in `component.xml`, so the server does not start without it. The `commons-jexl3` dependency moved from `darpan` to `moqui-jexl`. |
-| Sandbox | `org.moqui.jexl.ScriptSupervisor`. A script sees `input` (plain values) and the `fn:` library (`ScriptLibrary`): no host objects, no method calls, no I/O, no clock. Every run has a work budget, a time limit, caps on text, list and number size, and a memory check. See [Query functions](https://docs.drpn.ai/reference/query-functions). |
+| Sandbox | `org.moqui.jexl.ScriptSupervisor`. A script sees `input` (plain values) and the `fn:` library (`ScriptLibrary`): no host objects, no method calls, no I/O, no clock. Every run has a work budget, a time limit, caps on text, list and number size, and a memory check. See [Insight functions](https://docs.drpn.ai/reference/insight-functions). |
 | Profiles | `ScriptProfiles`: `EXPRESSION`, `SCRIPT`, and Darpan's `QUERY`, which every query uses. |
 | Lane | `ScriptLane`: a few threads, one run at a time per owner key (Darpan passes the tenant), a capped queue, holds while the server is busy, and stuck-run handling. |
 | Read step | A read spec (JSON, up to 10 inputs) names a source per input; `org.moqui.jexl.script.ReadConditions` applies `where`, `window`, `groupBy`, `measures` and `orderBy` in memory. Darpan lists no entities in `JEXL_READABLE`, so the built-in `entity` source reads nothing in Darpan. |
 | Scheduler | `ScriptDeploymentToolFactory` checks for due deployments every `jexl_deployment_check_seconds` (60) on the factory's scheduled executor, after a 120-second delay. It is not a `ServiceJob`. |
-| Screens | User Scripts in the Moqui Tools app. Darpan's users work through the app's Queries pages instead. |
+| Screens | User Scripts in the Moqui Tools app. Darpan's users work through the app's Insights pages instead. |
 
 ## Entities
 

@@ -196,11 +196,11 @@
   "redirects": [
     {
       "source": "/tenant-scripts/functions",
-      "destination": "https://docs.drpn.ai/reference/query-functions"
+      "destination": "https://docs.drpn.ai/reference/insight-functions"
     },
     {
       "source": "/tenant-queries/functions",
-      "destination": "https://docs.drpn.ai/reference/query-functions"
+      "destination": "https://docs.drpn.ai/reference/insight-functions"
     },
     {
       "source": "/self-host/set-up-darpan-independently",

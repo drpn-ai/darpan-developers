@@ -43,6 +43,8 @@ A run starts from one of two entry points. After the trigger, both execute the s
 | Interactive saved run | `facade.ReconciliationFacadeServices.run#SavedRunDiff`, implemented in `src/main/groovy/darpan/facade/reconciliation/runSavedRunDiff.groovy` | A user runs a saved run from the app. |
 | Automation pipeline | `darpan.reconciliation.automation.AutomationExecutionSupport`, driven by `scan#DueAutomations`, `execute#Automation`, and SFTP polling | A schedule comes due, a user presses **Run now**, or SFTP polling picks up a file. |
 
+The app calls an automation a *routine*; the code keeps the automation names (`ReconciliationAutomation`, `*#Automation`).
+
 The verification decisions live in one place, `darpan.facade.reconciliation.RunVerificationSupport`, so a scheduled run and an interactive run apply the same rechecks. On the automation path, one runtime switch can turn all verification off for an instance.
 
 From 3.6.1 the automation path is an orchestrator, `AutomationExecutionSupport`, that calls its steps in their own classes: extract dispatch in `AutomationExtractStep` and verification in `AutomationVerifyStep` (`darpan.reconciliation.automation`). `RunCompareStep.params` builds the compare stage's parameters once for both entry points. `RunPathParityGateTest` keeps the two paths in step; it reads the scheduled path as a declared set of files (`SCHEDULED_PATHS`), every file in the set must be called by the orchestrator, and each method it checks must be declared in exactly one of them.
