@@ -7,6 +7,26 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.9.2
+
+A hotfix on 3.9.1, cut with app `v4.8.2`; deploy the two in either order. An insight reads everything an audit keeps about a finding: its codes, its diagnosis, every record whole and its finding document. The API contract stays at `8`: no method or parameter added or removed.
+
+### Operators
+
+- 3.9.2 moves `darpan` and `darpan-agent` (`v0.8.1`, the insight author's prompt names the new fields); every other component stays at its 3.9.0 tag, and `darpan-docker-config` `v3.9.2` moves those two pins. No upgrade data, no migration, no column.
+- The `auditFindings` read source adds `findingId`, `statementCode`, `checkCode`, `category`, `conclusionCode`, `diagnosis`, `records` and `finding`. `records` and `finding` are read only for rows the input's `where` keeps, `finding` on its own.
+
+### Upgrade
+
+**To 3.9.2.** Build from the `darpan-docker-config` `v3.9.2` tag.
+
+1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
+2. **Deploy the backend and app `v4.8.2`.** There is nothing to load or run.
+
+### Rollback
+
+- From 3.9.2, redeploy the `v3.9.1` image (`darpan-docker-config` `v3.9.1`) and app `v4.8.1`. An insight saved against the new fields reads a `READ_ERROR` there until 3.9.2 is back.
+
 ## v3.9.1
 
 A hotfix on 3.9.0, cut with app `v4.8.1`; deploy the two together. An insight schedule that runs after an audit or a routine can be held to some weekdays. The API contract stays at `8`: one optional parameter added, no method added or removed.
