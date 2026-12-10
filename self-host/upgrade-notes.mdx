@@ -7,6 +7,36 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.9.3
+
+A patch on 3.9.2, cut with app `v4.8.5`. Deploy the backend first, then the app. An insight's script lives in its own versioned file, with no 4,095-character cap, and a play returns every row. The API contract stays at `8`: no method or parameter added or removed.
+
+### Operators
+
+- 3.9.3 moves `darpan` and `moqui-jexl` (`v0.2.3`). Every other component stays at its 3.9.2 tag (`darpan-agent` `v0.8.1`). `darpan-docker-config` `v3.9.3` moves those two pins.
+- moqui-jexl 0.2.3 keeps a script's text in Moqui's resource store: `dbresource://jexl/scripts/<userScriptId>.jexl`, set by `moqui.jexl.script.location`. Every save that changes the text is kept as a version.
+  - `UserScript.scriptLocation` (new column) names the file, and `scriptBody` stays empty for every script saved from now on.
+  - A script saved before keeps its text in the column and runs from there until its next save.
+  - The first boot adds `SCRIPT_LOCATION` and the `DB_RESOURCE*` tables when they are absent.
+- `run#TenantQuery` returns each file's `rows`, every row, in place of `previewRows`, the first 20.
+- Config transfer and version packs carry a script's text, never its file location.
+
+### Upgrade
+
+**To 3.9.3.** Build from the `darpan-docker-config` `v3.9.3` tag. Upgrade data: the `SCRIPT_BODY_NULLABLE` registry row, which ships disabled.
+
+1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
+2. **Deploy the backend, then app `v4.8.5`.** App 4.8.5 on a 3.9.2 backend shows result tables with headers only.
+3. **Run `SCRIPT_BODY_NULLABLE` at once.** Until it runs, saving any insight fails; saved insights and schedules keep running. It makes `USER_SCRIPT.SCRIPT_BODY` nullable and changes no rows.
+   - Dry run: `darpan-admin migrations run SCRIPT_BODY_NULLABLE --dry-run`. On MySQL it prints `ALTER TABLE USER_SCRIPT MODIFY SCRIPT_BODY VARCHAR(4095) NULL`.
+   - Then `migrations enable SCRIPT_BODY_NULLABLE` and `migrations run SCRIPT_BODY_NULLABLE`.
+
+### Rollback
+
+- From 3.9.3, redeploy the `v3.9.2` image (`darpan-docker-config` `v3.9.2`) and app `v4.8.4`.
+- A script saved under 3.9.3 lives only in its file, so 3.9.2 reads it as empty until 3.9.3 is back.
+- The nullable column is harmless under 3.9.2.
+
 ## v3.9.2
 
 A hotfix on 3.9.1, cut with app `v4.8.2`; deploy the two in either order. An insight reads everything an audit keeps about a finding: its codes, its diagnosis, every record whole and its finding document. The API contract stays at `8`: no method or parameter added or removed.
