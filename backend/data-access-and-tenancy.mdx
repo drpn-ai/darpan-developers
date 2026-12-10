@@ -81,6 +81,8 @@ Two mechanisms keep a read inside the active tenant. Use both the way the existi
 
 Entity filters: the `DARPAN_ACTIVE_COMPANY_SCOPE` entity filter set, in `data/SecuritySeedData.xml`, adds `companyUserGroupId = activeTenantUserGroupId` to finds on tenant-owned entities. The set is attached to the facade artifact authorizations, so it applies to entity finds made inside facade service calls while authorization is enabled. A find that disables authorization skips it. When the user context has no active tenant, the filter compares against a sentinel value that no row carries, so the find returns nothing rather than every tenant's rows.
 
+The filter rows on a system component's own tables are seeded by that component, not by `darpan`: from 3.9.0 the rows on `ShopifyAuthConfig` and `ShopifyInstallState` live in `shopify-darpan`, and those on `HotWaxOmsRestSourceConfig` and `HotWaxOmsOpenOrderSnapshot` in `darpan-hotwax`, with the same ids and values, as do the entity ECAs that version those components' connection configs. `darpan` itself boots without `darpan-hotwax`, `shopify-darpan` and `netsuite-darpan`. Move the system components with `darpan`: beside a `shopify-darpan` older than 0.16.0 or a `darpan-hotwax` older than 1.8.0, a fresh database gets no filter on those four tables.
+
 `TenantScopedFinder`: code that has to read with authorization disabled goes through `darpan.facade.common.TenantScopedFinder` instead of calling `disableAuthz()` directly:
 
 | Method | Use it for |
