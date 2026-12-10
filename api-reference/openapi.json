@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.8.0",
-    "x-darpan-contract-version": 7,
-    "description": "Public copy of the darpan v3.8.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "version": "3.9.0",
+    "x-darpan-contract-version": 8,
+    "description": "Public copy of the darpan v3.9.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -235,9 +235,6 @@
                   },
                   {
                     "$ref": "#/components/schemas/ApproveCliLoginRequest"
-                  },
-                  {
-                    "$ref": "#/components/schemas/DenyCliLoginRequest"
                   },
                   {
                     "$ref": "#/components/schemas/GetCliLoginRequestRequest"
@@ -863,7 +860,6 @@
                     "facade.CliAccessFacadeServices.get#MyCliAccess": "#/components/schemas/GetMyCliAccessRequest",
                     "facade.CliAccessFacadeServices.request#CliAccess": "#/components/schemas/RequestCliAccessRequest",
                     "facade.CliAuthFacadeServices.approve#CliLogin": "#/components/schemas/ApproveCliLoginRequest",
-                    "facade.CliAuthFacadeServices.deny#CliLogin": "#/components/schemas/DenyCliLoginRequest",
                     "facade.CliAuthFacadeServices.get#CliLoginRequest": "#/components/schemas/GetCliLoginRequestRequest",
                     "facade.CliAuthFacadeServices.list#CliSessions": "#/components/schemas/ListCliSessionsRequest",
                     "facade.CliAuthFacadeServices.logout#CliSession": "#/components/schemas/LogoutCliSessionRequest",
@@ -1275,9 +1271,6 @@
                     },
                     {
                       "$ref": "#/components/schemas/ApproveCliLoginResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DenyCliLoginResponse"
                     },
                     {
                       "$ref": "#/components/schemas/GetCliLoginRequestResponse"
@@ -11016,102 +11009,6 @@
           },
           "result": {
             "$ref": "#/components/schemas/ApproveCliLoginResult"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "result"
-        ]
-      },
-      "DenyCliLoginParams": {
-        "type": "object",
-        "properties": {
-          "userCode": {
-            "type": "string",
-            "description": "The user code shown by the CLI."
-          }
-        },
-        "required": [
-          "userCode"
-        ],
-        "description": "Deny a waiting CLI sign-in: the CLI's next poll answers DENIED and no key is issued. Refused from a\n            CLI session."
-      },
-      "DenyCliLoginResult": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "description": "True when the sign-in was denied."
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Informational messages."
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Why it was refused: expired, already answered, or a CLI session."
-          }
-        }
-      },
-      "DenyCliLoginRequest": {
-        "type": "object",
-        "description": "JSON-RPC request envelope for facade.CliAuthFacadeServices.deny#CliLogin",
-        "x-darpan-method": "facade.CliAuthFacadeServices.deny#CliLogin",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "method": {
-            "type": "string",
-            "const": "facade.CliAuthFacadeServices.deny#CliLogin"
-          },
-          "params": {
-            "$ref": "#/components/schemas/DenyCliLoginParams"
-          }
-        },
-        "required": [
-          "jsonrpc",
-          "id",
-          "method"
-        ]
-      },
-      "DenyCliLoginResponse": {
-        "type": "object",
-        "description": "JSON-RPC success envelope for facade.CliAuthFacadeServices.deny#CliLogin. Check result.ok / result.errors for business failures.",
-        "properties": {
-          "jsonrpc": {
-            "type": "string",
-            "const": "2.0"
-          },
-          "id": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ]
-          },
-          "result": {
-            "$ref": "#/components/schemas/DenyCliLoginResult"
           }
         },
         "required": [
@@ -34723,7 +34620,6 @@
     "facade.CliAccessFacadeServices.get#MyCliAccess": "GetMyCliAccess",
     "facade.CliAccessFacadeServices.request#CliAccess": "RequestCliAccess",
     "facade.CliAuthFacadeServices.approve#CliLogin": "ApproveCliLogin",
-    "facade.CliAuthFacadeServices.deny#CliLogin": "DenyCliLogin",
     "facade.CliAuthFacadeServices.get#CliLoginRequest": "GetCliLoginRequest",
     "facade.CliAuthFacadeServices.list#CliSessions": "ListCliSessions",
     "facade.CliAuthFacadeServices.logout#CliSession": "LogoutCliSession",

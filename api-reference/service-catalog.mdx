@@ -5,7 +5,7 @@ description: "Verified backend facade services exposed through Darpan JSON-RPC."
 
 Every method below is called as the JSON-RPC `method` value. The generated contract builds this list from the services marked for remote calls in `service/facade/` and `service/admin/` of the Darpan backend component, plus `service/facade/` and `service/admin/` of the integration components. `facade.*` methods are the public API. `admin.*` methods are operator-only and listed under [Administration](#administration); they are not part of the public API.
 
-This catalog matches Darpan 3.6.2 (contract version 7).
+This catalog matches Darpan 3.9.0 (contract version 8).
 
 All methods require an authenticated session unless noted. Eighteen methods accept anonymous calls, so a caller can sign in, finish a two-factor step, end a session or reset a forgotten password: `login#Session`, `logout#Session`, `get#SessionInfo`, `change#ExpiredPassword`, `request#PasswordReset`, `verify#PasswordResetCode`, `complete#PasswordReset`, `get#PasswordResetStatus`, `verify#SignInCode`, `begin#TwoFactorSetup`, `confirm#TwoFactorSetup`, `begin#PasskeySignIn`, `begin#PasskeyFirstSignIn`, `finish#PasskeyFirstSignIn`, `begin#PasskeyRegistration` and `finish#PasskeyRegistration` in `facade.AuthFacadeServices`, and `start#CliLogin` and `poll#CliLogin` in `facade.CliAuthFacadeServices`. Without a session, the six two-factor methods act only for the account named by a challenge token that `login#Session` returned.
 
@@ -60,9 +60,9 @@ The Darpan CLI signs in with a device code. The CLI starts and polls without a s
 | Method | Purpose |
 | --- | --- |
 | `start#CliLogin` | Start a CLI sign-in. Returns the device code the CLI polls with and the user code (`XXXX-XXXX`) the person approves in the app; both expire in 10 minutes. Optional `scope`: `TENANT` (the default) or `ADMIN`, the darpan-admin CLI, which may call `admin.*` for 12 hours and which only a super admin may approve. At most 10 starts a minute from one address. Anonymous. |
-| `poll#CliLogin` | Ask whether a sign-in was approved: `PENDING`, `APPROVED`, `DENIED` or `EXPIRED`. The first poll after approval returns the login key and claims the request; any later poll answers `EXPIRED`. Anonymous. |
+| `poll#CliLogin` | Ask whether a sign-in was approved: `PENDING`, `APPROVED`, `DENIED` or `EXPIRED`. The first poll after approval returns the login key and claims the request; any later poll answers `EXPIRED`. `DENIED` means the approver's sign-ins were ended (a password change or reset, sign-out everywhere, two-factor turned on) or their account or CLI access was switched off before the CLI collected its key. Anonymous. |
 | `get#CliLoginRequest` | What a waiting sign-in asks for, by user code: the computer name the CLI reported, its status and its expiry, so the person can check it before approving. |
-| `approve#CliLogin` / `deny#CliLogin` | Approve a waiting sign-in as the signed-in person, so the CLI's next poll gets a login key for them, or deny it, so no key is issued. Refused from a CLI session. Approval is also refused when the CLI is not on for the account, and needs a current two-factor code or a passkey assertion when the approver has two-factor on. |
+| `approve#CliLogin` | Approve a waiting sign-in as the signed-in person, so the CLI's next poll gets a login key for them. Refused from a CLI session or when the CLI is not on for the account, and needs a current two-factor code or a passkey assertion when the approver has two-factor on. There is no deny: a sign-in nobody approves expires with its code. |
 | `list#CliSessions` / `revoke#CliSession` | The signed-in person's own CLI sessions that still work, newest first, or end one of them; its key stops working at once. |
 | `logout#CliSession` | Sign the calling CLI out by revoking the CLI session whose key the request carries. Refused for a request that is not a CLI session. |
 
