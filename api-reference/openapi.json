@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.9.0",
+    "version": "3.9.1",
     "x-darpan-contract-version": 8,
-    "description": "Public copy of the darpan v3.9.0 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.9.1 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -34244,6 +34244,10 @@
           "afterAutomationId": {
             "type": "string",
             "description": "DAR-BE-452. One of the tenant's automations: the schedule runs once each time its run ends complete (a failed or cancelled run does not fire it), instead of dailyAt, cronExpression or afterAuditId."
+          },
+          "afterRunDay": {
+            "type": "string",
+            "description": "DAR-BE-463. With afterAuditId or afterAutomationId: the weekdays to run on, e.g. \"MON,SAT\" (MON..SUN, in the tenant's zone); only runs that end on them fire it. Left out, or all seven: every run; dropped with a time (a time's days go in its cron, e.g. \"0 0 9 ? * MON,SAT\")."
           },
           "isActive": {
             "type": "boolean"
