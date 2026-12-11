@@ -7,6 +7,29 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.9.5
+
+A hotfix on 3.9.4, backend only (the app stays `v4.8.7`). An audit can re-check the open findings of ended periods every morning, as far back as set, and a fix line names a list's items instead of `([])`. The API contract stays at `8`: one optional parameter added.
+
+### Operators
+
+- 3.9.5 moves `darpan` only. Every other component stays at its 3.9.4 tag. `darpan-docker-config` `v3.9.5` moves `DARPAN_REF`.
+- `Audit` gains `recheckEndedPeriods` (Y/N) and `recheckPeriodsBack` (1 to 120, null for every ended period). `save#AuditSettings` sets them through `recheckEndedPeriods: {active, periodsBack}`; `get#AuditSettings` returns them. Off by default, so nothing changes until an audit is switched on.
+- Switched on, each audit automation's morning run appends keyed verify windows after its own: the open findings of its checks in each ended period (the most recent `periodsBack`, or all), at most 100 orders a window, each recorded under that period's latest report day. The run is still named after the morning's own window, and the after-audit insights and run update fire once every window is done. A failure building the windows is logged and skips them; the morning's report is already recorded.
+- A cause's fix line saves list evidence as `IF1, IF2` and an empty list as no value; stored `[...]` values fill the same way, so the fix falls back to its general wording.
+
+### Upgrade
+
+**To 3.9.5.** Build from the `darpan-docker-config` `v3.9.5` tag. No upgrade data and no migration: the first boot adds the two `Audit` columns.
+
+1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
+2. **Deploy the backend.** No app release.
+3. **Switch an audit on** where wanted: `save#AuditSettings` with `{"audit": "<code>", "recheckEndedPeriods": {"active": true}}`.
+
+### Rollback
+
+Deploy the 3.9.4 image again. The two `Audit` columns stay and are unused; a switched-on audit simply stops re-checking ended periods.
+
 ## v3.9.4
 
 A hotfix on 3.9.3, backend only (the app stays `v4.8.5`). "Re-check all" splits a statement's open findings into runs of at most 100 orders, and a finding's feedback note goes to the feedback agent. The API contract stays at `8`: no method or parameter added or removed.
