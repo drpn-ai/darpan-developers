@@ -55,7 +55,7 @@ Every mutable static in `src/main` has a `static void resetForTests()` that puts
 | Rules component | `moqui-rules`, at the tag the release's production Dockerfile pins (`MOQUI_RULES_REF`), on Drools 10.2.0's executable model. `darpan` compiles against it (`compileOnly`), and Spark loads its value checks at run time, so the component must be in the runtime with its jar built. |
 | Query component | `moqui-jexl`, at the tag the production Dockerfile pins (`MOQUI_JEXL_REF`), on Apache Commons JEXL 3.7.1 (Apache-2.0). `darpan` compiles against it (`compileOnly`) and declares `depends-on`, so the component must be in the runtime with its jar built. |
 | Passkeys | webauthn4j-core 0.30.3 (with jackson-dataformat-cbor), Apache-2.0 |
-| MySQL driver | Connector/J 9.7.0; deployments use the `mysql8` database configuration |
+| MySQL driver | Connector/J 26.10.0; deployments use the `mysql8` database configuration |
 | PostgreSQL driver | 42.7.15 |
 
 Spark on JDK 21 needs a set of `--add-opens` JVM flags, plus `-Dio.netty.tryReflectionSetAccessible=true`, `-XX:+EnableDynamicAgentLoading` and `--enable-native-access=ALL-UNNAMED`. The component's test tasks pass them, and the production entrypoint exports them through `JAVA_TOOL_OPTIONS`. A local server needs the same flags; without them a compare fails at runtime. Spark 4 and Drools 10 share ANTLR 4.13, so do not pin ANTLR to make them agree.

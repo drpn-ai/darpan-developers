@@ -7,6 +7,41 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.10.0
+
+Cut with app `v4.8.8`. Each browser tab now keeps its own tenant, an audit check whose statements are all switched off stops reading, an insight webhook posts only over `https`, and the admin app's SQL runner reads on the backend's own database connection, so the separate read-only database user is gone. Data-defined reads can share a system's pacing and read by change. A minor release: one response field of an operator-only method is removed, so the API contract moves to `9`; no public method, parameter or field changed. The theme: Darpan's own agent loops (DAR-OPS-034) start watching production, and this release carries the one backend fix they needed.
+
+### Operators
+
+- 3.10.0 moves `darpan-hotwax` `v1.9.0` with it; move the two together, since `darpan-hotwax` 1.9.0 registers the `HOTWAX` pacer and the `HOTWAX_OPEN_ORDERS` change reader the 3.10.0 definitions name, and keeps the returns read's `destinationFacilityId`. `shopify-darpan` (`v0.16.0`), `netsuite-darpan` (`v0.12.0`), `database-darpan` (`v0.4.4`), `moqui-gql` (`v1.2.0`), `darpan-agent` (`v0.8.2`), `moqui-jexl` (`v0.2.3`), `moqui-sftp` (`v1.0.3`) and `moqui-rules` (`v0.2.2`) stay, and the runtime baseline is unchanged. `darpan-docker-config` `v3.10.0` moves `DARPAN_REF` and `DARPAN_HOTWAX_REF`.
+- API contract `9`: `admin.SystemAdminServices.get#ServerInfo` no longer returns `serverInfo.sqlReadOnlyConfigured`, and `get#SqlQueryResult` no longer answers `SQL_READONLY_NOT_CONFIGURED` (DAR-ADMIN-017). The admin app from `e0fe73a` no longer reads the field; deploy it with this backend. The public surface is unchanged at 254 methods.
+- The `darpan_sql_readonly` datasource and the `darpan_sql_ro_url`, `darpan_sql_ro_user` and `darpan_sql_ro_password` settings are gone. The SQL runner opens a fresh pool connection on the app's own datasource, in `START TRANSACTION READ ONLY` on MySQL, and always rolls back; it refuses block comments, `@` variables, sleeps, named locks, `SET` and `USE`, server-wide `SHOW`, H2 outside dev and test, any database but MySQL and H2, and on MySQL any schema but the app's. Remove the three settings, and drop the SELECT-only database user if nothing else uses it. See [Production](/self-host/production#read-only-sql-runner).
+- `TenantChatSpace.googleChatWebhookUrl` leaves the entity model (DAR-BE-479). Nothing reads or writes it; the column, which held clear-text copies of chat webhooks, stays until `ORPHAN_SCHEMA_DROPS` drops it. `CHAT_WEBHOOK_URLS` now reads the column by SQL where it still exists. A config bundle exported from an older instance carries the field sealed; the import drops it unopened.
+- `DARPAN_IMPORT_CHAT_WEBHOOKS` (environment, DAR-OPS-027): set to `off`, a config bundle import never writes a chat space's webhook. A new space waits for its webhook, an existing one keeps its own, and the plan warns `CHAT_WEBHOOK_NOT_TAKEN`. Unset means on; any value but `on`, `true`, `y`, `yes` or `1` is off. Set it on any copy of production, such as a UAT restored from it, so an import never posts test runs into a client's room.
+- Data definitions gain `limits.sharedPacing` (a GraphQL read takes its turns from the pacer a system's component registers under that key, in front of its cost bucket) and a top-level `changeRead` (`{reader}`: the definition reads the window's changed keys through its first step's `bind.changed`) (DAR-BE-308 T3, T4). A definition with neither behaves as before. Runs still read HotWax orders through the coded extracts. See [Reconciliation engine](/backend/reconciliation-engine#data-defined-reads-shared-pacing-and-reads-by-change).
+- An audit check's automation is paused while no switched-on statement uses it, on the audit's time and zone, and turning a statement on or off re-applies the audit's schedule (DAR-BE-478). Automations a statement switched off before 3.10.0 left running are paused by `OFF_STATEMENT_PAUSE`.
+- A reaped audit execution asks for that morning's run update as a finished one does (DAR-BE-471): the tenant's update goes out with the checks that ran, and the stopped check is named in Darpan's alerts room only.
+- An insight schedule's webhook URL must pass `OutboundHttpPolicy` (`https`, no private, loopback or metadata host), at save and before every post (DAR-BE-480). A schedule whose connection has an `http://` base URL now fails its delivery; give the connection an `https` address.
+- A conclusion condition reads a list field as its items, and an empty list as one blank value, so `BLANK` and `NOT_BLANK` work on a list and the value shown reads `IF1, IF2` or nothing, never `[]` (DAR-BE-475). `NOT_IN` holds on a blank, so a condition that already tested a list this way gives the same answer.
+- The oms-netsuite brain's "Product not in NetSuite" cause names every product of the order with no NetSuite id, in SKU order, as `SKU <sku>, HotWax product <productId>`, and its finding lists the order's lines from the items the brain already read (DAR-BE-464). Brain pack only: no read, data or schema change.
+- `TenantAccessSupport.runRequireNew` (DAR-BE-470): every new transaction in `darpan` core carries the system and requested tenant onto Moqui's new thread. A guard, with no behaviour change to look for; `RequireNewCarriesTenantGuardTests` fails on a new direct `runRequireNew`. See [Data access and tenancy](/backend/data-access-and-tenancy#new-transactions-carry-the-tenant).
+- `admin.LoopAdminServices.issue#LoopKey` refuses an account with `requirePasswordChange` Y, naming the fix: sign in once as the user and set a password, then issue the key (DAR-OPS-034). Such a key was refused on every call before. The agent loops run outside the backend image, on their own task.
+- App `v4.8.8` sends each tab's tenant in `X-Darpan-Tenant` on every call (DAR-UI-141). The backend has allowed the header in the CORS preflight since 3.4.5; a proxy in front of the backend that answers preflights itself must allow it too.
+
+### Upgrade
+
+**To 3.10.0.** Build from the `darpan-docker-config` `v3.10.0` tag. Upgrade data: `data/upgrade-data.xml`, 2,663 records of type `darpan-seed`, loaded on boot: the mascot seed restated with the tab-tenant words (2,660 rows), two migration registry rows (`CHAT_WEBHOOK_URLS`, sequence 178, description only; `OFF_STATEMENT_PAUSE`, sequence 330, new and disabled), and the `OMS_RETURNS_GQL` connector row keeping `destinationFacilityId`. No new parent rows, so no foreign-key ordering hazard.
+
+1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
+2. **Deploy app `v4.8.8`, then the backend, then the admin app** from `e0fe73a`. Remove the `darpan_sql_ro_*` settings from the backend's environment.
+3. **Run `OFF_STATEMENT_PAUSE`**, on a staging copy first: `darpan-admin migrations run OFF_STATEMENT_PAUSE --dry-run`, read the count per tenant and audit, then `migrations enable OFF_STATEMENT_PAUSE` and `migrations run OFF_STATEMENT_PAUSE`.
+4. **Drop the old webhook column**, once the roll is settled: `CHAT_WEBHOOK_URLS` dry run (expect nothing to copy), then `ORPHAN_SCHEMA_DROPS --dry-run`, then `migrations run ORPHAN_SCHEMA_DROPS --force`, which drops `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`.
+5. **Update any restore scrub.** If you restore copies of production with a script that blanks `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`, take that column out of it once the drop has run, or the next restore's scrub fails.
+
+### Rollback
+
+Deploy the 3.9.5 image (`DARPAN_REF` `v3.9.5`, `DARPAN_HOTWAX_REF` `v1.8.0`) with app `v4.8.7`, and restore the `darpan_sql_ro_*` settings if you want its SQL runner. The schema change is additive until `ORPHAN_SCHEMA_DROPS` runs, so do not run step 4 until the roll is settled. After the column drop, 3.9.5 still boots: Moqui's add-missing re-creates an empty column. Automations `OFF_STATEMENT_PAUSE` paused stay paused on 3.9.5, which never schedules a switched-off statement's automation.
+
 ## v3.9.5
 
 A hotfix on 3.9.4, backend only (the app stays `v4.8.7`). An audit can re-check the open findings of ended periods every morning, as far back as set, and a fix line names a list's items instead of `([])`. The API contract stays at `8`: one optional parameter added.
@@ -278,7 +313,7 @@ Apply the steps of each patch you cross, oldest first. The general procedure (lo
 4. **Deploy `darpan-ui` `v4.5.0`** after the migrations.
 5. The API contract moves to 7: five methods and several reply fields are removed and many reply types are stated exactly. Move to `darpan` CLI `0.7.1`.
 
-3.6.0 adds the admin app's read-only SQL runner, which needs its own datasource; see [Production](/self-host/production#read-only-sql-runner).
+3.6.0 adds the admin app's read-only SQL runner, which needs its own datasource until 3.10.0; see [Production](/self-host/production#read-only-sql-runner).
 
 **To 3.6.1.** Build from the `darpan-docker-config` `v3.6.1` tag. `darpan`, `database-darpan`, `darpan-hotwax` and `moqui-gql` call the same live access checks on every write, so no image may mix 3.6.1 core with an older tag of any of them. The image must carry the moqui-framework fork at `3befa4e2` or later: it counts a sign-in attempt before it checks the password, and `EXACT_RECORD_KEYS` below needs it.
 

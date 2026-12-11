@@ -19,12 +19,13 @@ Common scoped fields include:
 
 ## Active tenant
 
-The active tenant is a server-side user preference, `darpan.auth.activeTenantUserGroupId`. It is not stored per session or per browser tab.
+The saved active tenant is a server-side user preference, `darpan.auth.activeTenantUserGroupId`. A request can name its own tenant instead, in the `X-Darpan-Tenant` header.
 
-- `facade.AuthFacadeServices.save#ActiveTenant` sets it, after checking the user is a member of the requested tenant.
+- `facade.AuthFacadeServices.save#ActiveTenant` sets the preference, after checking the user is a member of the requested tenant.
 - On every request and after login, the webroot hook in `MoquiConf.xml` calls `TenantAccessSupport.syncUserContext`. That puts `activeTenantUserGroupId` and the caller's permissions for it into the user context, where services and entity filters read them.
+- `TenantAccessSupport.resolveEffectiveActiveTenant` takes a requested tenant first: one set server-side with `withRequestedTenant`, else the `X-Darpan-Tenant` header. A requested tenant must be one of the caller's current memberships, is refused otherwise (never another tenant instead), and neither reads nor moves the preference. With none requested, the preference decides, then the first membership.
 
-Because the preference belongs to the user, switching tenant in one tab or client re-points every other session of the same user on its next request. Integration users must not share a login with browser users.
+From app `v4.8.8` (backend 3.10.0) each browser tab sends its own tenant in `X-Darpan-Tenant` on every call (kept in the tab's `sessionStorage`), so switching tenant in one tab moves that tab only. A switch still saves the preference, which a new tab or sign-in starts from; `save#ActiveTenant` itself is sent without the header. The CLI sends the header too. A client that sends no header follows the preference, so an integration that does not name its tenant must not share a login with a browser user. The browser CORS preflight allows the header from 3.4.5.
 
 ### One access scope per request (3.6.1)
 
@@ -104,6 +105,11 @@ Tests guard these rules:
 
 - `DisableAuthzRatchetTest` counts bare `disableAuthz()` calls in production Groovy and XML outside the allowlisted helpers, across `darpan`, the connector components, `darpan-agent` and `moqui-gql`, and fails the build when a count rises above its baseline.
 - `EntityOwnershipGuardTest` fails when the same entity is defined in two components, or when core code starts depending on a connector-owned entity.
+- `RequireNewCarriesTenantGuardTests` (3.10.0) fails when core code calls Moqui's `ec.transaction.runRequireNew` directly instead of `TenantAccessSupport.runRequireNew`.
+
+### New transactions carry the tenant
+
+From 3.10.0, `darpan` core starts every new transaction through one helper. Moqui's `runRequireNew` runs its closure on a new thread. It reuses the execution context, so a signed-in user carries over, but the system tenant (`withSystemTenant`) and the requested tenant (`withRequestedTenant`) are plain `ThreadLocal`s and would not. `TenantAccessSupport.runRequireNew(ec, timeout, message, work)` captures both and sets them again inside the new transaction; every direct site in `darpan` core, and `AutomationRuntimeSupport.runInNewTransaction`, goes through it. It is a guard, not a fix for a reported fault: most of these sites run in scheduled jobs with no signed-in user, where the active-tenant entity filter does not apply and reads use explicit tenant conditions. It keeps the tenant in place for any code inside a new transaction that later reads through the scope.
 
 ## Shared source configs
 

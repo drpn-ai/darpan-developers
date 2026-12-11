@@ -83,6 +83,7 @@ The entrypoint stops with an error naming the variable if any required value is 
 | `entity_ds_allow_pubkey` | `false` | Public-key retrieval. Needed only for `caching_sha2_password` over a non-TLS connection. |
 | `jexl_email_from` | `DARPAN_MAIL_FROM`, else `support@drpn.ai` | The From address of moqui-jexl's own result template, which Darpan does not use. Darpan's query email (`DARPAN_QUERY_RESULT`) sends from `DARPAN_MAIL_FROM`, else `support@drpn.ai`, like its other mail. Leave it unset. |
 | `jexl_deployment_check_seconds` | `60` | How often this node runs due query schedules. `0` turns query schedules off on the node. With `scheduled_job_check_time` `0` the node holds them anyway. |
+| `DARPAN_IMPORT_CHAT_WEBHOOKS` | On | Whether a config bundle imported into this instance may write a chat space's webhook (3.10.0). Set it to `off` on a copy of production, such as a UAT restored from it, so an import never points a space at a client's real room: a new space then waits for its webhook, an existing one keeps its own, and the import plan warns `CHAT_WEBHOOK_NOT_TAKEN`. Unset means on; any value but `on`, `true`, `y`, `yes` or `1` is off. |
 | `DARPAN_LOAD_UPGRADE_DATA` | `Y` | Whether the container loads Darpan's reference data on start: every data file of type `darpan-seed`. It never loads files of other types, such as moqui-rules' `seed` file. See [Upgrade](#upgrade). |
 
 ### Application properties
@@ -100,7 +101,7 @@ The environment variable wins over the property. Two size limits are fixed and n
 
 ### Read-only SQL runner
 
-The admin app's read-only SQL runner needs a datasource of its own: a database user with SELECT grants only on the Darpan schema, given to the backend as `darpan_sql_ro_url`, `darpan_sql_ro_user` and `darpan_sql_ro_password` (environment or system properties, read at boot). Until it is set, the runner refuses; it never falls back to the backend's own database user. The framework's System and Tools apps (`/apps/system`, `/apps/tools`) and `/notws`, `/groovysh` and `/fop` are closed; the app and the admin app cover them.
+The admin app's read-only SQL runner needs no setup. From 3.10.0 it reads on the backend's own database, on a fresh connection from the app's pool, in a read-only transaction (`START TRANSACTION READ ONLY` on MySQL) that is always rolled back, and refuses any statement that is not a read of the app's own schema. Before 3.10.0 it needed a SELECT-only database user given as `darpan_sql_ro_url`, `darpan_sql_ro_user` and `darpan_sql_ro_password`; those settings and the `darpan_sql_readonly` datasource are gone, so remove them, and drop the database user if nothing else uses it. The framework's System and Tools apps (`/apps/system`, `/apps/tools`) and `/notws`, `/groovysh` and `/fop` are closed; the app and the admin app cover them.
 
 ### Other server settings
 
