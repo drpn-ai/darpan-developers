@@ -7,6 +7,29 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.10.1
+
+A patch on 3.10.0, backend only (the app stays `v4.8.15`). A cause-tree change on a run whose tree holds a hidden or brain cause is planned and applied instead of refused, the run triage asks again about rows whose proposal was rejected, deleting a saved run no longer deletes other runs' legacy results, a password sign-in compares with the account row as it is now, and NetSuite order lines can read a line cancelled and added again as one. The API contract stays at `9`.
+
+### Operators
+
+- 3.10.1 moves `darpan` and `darpan-agent` `v0.8.4` together: `darpan-agent` 0.8.4 drops a status code that read a constant `darpan` 3.10.1 deletes (DAR-BE-489). `netsuite-darpan` moves to `v0.12.1` (DAR-BE-491): the SALES_LINES read gains `sameItemClosedLine` and `earlierSameItemBilled`, R8's item-status enricher stamps `omsSameItemStatusId` on a cancelled line, and the `NETSUITE_SUITEQL` connector row's field list names both (its seed loads on boot). Every other component stays at its 3.10.0 tag. `darpan-docker-config` `v3.10.1` moves `DARPAN_REF`, `DARPAN_AGENT_REF` and `NETSUITE_DARPAN_REF`.
+- The moqui-framework fork's `master` now holds `a98f231e` (DAR-BE-487): the realm compares a password with the `UserAccount` row read at sign-in, not a cached copy a worker thread may have put back after a password change. `MOQUI_FRAMEWORK_REF` stays `master`, so a 3.10.0 image rebuilt now carries it too.
+- `AuditChangeLevers.UNSAFE_TREE_MESSAGE` and the planner's unsafe-tree refusal are gone (DAR-BE-489). The save has kept a node's outcome and engine since DAR-BE-198, so `FIX_TEXT` and `CONCLUSION_ROWS` changes now plan and apply on such trees; the backtest still answers `HIDDEN_ROWS` when hidden rows may move. Drafts refused before the upgrade stay `INVALID`: the loop never re-plans them, so re-plan or reject each by hand.
+- Run triage (DAR-OPS-034): a triage row whose proposal the tenant rejected reads as `TRIED` and is claimed again (read-time, no data rewrite); a drafted condition whose every value is a key of the rows being sorted is dropped; a workload-identity 401 re-mints the token and is tried once more after 5 s. The run-triage prompt's shipped default changes; an edited prompt keeps its edit.
+- `delete#SavedRun` lists a legacy flat output (no run folder) for deletion only when its header names the run (DAR-BE-488). From 3.8.0 to 3.10.0 it deleted every legacy result of the tenant; those files are not recoverable from Darpan.
+
+### Upgrade
+
+**To 3.10.1.** Build from the `darpan-docker-config` `v3.10.1` tag. No upgrade data and no migration.
+
+1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
+2. **Deploy the backend.** No app release.
+
+### Rollback
+
+Deploy the 3.10.0 image again. Nothing is stored differently; tree changes on hidden-row trees are refused again.
+
 ## v3.10.0
 
 Cut with app `v4.8.8`. Each browser tab now keeps its own tenant, an audit check whose statements are all switched off stops reading, an insight webhook posts only over `https`, and the admin app's SQL runner reads on the backend's own database connection, so the separate read-only database user is gone. Data-defined reads can share a system's pacing and read by change. A minor release: one response field of an operator-only method is removed, so the API contract moves to `9`; no public method, parameter or field changed. The theme: Darpan's own agent loops (DAR-OPS-034) start watching production, and this release carries the backend changes they needed.
