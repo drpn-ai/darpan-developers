@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 9 (current) | 3.10.0 | 254 |
+| 9 (current) | 3.10.0, 3.10.1, 3.11.0 | 254 |
 | 8 | 3.9.0 to 3.9.5 | 254 |
 | 7 | 3.6.0 to 3.6.10, 3.7.0 to 3.7.2, 3.8.0 | 255 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
@@ -17,7 +17,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 | 2 | 1.2.0, 1.3.0, 1.4.0 | 73 |
 | 1 | 1.0.0 to 1.1.0 | 66 |
 
-Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2, 3.6.6 to 3.6.10, 3.9.1, 3.9.2, 3.9.3, 3.9.4 and 3.9.5 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
+Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2, 3.6.6 to 3.6.10, 3.9.1, 3.9.2, 3.9.3, 3.9.4, 3.9.5, 3.10.1 and 3.11.0 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
 
 <Note>
 This changelog covers the public methods only. A contract version can also move for a change outside the public API.
@@ -25,7 +25,19 @@ This changelog covers the public methods only. A contract version can also move 
 
 ## Contract version 9
 
-Darpan 3.10.0. Current.
+Darpan 3.10.0 to 3.11.0. Current.
+
+### Darpan 3.11.0
+
+No public method added or removed (254); one optional parameter and one refusal reason added, so the contract stays at 9.
+
+- `save#Automation` keeps `databaseSourceQueryId` on a database source entry. Before, the parameter was not declared and the saved automation lost its query.
+- `begin#TwoFactorSetup` and `begin#PasskeyRegistration` answer `reason` `DEMO_ACCOUNT` for a shared demo account. `save#UserSettings`, `change#OwnPassword`, `save#RecoveryEmail` and `logout#AllSessions` refuse it with a JSON-RPC error, and `change#ExpiredPassword` refuses it as it refuses a wrong password.
+- Transport: with no signed-in user, `/rpc/json` dispatches only the 18 anonymous `facade.*` methods and `gql.QueryServices.execute#PublicQuery` and `get#Sdl`. Any other method, in a single call or anywhere in a batch, is refused with HTTP 401 `Sign in first.` before its parameters are read; before, it reached the dispatcher and came back as HTTP 500 `User must be logged in to call service …`.
+
+### Darpan 3.10.1
+
+No public method, parameter or field changed (254).
 
 ### Darpan 3.10.0
 

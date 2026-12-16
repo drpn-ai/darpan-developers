@@ -40,6 +40,7 @@ These are refused before the JSON-RPC dispatcher runs, so the body is not a JSON
 | HTTP status | When |
 | --- | --- |
 | `401` | A cookie-authenticated call (browser channel) is missing the `X-CSRF-Token` header, or the token does not match the session. Calls that send the `login_key` header are not CSRF-checked. |
+| `401` | From Darpan 3.11.0, the call has no signed-in user and its `method` (or any entry of a batch) is not one of the sign-in, password-reset, session or public GraphQL methods. The message is `Sign in first.` whatever the method, and the call is refused before its parameters are read. |
 | `403` | From Darpan 2.0.0, the `method` (or any entry of a batch) is outside `facade.*`, `admin.*` and `gql.*`. The call is refused before dispatch, whether or not it carries a session. The framework's `/rest/login` endpoint is refused the same way. |
 
 ## JSON-RPC error codes
@@ -51,7 +52,7 @@ These are refused before the JSON-RPC dispatcher runs, so the body is not a JSON
 | `-32601` | Unknown method, or a service that does not allow remote calls. |
 | `-32602` | Invalid params (named parameters required: `params` must be a JSON object). |
 | `-32603` | Internal JSON-RPC error (defined by the dispatcher, rarely emitted). |
-| `500` | The service failed or ended with errors. Also returned for an unauthenticated call to a method that needs a session, with the message `User must be logged in to call service …`. This is not an HTTP 401. |
+| `500` | The service failed or ended with errors. Before Darpan 3.11.0 it was also returned for an unauthenticated call to a method that needs a session, with the message `User must be logged in to call service …`; from 3.11.0 that call is an HTTP 401 `Sign in first.` (above). |
 | `403` | The service call was denied by authorization inside the dispatcher. |
 
 These codes are part of the generated contract: `JsonRpcError.code` in the [OpenAPI reference](/api-reference/openapi.json) carries the same enum, regenerated from the backend facade XML (`./gradlew :runtime:component:darpan:generateApiContract`).

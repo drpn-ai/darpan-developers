@@ -24,7 +24,7 @@ Build images only from the [darpan-docker-config](https://github.com/drpn-ai/dar
 
 | Dockerfile | Track | Components |
 | --- | --- | --- |
-| `docker/prod/Dockerfile` | Production | Each component pinned to a release tag: `darpan`, `darpan-hotwax`, `shopify-darpan`, `netsuite-darpan`, `database-darpan`, `moqui-gql`, `darpan-agent`, `moqui-rules` and `moqui-jexl`. The file names the tags of the release it was cut for: build from the `darpan-docker-config` tag `v<version>`. |
+| `docker/prod/Dockerfile` | Production | Each component pinned to a release tag: `darpan`, `darpan-hotwax`, `shopify-darpan`, `netsuite-darpan`, `database-darpan`, `darpan-demo` (from 3.11.0), `moqui-gql`, `darpan-agent`, `moqui-rules` and `moqui-jexl`. The file names the tags of the release it was cut for: build from the `darpan-docker-config` tag `v<version>`. |
 | `docker/Dockerfile` | Test and CI | Every component at `main`. Use it to try unreleased work, not to serve users. |
 
 The components ship as a set. The pins in the production Dockerfile move together; changing one tag on its own can seed configuration that points at a service or field the other component does not have. Deploy all backend components and the app of one release together, the backend first: the app calls the methods its release adds.
@@ -47,6 +47,8 @@ docker build -f docker/prod/Dockerfile \
 | `MOQUI_JEXL_REF` | The `drpn-ai/moqui-jexl` tag to clone. Keep the one the file names: `darpan` does not start without moqui-jexl. |
 
 The cloned repositories are public, so the build needs no credentials. If you build from private forks, pass a netrc file as a BuildKit secret (`--secret id=netrc,src=<file>`). Never pass credentials as build arguments; they would remain in the image history.
+
+From 3.11.0 the framework fork and the `drpn-ai` components come from a build stage of their own, `drpn-src`, which clones each pinned ref. To build from checkouts you fetched yourself, hand them in with `--build-context drpn-src=<dir>`, laid out as `<dir>/moqui-framework` and `<dir>/component/<repo>`, each at the ref the Dockerfile names.
 
 During the build the image applies `docker/buildGradle.patch` to the framework build, builds the `moqui-gql`, `darpan-agent`, `moqui-rules` and `moqui-jexl` jars, and fails if the active Java is not 21. `moqui-gql` serves the [GraphQL API](/graphql/overview).
 
@@ -110,7 +112,9 @@ Retention periods, purge days and the retention batch size (`darpan.retention.ba
 
 The upload size cap for a run file (500 MB) and the saved schema cap (5 MB) are server settings read from the environment or a `-D` property (3.8.0): `DARPAN_UPLOAD_RECONCILIATION_MAXBYTES` or `-Ddarpan.upload.reconciliation.maxBytes`, and `DARPAN_JSONSCHEMA_MAXSCHEMATEXTBYTES` or `-Ddarpan.jsonschema.maxSchemaTextBytes`, in bytes.
 
-The database configuration is MySQL (`mysql8`). Database sources that point at private, loopback or metadata addresses are refused by default; to allow a private database host, add `-Ddatabase_source_allow_private_hosts=true` to `JAVA_OPTS`.
+The database configuration is MySQL (`mysql8`). Database sources that point at private, loopback or metadata addresses are refused by default; to allow a private database host, add `-Ddatabase_source_allow_private_hosts=true` to `JAVA_OPTS`. To let one tenant reach one database on a private host and keep the rest refused (database-darpan 0.5.0, Darpan 3.11.0), add `-Ddatabase_source_private_host_grants=<TENANT>|<host>|<port>|<database>` instead; separate several entries with `;`, `,` or white space. A connection passes only when its tenant, host (case ignored), port (the dialect's default when empty) and database all equal one entry. There are no wildcards, and a malformed entry grants nothing. Both are read as Java system properties only, not from an environment variable.
+
+The `darpan-demo` component (3.11.0) feeds a demo tenant of made-up data from a MySQL schema of its own. It is inert unless you set `darpan_demo_jdbc_url`, `darpan_demo_jdbc_user` and `darpan_demo_jdbc_password` (environment or system property), and its two jobs, `advance_DemoWorld` and `prune_DemoWorld`, ship paused. With `darpan_demo_reader_password` set, it creates a reader account (`darpan_demo_reader`, or the name in `darpan_demo_reader_user`) that may only `SELECT` in that schema, once per server start; the demo tenant's database connection signs in as it.
 
 The entrypoint exports the JDK 21 flags Spark needs through `JAVA_TOOL_OPTIONS`. A value you set in that variable is kept, and the flags are added after it. The server listens on port `8080`, and the image health check calls `/status` from inside the container.
 
