@@ -106,7 +106,7 @@ The admin app's read-only SQL runner needs no setup. From 3.10.0 it reads on the
 ### Other server settings
 
 
-Retention periods, purge days and the retention batch size (`darpan.retention.batchSize`, 500 rows per batch) are not properties you set here. They are settings, edited from the admin app's Schedule page (Retention) or with `darpan-admin retention` and `darpan-admin settings`; a `-D` property of the same name is only a fallback below a setting row. See [Scheduled data cleanup](/backend/operations-and-validation#scheduled-data-cleanup).
+Retention periods, purge days and the retention batch size (`darpan.retention.batchSize`, 500 rows per batch) are not properties you set here. They are settings, edited from the admin app's Schedule page (Retention); a `-D` property of the same name is only a fallback below a setting row. See [Scheduled data cleanup](/backend/operations-and-validation#scheduled-data-cleanup).
 
 The upload size cap for a run file (500 MB) and the saved schema cap (5 MB) are server settings read from the environment or a `-D` property (3.8.0): `DARPAN_UPLOAD_RECONCILIATION_MAXBYTES` or `-Ddarpan.upload.reconciliation.maxBytes`, and `DARPAN_JSONSCHEMA_MAXSCHEMATEXTBYTES` or `-Ddarpan.jsonschema.maxSchemaTextBytes`, in bytes.
 
@@ -130,8 +130,8 @@ Stored connection credentials and two-factor secrets are encrypted with `entity_
 
 1. Take a database backup. It holds values under the old key and is your rollback point.
 2. Restart with the outgoing key in `entity_ds_crypt_pass_old` and the new key in `entity_ds_crypt_pass`. The server writes with the new key and reads values under either.
-3. As a super admin with two-factor sign-in, call `admin.SecurityAdminServices.rotate#EncryptedFields` with `dryRun` left at `true`. It reports which key each value is on, and `undecryptableCount` must be `0`.
-4. Call it again with `dryRun: false` and a new code. It re-encrypts every stored value with the new key; the reply should show `oldKeyOnlyCount: 0`.
+3. As a super admin with two-factor sign-in, run the encrypted-field rotation from the operator admin app as a dry run first. It reports which key each value is on, and no value may be undecryptable.
+4. Run it again for real, with a new code. It re-encrypts every stored value with the new key; afterwards no value should be on the old key only.
 5. Restart without `entity_ds_crypt_pass_old`. Keep the old key until every backup taken before step 4 has expired.
 
 A real run is refused unless an old key different from the current one is configured. The run writes an admin audit log row with counts, never values.
@@ -176,7 +176,7 @@ The production load creates no users, and the framework's own setup and sign-in 
 
 3. Delete the file. Sign in to the app with the new account, and set up two-factor sign-in from **User Settings**.
 
-Create everyone else from the admin app or with `admin.UserAdminServices.create#UserAccount`, and add each person to a tenant with `admin.MembershipAdminServices.add#TenantMember`.
+Create everyone else, and add each person to a tenant, from the operator admin app.
 
 ## Upgrade
 
@@ -192,7 +192,7 @@ An upgrade runs in this order: load the reference data with the new image, start
      -Ptypes=darpan-seed
    ```
 
-2. **One-time data migrations.** Once the new backend is running, run the pending migrations from the backend's **Migrations** screen at `/apps/darpan/Migrations`, signed in as a super-admin. A preview shows what would run. Migrations already applied are skipped, so a second run applies nothing.
+2. **One-time data migrations.** Once the new backend is running, run the pending migrations from the operator admin app, signed in as a super admin. A preview shows what would run. Migrations already applied are skipped, so a second run applies nothing.
 
 Each release in [Upgrade notes](/self-host/upgrade-notes), newest first, lists the components it moves, its migrations, and anything else it needs before you deploy.
 
@@ -212,7 +212,7 @@ Cookie mode needs the backend to list the app's origin in `Moqui_WEBAPP_ALLOW_OR
 
 An API key belongs to one tenant and is created by that tenant's admin, so the tenant comes first.
 
-1. As the super admin, create the tenant (`admin.TenantAdminServices.create#Tenant`, or the admin app) and add a tenant admin to it with the role `DARPAN_TENANT_ADMIN`.
+1. As the super admin, create the tenant in the operator admin app and add a tenant admin to it with the role `DARPAN_TENANT_ADMIN`.
 2. Sign in to the app as that tenant admin, with the tenant active, and open **Tenant Settings**.
 3. Under **API keys**, choose **Add API key**, name the integration, and choose **Create**. Copy the `dgql_` key: it is shown once.
 

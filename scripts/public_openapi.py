@@ -73,9 +73,48 @@ prune(d["paths"])
 d["components"]["schemas"] = {k: v for k, v in schemas.items() if k in keep}
 prune(d["components"]["schemas"])
 
+
+# Public methods' own text must not name the operator surface either (DAR-DOCS-018): no admin service, method,
+# CLI or session flag. Descriptions are reworded; the super-admin session flag is left out of the public schemas.
+SCOPE_TEXT = "TENANT (the default) or an operator scope only a super admin may approve."
+SCRUB = [
+    (re.compile(r"\bTENANT(?: \(the default\))? or ADMIN\b.*", re.S), SCOPE_TEXT),
+    (re.compile(r"\bor\s+super-admin\b"), "or a Darpan operator"),
+]
+HIDDEN_FIELDS = {"isSuperAdmin"}
+
+
+def scrub(node):
+    if isinstance(node, dict):
+        if isinstance(node.get("properties"), dict):
+            for k in HIDDEN_FIELDS & set(node["properties"]):
+                del node["properties"][k]
+        if isinstance(node.get("required"), list):
+            node["required"] = [k for k in node["required"] if k not in HIDDEN_FIELDS]
+        for k, v in node.items():
+            if k == "description" and isinstance(v, str):
+                for pattern, text in SCRUB:
+                    v = pattern.sub(text, v)
+                node[k] = v
+            else:
+                scrub(v)
+    elif isinstance(node, list):
+        for v in node:
+            scrub(v)
+
+
+scrub(d)
+
 prev = json.load(open(public_prev, encoding="utf-8"))
 d["info"]["description"] = re.sub(r"darpan v[0-9.]+ contract", f"darpan v{version} contract",
                                   prev["info"]["description"], count=1)
+
+# Fail closed: a new admin mention in a public method's text stops the copy instead of publishing it.
+LEAK = re.compile(r"admin\.[A-Z][A-Za-z]+Services|\badmin\.[A-Za-z]+#|admin\.\*|darpan-admin|DARPAN_ADMIN_API"
+                  r"|isSuperAdmin|super-admin")
+leaks = sorted(set(LEAK.findall(json.dumps(d))))
+if leaks:
+    sys.exit(f"public copy still names the operator surface: {', '.join(leaks)}; add a SCRUB rule")
 with open(dst, "w", encoding="utf-8") as f:
     json.dump(d, f, indent=2)
     f.write("\n")

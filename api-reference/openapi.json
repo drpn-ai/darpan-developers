@@ -4,7 +4,7 @@
     "title": "Darpan Facade API",
     "version": "3.10.1",
     "x-darpan-contract-version": 9,
-    "description": "Public copy of the darpan v3.10.1 contract (operator-only admin.* methods removed). Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.10.1 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -6978,9 +6978,6 @@
               "canManageDarpanCore": {
                 "type": "boolean"
               },
-              "isSuperAdmin": {
-                "type": "boolean"
-              },
               "twoFactorEnabled": {
                 "type": "boolean"
               },
@@ -7348,9 +7345,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -7983,9 +7977,6 @@
               "canManageDarpanCore": {
                 "type": "boolean"
               },
-              "isSuperAdmin": {
-                "type": "boolean"
-              },
               "twoFactorEnabled": {
                 "type": "boolean"
               },
@@ -8250,9 +8241,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -8568,9 +8556,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -9043,9 +9028,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -9682,9 +9664,6 @@
               "canManageDarpanCore": {
                 "type": "boolean"
               },
-              "isSuperAdmin": {
-                "type": "boolean"
-              },
               "twoFactorEnabled": {
                 "type": "boolean"
               },
@@ -10021,9 +10000,6 @@
               "canManageDarpanCore": {
                 "type": "boolean"
               },
-              "isSuperAdmin": {
-                "type": "boolean"
-              },
               "twoFactorEnabled": {
                 "type": "boolean"
               },
@@ -10256,9 +10232,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -10626,9 +10599,6 @@
                 "type": "boolean"
               },
               "canManageDarpanCore": {
-                "type": "boolean"
-              },
-              "isSuperAdmin": {
                 "type": "boolean"
               },
               "twoFactorEnabled": {
@@ -11061,7 +11031,7 @@
           },
           "scope": {
             "type": "string",
-            "description": "DAR-BE-295. TENANT or ADMIN (darpan-admin: a super admin approves it)."
+            "description": "DAR-BE-295. TENANT (the default) or an operator scope only a super admin may approve."
           },
           "status": {
             "type": "string",
@@ -11587,7 +11557,7 @@
           },
           "scope": {
             "type": "string",
-            "description": "DAR-BE-295. TENANT (the default) or ADMIN: the darpan-admin CLI, which may call admin.* for 12 hours\n                    and which only a super admin may approve."
+            "description": "DAR-BE-295. TENANT (the default) or an operator scope only a super admin may approve."
           }
         },
         "required": [
@@ -27127,7 +27097,7 @@
         "required": [
           "clientName"
         ],
-        "description": "Mint a public GraphQL API key for the active tenant. Tenant admin of the active tenant (checked live), or\n            super-admin. The raw key comes back ONCE in apiKey and cannot be read again: show it, let it be copied, drop it."
+        "description": "Mint a public GraphQL API key for the active tenant. Tenant admin of the active tenant (checked live), or a Darpan operator. The raw key comes back ONCE in apiKey and cannot be read again: show it, let it be copied, drop it."
       },
       "CreateGraphqlApiKeyResult": {
         "type": "object",
@@ -27539,7 +27509,7 @@
         "required": [
           "apiKeyId"
         ],
-        "description": "Turn a key off now: the next request with it fails as an invalid API key. Idempotent. Tenant admin of the\n            active tenant (checked live), or super-admin; another tenant's key reads as not found."
+        "description": "Turn a key off now: the next request with it fails as an invalid API key. Idempotent. Tenant admin of the\n            active tenant (checked live), or a Darpan operator; another tenant's key reads as not found."
       },
       "DisableGraphqlApiKeyResult": {
         "type": "object",
@@ -28238,7 +28208,7 @@
       "ListGraphqlApiKeysParams": {
         "type": "object",
         "properties": {},
-        "description": "The active tenant's public GraphQL API keys, newest first. Never a key or its digest. Tenant admin of the\n            active tenant (checked live), or super-admin; anyone else is refused."
+        "description": "The active tenant's public GraphQL API keys, newest first. Never a key or its digest. Tenant admin of the\n            active tenant (checked live), or a Darpan operator; anyone else is refused."
       },
       "ListGraphqlApiKeysResult": {
         "type": "object",
@@ -29211,7 +29181,7 @@
         "required": [
           "apiKeyId"
         ],
-        "description": "Replace an enabled, unexpired key without an outage: a new key with the same label, the raw new key ONCE\n            in apiKey, and the old key kept working for graceMinutes. A leaked key is disabled instead. Tenant admin of the\n            active tenant (checked live), or super-admin; another tenant's key reads as not found."
+        "description": "Replace an enabled, unexpired key without an outage: a new key with the same label, the raw new key ONCE\n            in apiKey, and the old key kept working for graceMinutes. A leaked key is disabled instead. Tenant admin of the\n            active tenant (checked live), or a Darpan operator; another tenant's key reads as not found."
       },
       "RotateGraphqlApiKeyResult": {
         "type": "object",

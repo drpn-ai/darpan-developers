@@ -37,7 +37,7 @@ Cut with app `v4.8.8`. Each browser tab now keeps its own tenant, an audit check
 ### Operators
 
 - 3.10.0 moves `darpan-hotwax` `v1.9.0` with it; move the two together, since `darpan-hotwax` 1.9.0 registers the `HOTWAX` pacer and the `HOTWAX_OPEN_ORDERS` change reader the 3.10.0 definitions name, and keeps the returns read's `destinationFacilityId`. `shopify-darpan` (`v0.16.0`), `netsuite-darpan` (`v0.12.0`), `database-darpan` (`v0.4.4`), `moqui-gql` (`v1.2.0`), `moqui-jexl` (`v0.2.3`), `moqui-sftp` (`v1.0.3`) and `moqui-rules` (`v0.2.2`) stay, and the runtime baseline is unchanged. `darpan-agent` moves to `v0.8.3` (one run-triage fix). `darpan-docker-config` `v3.10.0` moves `DARPAN_REF`, `DARPAN_HOTWAX_REF` and `DARPAN_AGENT_REF`.
-- API contract `9`: `admin.SystemAdminServices.get#ServerInfo` no longer returns `serverInfo.sqlReadOnlyConfigured`, and `get#SqlQueryResult` no longer answers `SQL_READONLY_NOT_CONFIGURED` (DAR-ADMIN-017). The admin app from `e0fe73a` no longer reads the field; deploy it with this backend. The public surface is unchanged at 254 methods.
+- API contract `9`: an operator method drops a field the admin app no longer reads (DAR-ADMIN-017). Deploy the admin app from `e0fe73a` with this backend. The public surface is unchanged at 254 methods.
 - The `darpan_sql_readonly` datasource and the `darpan_sql_ro_url`, `darpan_sql_ro_user` and `darpan_sql_ro_password` settings are gone. The SQL runner opens a fresh pool connection on the app's own datasource, in `START TRANSACTION READ ONLY` on MySQL, and always rolls back; it refuses block comments, `@` variables, sleeps, named locks, `SET` and `USE`, server-wide `SHOW`, H2 outside dev and test, any database but MySQL and H2, and on MySQL any schema but the app's. Remove the three settings, and drop the SELECT-only database user if nothing else uses it. See [Production](/self-host/production#read-only-sql-runner).
 - `TenantChatSpace.googleChatWebhookUrl` leaves the entity model (DAR-BE-479). Nothing reads or writes it; the column, which held clear-text copies of chat webhooks, stays until `ORPHAN_SCHEMA_DROPS` drops it. `CHAT_WEBHOOK_URLS` now reads the column by SQL where it still exists. A config bundle exported from an older instance carries the field sealed; the import drops it unopened.
 - `DARPAN_IMPORT_CHAT_WEBHOOKS` (environment, DAR-OPS-027): set to `off`, a config bundle import never writes a chat space's webhook. A new space waits for its webhook, an existing one keeps its own, and the plan warns `CHAT_WEBHOOK_NOT_TAKEN`. Unset means on; any value but `on`, `true`, `y`, `yes` or `1` is off. Set it on any copy of production, such as a UAT restored from it, so an import never posts test runs into a client's room.
@@ -48,7 +48,7 @@ Cut with app `v4.8.8`. Each browser tab now keeps its own tenant, an audit check
 - A conclusion condition reads a list field as its items, and an empty list as one blank value, so `BLANK` and `NOT_BLANK` work on a list and the value shown reads `IF1, IF2` or nothing, never `[]` (DAR-BE-475). `NOT_IN` holds on a blank, so a condition that already tested a list this way gives the same answer.
 - The oms-netsuite brain's "Product not in NetSuite" cause names every product of the order with no NetSuite id, in SKU order, as `SKU <sku>, HotWax product <productId>`, and its finding lists the order's lines from the items the brain already read (DAR-BE-464). Brain pack only: no read, data or schema change.
 - `TenantAccessSupport.runRequireNew` (DAR-BE-470): every new transaction in `darpan` core carries the system and requested tenant onto Moqui's new thread. A guard, with no behaviour change to look for; `RequireNewCarriesTenantGuardTests` fails on a new direct `runRequireNew`. See [Data access and tenancy](/backend/data-access-and-tenancy#new-transactions-carry-the-tenant).
-- `admin.LoopAdminServices.issue#LoopKey` refuses an account with `requirePasswordChange` Y, naming the fix: sign in once as the user and set a password, then issue the key (DAR-OPS-034). Such a key was refused on every call before. The agent loops run outside the backend image, on their own task.
+- Issuing a loop key refuses an account with `requirePasswordChange` Y, naming the fix: sign in once as the user and set a password, then issue the key (DAR-OPS-034). Such a key was refused on every call before. The agent loops run outside the backend image, on their own task.
 - In-run triage (DAR-OPS-034): a run an audit check uses sends the agent only the rows that are open audit findings with no cause, written before the run is handed over; a run no check uses still sends every Unexplained row. `darpan-agent` `v0.8.3`'s run-triage writer refuses a condition value that quotes a record's date and asks that row again, so a proposed condition says a field is set or blank.
 - App `v4.8.8` sends each tab's tenant in `X-Darpan-Tenant` on every call (DAR-UI-141). The backend has allowed the header in the CORS preflight since 3.4.5; a proxy in front of the backend that answers preflights itself must allow it too.
 
@@ -58,7 +58,7 @@ Cut with app `v4.8.8`. Each browser tab now keeps its own tenant, an audit check
 
 1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
 2. **Deploy app `v4.8.8`, then the backend, then the admin app** from `e0fe73a`. Remove the `darpan_sql_ro_*` settings from the backend's environment.
-3. **Run `OFF_STATEMENT_PAUSE`**, on a staging copy first: `darpan-admin migrations run OFF_STATEMENT_PAUSE --dry-run`, read the count per tenant and audit, then `migrations enable OFF_STATEMENT_PAUSE` and `migrations run OFF_STATEMENT_PAUSE`.
+3. **Run the `OFF_STATEMENT_PAUSE` migration** from the operator admin app, on a staging copy first: dry run, read the count per tenant and audit, then enable it and run it.
 4. **Drop the old webhook column**, once the roll is settled: `CHAT_WEBHOOK_URLS` dry run (expect nothing to copy), then `ORPHAN_SCHEMA_DROPS --dry-run`, then `migrations run ORPHAN_SCHEMA_DROPS --force`, which drops `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`.
 5. **Update any restore scrub.** If you restore copies of production with a script that blanks `TENANT_CHAT_SPACE.GOOGLE_CHAT_WEBHOOK_URL`, take that column out of it once the drop has run, or the next restore's scrub fails.
 
@@ -97,7 +97,7 @@ A hotfix on 3.9.3, backend only (the app stays `v4.8.5`). "Re-check all" splits 
 
 - 3.9.4 moves `darpan` and `darpan-agent` (`v0.8.2`). Every other component stays at its 3.9.3 tag. `darpan-docker-config` `v3.9.4` moves those two pins.
 - "Re-check all" starts one verify run per 100 orders, one second apart, instead of one per 1,000. A verify reads by key with no date window, so a large one could time out in NetSuite. The morning re-check is unchanged.
-- A saved feedback note is handed to darpan-agent's `triage#Feedback` when the tenant has the agent on. The agent's read (sort, cause, summary, draft answer, ticket) is kept on the note and listed by `darpan-admin feedback`. It never answers the sender and never applies a change.
+- A saved feedback note is handed to darpan-agent's `triage#Feedback` when the tenant has the agent on. The agent's read (sort, cause, summary, draft answer, ticket) is kept on the note and listed in the operator admin app. It never answers the sender and never applies a change.
 - New hourly job `process_PendingFeedback_hourly` (minute 7) re-hands recent unread notes: 5 a tenant, 25 a run.
 - The agent's card goes to the feedback chat space set by `feedback.chat.webhookUrl`. With it unset, the read is kept on the note and no card is sent.
 
@@ -133,7 +133,7 @@ A patch on 3.9.2, cut with app `v4.8.5`. Deploy the backend first, then the app.
 1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
 2. **Deploy the backend, then app `v4.8.5`.** App 4.8.5 on a 3.9.2 backend shows result tables with headers only.
 3. **Run `SCRIPT_BODY_NULLABLE` at once.** Until it runs, saving any insight fails; saved insights and schedules keep running. It makes `USER_SCRIPT.SCRIPT_BODY` nullable and changes no rows.
-   - Dry run: `darpan-admin migrations run SCRIPT_BODY_NULLABLE --dry-run`. On MySQL it prints `ALTER TABLE USER_SCRIPT MODIFY SCRIPT_BODY VARCHAR(4095) NULL`.
+   - Dry run it from the operator admin app. On MySQL it prints `ALTER TABLE USER_SCRIPT MODIFY SCRIPT_BODY VARCHAR(4095) NULL`.
    - Then `migrations enable SCRIPT_BODY_NULLABLE` and `migrations run SCRIPT_BODY_NULLABLE`.
 
 ### Rollback
@@ -207,8 +207,8 @@ Cut with app `v4.8.0`; deploy the two together. The CLI approve page no longer o
 1. **Check live runs before the roll.** Runs waiting for a slot start again after the restart; a run already started on the old task is reaped as failed.
 2. **Deploy the backend and app `v4.8.0` together.** The app's CLI approve page has no **Deny**, and app `v4.7.0`'s fails against 3.9.0.
 3. **Load the upgrade data** (2,702 records, loaded on boot by default). It registers `RETIRED_WELCOME_BLOCKS`, disabled. Moqui adds the three `SourceSystemConnector` columns on the same boot.
-4. **Run `RETIRED_WELCOME_BLOCKS`**: dry run, read it, then enable and run it (`darpan-admin migrations run RETIRED_WELCOME_BLOCKS --dry-run`, `migrations enable RETIRED_WELCOME_BLOCKS`, `migrations run RETIRED_WELCOME_BLOCKS`). It deletes the tenant welcome's retired copy blocks `signin.with`, `signin.without` and `password`. A block an admin edited is kept and named: reset it on the admin app's Emails page and run it again.
-5. **Re-run `RETIRED_SEED_ROWS` with force** once the release has loaded: `darpan-admin migrations run RETIRED_SEED_ROWS --dry-run`, then `migrations run RETIRED_SEED_ROWS --force`. It deletes the CLI approve step's retired mascot rows (the Deny action and the two code-time entries) and their anchors; one an admin edited is kept.
+4. **Run the `RETIRED_WELCOME_BLOCKS` migration** from the operator admin app: dry run, read it, then enable and run it. It deletes the tenant welcome's retired copy blocks `signin.with`, `signin.without` and `password`. A block an admin edited is kept and named: reset it on the admin app's Emails page and run it again.
+5. **Re-run the `RETIRED_SEED_ROWS` migration with force** from the operator admin app once the release has loaded: dry run, then run it with force. It deletes the CLI approve step's retired mascot rows (the Deny action and the two code-time entries) and their anchors; one an admin edited is kept.
 
 ### Rollback
 
@@ -216,7 +216,7 @@ Cut with app `v4.8.0`; deploy the two together. The CLI approve page no longer o
 
 ## v3.8.0
 
-Cut with app `v4.7.0` and the next `darpan` CLI publish after `0.7.3`; deploy both before the backend. A run that leaves records unchecked now ends `AUT_STAT_PARTIAL` instead of reading clean, a run queue survives a restart, new automations are built on rule-set runs only, and an audit finding closes only on its own statement's clean verdict. Shopify returns on orders past the 60-day read limit are read whole, findings carry hints, and self-starting loops get their own key. A minor release: the API contract stays at `7`, with three public methods added (`set#ConclusionKind`, `get#MyPreference`, `store#MyPreference`, all on the CLI allowlist) and one operator-only (`admin.LoopAdminServices.issue#LoopKey`). The theme: no record goes unchecked without someone being told.
+Cut with app `v4.7.0` and the next `darpan` CLI publish after `0.7.3`; deploy both before the backend. A run that leaves records unchecked now ends `AUT_STAT_PARTIAL` instead of reading clean, a run queue survives a restart, new automations are built on rule-set runs only, and an audit finding closes only on its own statement's clean verdict. Shopify returns on orders past the 60-day read limit are read whole, findings carry hints, and self-starting loops get their own key. A minor release: the API contract stays at `7`, with three public methods added (`set#ConclusionKind`, `get#MyPreference`, `store#MyPreference`, all on the CLI allowlist). The theme: no record goes unchecked without someone being told.
 
 ### Operators
 
@@ -230,8 +230,8 @@ Cut with app `v4.7.0` and the next `darpan` CLI publish after `0.7.3`; deploy bo
 - Findings close only on their own statement's verdict. `audit.AuditLedgerServices.record#CheckOutcome` writes a check run's row, its broken findings and its clean closes in one transaction (600 s), replacing `record#CheckRun`, `record#CheckFindings` and `close#ResolvedFindings`, which are deleted (none was remote). A finding closes only when its own statement has a judged verdict, its record is in scope, and the record is neither broken nor absent for that statement; a read-partial check closes nothing, and an outcome write that throws reads the morning as not run.
 - A conclusion with the expected outcome no longer counts: its rows stay in the result, marked `expected`, and come off the difference count, the side and rule counts, the stored counts record, the run card and its verdict, notifications and run history. Rows expected only because the run's `unexplainedOutcome` is expected still count. A result written before 3.8.0 counts as its stored counts did. An expected node can carry its rows to the next run (`carryNextRun`; the CLI's node field `carry`): the run writes `<result>.held.json` beside its result, and the automation's next run reads those keys again by key, live and outside its window, never from a kept copy. A key held three runs in a row posts one alerts-room line. Every Shopify order read carries `lastFulfillmentAt`, Shopify's own latest fulfillment time, for a sync buffer.
 - `shopify-darpan` reads an order past Shopify's 60-day read limit (no `read_all_orders`) through its return event's subject, whole, and judges it like any order. Returns are no longer rebuilt from `return_created` events, so `darpan`'s rebuilt-return pairing and its **Rebuilt return pairing:** note are gone. An order its event does not answer fails the read.
-- Shopify API versions: the supported list is the release's own plus the admin overrides in `ShopifyApiVersionOverride`, so a version is accepted (`Y`) or withdrawn (`N`) with no deploy: `save#ShopifyApiVersion` with `supported`, or `darpan-admin shopify version support <version> Y|N|default`. An unreadable override table falls back to the shipped list. A live connection on a withdrawn version has every read refused, and the version board flags it.
-- Self-starting loops (agent loops): `admin.LoopAdminServices.issue#LoopKey` (`darpan-admin loop key <user>`) issues a `LOOP`-scope CLI key, for 90 days, to a user who is a Company editor and nothing more. The key skips interactive two-factor and reaches only the loop method allowlist. A loop applies a change on its own only where `darpan.loop.apply.enabled` (off), `darpan.loop.apply.tenants` (none), `darpan.loop.apply.kinds` (`CONCLUSION_ROWS,FIX_TEXT,REASON_PRIORITY`), `darpan.loop.apply.maxRecaused` (50) and `darpan.loop.apply.dailyCap` (5 per tenant per day) allow it; otherwise its changes wait for a person. Two more switches ship off: `conclusions.borrow.enabled` with `conclusions.borrow.tenants` (an Unexplained row takes the cause an open finding gives a record it links to through the ID index; mark each tenant's catch-all causes `GENERIC` first with `set#ConclusionKind`), and `darpan.fold.enabled` (a cause borrowed more than 3 times moves into the run's own conclusion tree when no row's answer changes; caps `darpan.fold.maxPerRunPerDay` 1, `maxPerTenantPerDay` 5, `retryAfterDays` 7).
+- Shopify API versions: the supported list is the release's own plus the admin overrides in `ShopifyApiVersionOverride`, so a version is accepted (`Y`) or withdrawn (`N`) with no deploy, from the version board in the operator admin app. An unreadable override table falls back to the shipped list. A live connection on a withdrawn version has every read refused, and the version board flags it.
+- Self-starting loops (agent loops): an operator issues a `LOOP`-scope CLI key, for 90 days, to a user who is a Company editor and nothing more. The key skips interactive two-factor and reaches only the loop method allowlist. A loop applies a change on its own only where `darpan.loop.apply.enabled` (off), `darpan.loop.apply.tenants` (none), `darpan.loop.apply.kinds` (`CONCLUSION_ROWS,FIX_TEXT,REASON_PRIORITY`), `darpan.loop.apply.maxRecaused` (50) and `darpan.loop.apply.dailyCap` (5 per tenant per day) allow it; otherwise its changes wait for a person. Two more switches ship off: `conclusions.borrow.enabled` with `conclusions.borrow.tenants` (an Unexplained row takes the cause an open finding gives a record it links to through the ID index; mark each tenant's catch-all causes `GENERIC` first with `set#ConclusionKind`), and `darpan.fold.enabled` (a cause borrowed more than 3 times moves into the run's own conclusion tree when no row's answer changes; caps `darpan.fold.maxPerRunPerDay` 1, `maxPerTenantPerDay` 5, `retryAfterDays` 7).
 - With `darpan-agent` installed and the agent on for the tenant, each run's NOTIFY stage hands its Unexplained rows to the agent's in-run triage, asynchronously: one structured model request sorts up to `darpan.agent.runTriageMaxRows` (25) rows into `RunTriage` rows and drafts a conclusion proposal (origin `AGENT`) for each an existing cause explains. It never applies a proposal and sends nothing. Its limits are `darpan.agent.runTriageTimeoutMs` (120000), `runTriageMaxTokens` (16000) and `runTriageTextMaxChars` (600).
 - An SFTP host is saved bare: a scheme, a port or a path is refused, and the poller checks the parsed host again at every connection, so a host that resolves to loopback or a metadata address today gets no client. A host saved with a port or scheme before still runs; re-saving it asks for the bare host.
 - `darpan-hotwax`: a completed HotWax order's `isCompleted` reads `N` while any of its `EXC-` exchange orders is neither completed nor cancelled. Every check reading HotWax `isCompleted` against Shopify `isFulfilled` loses its false rows for such orders. It costs one more reverse-association call per order batch that holds a completed order, plus one status call per 50 exchange orders the batch did not hold.
@@ -250,7 +250,7 @@ Cut with app `v4.7.0` and the next `darpan` CLI publish after `0.7.3`; deploy bo
 1. **Deploy `darpan-ui` `v4.7.0` and publish the new `darpan` CLI first.** Both read `AUT_STAT_PARTIAL`; the app also stops offering mapping runs to new automations.
 2. **Check live runs before the roll.** Runs waiting for a slot are kept and start again after the restart; a run already started on the old task is reaped as failed.
 3. **Load the upgrade data** (2,665 records, loaded on boot by default). It registers `MAPPING_TO_RULESET` and `RUN_RESULT_REMOVED_FILES`, disabled. Moqui creates the new tables and columns on the same boot.
-4. **Run `RUN_RESULT_REMOVED_FILES`**: dry run on UAT, prod and the Steve Madden instance, read it, then enable it and run it. With `darpan-admin`, the dry run is `migrations run RUN_RESULT_REMOVED_FILES --dry-run`.
+4. **Run the `RUN_RESULT_REMOVED_FILES` migration** from the operator admin app: dry run on UAT, prod and the Steve Madden instance, read it, then enable it and run it.
 5. **Run `MAPPING_TO_RULESET` one tenant a day, UAT first**: dry run and read it on prod and the Steve Madden instance, enable it, run it, and run it again the next day for the next tenant until it names none.
 6. **Leave the loop, borrow and fold switches off** until you mean to use them.
 
@@ -260,7 +260,7 @@ Cut with app `v4.7.0` and the next `darpan` CLI publish after `0.7.3`; deploy bo
 
 ## v3.7.2
 
-Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app `v4.6.4` are the builds to deploy. Audit mornings read HotWax by what changed, from open-order snapshots that replace the order status timeline. Shopify Admin API `2026-07` and `2026-10` are supported, with a version board in the admin app and a daily retirement alert, and the agent works on every run results page. A minor release: the API contract stays at `7`, with two operator-only methods added (`admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`, not on the CLI allowlist) and three optional `send#AgentTurn` parameters. The theme: read only what changed, and move off a Shopify version before it retires.
+Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app `v4.6.4` are the builds to deploy. Audit mornings read HotWax by what changed, from open-order snapshots that replace the order status timeline. Shopify Admin API `2026-07` and `2026-10` are supported, with a version board in the admin app and a daily retirement alert, and the agent works on every run results page. A minor release: the API contract stays at `7`, with three optional `send#AgentTurn` parameters. The theme: read only what changed, and move off a Shopify version before it retires.
 
 ### Operators
 
@@ -268,7 +268,7 @@ Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app
 - Its upgrade data (2,652 records, loaded on boot) is the tenant filter `DARPAN_SCOPE_HW_OPEN_ORDER_SNAPSHOT`, two `DARPAN_AUDIT_RUN` email copy blocks (`reads.oneConnection`, `reads.once`), the Shopify connector's label for fulfillment status "Fulfillment not required" and the mascot's regenerated seed (the agent on the run page). The same boot load registers `shopify-darpan`'s `SHOPIFY_API_2026_10` migration and its `send_ShopifyApiVersionAlerts_daily` job. No retirement dates are seeded, so a date saved in the admin app is never overwritten.
 - The first boot creates the table `HotWaxOmsOpenOrderSnapshot` (`darpan-hotwax`), the global table `ShopifyApiVersion` (`shopify-darpan`), and nullable columns `ReconciliationAutomationExecution.changeMarksJson` and `auditPlayChecks`, `AuditSourceRead.sharedReadFrom`, and `AgentConversation.savedRunId`, `runResultId` and `recordKey`.
 - An audit morning reads HotWax by change from open-order snapshots, which replace the order status timeline: nothing reads `orderStatusTimeline` any more. Each morning keeps a snapshot of a window's open orders and their line statuses per tenant, connection and window start (reused for six hours, pruned at 45 days), and the next morning reads only the orders that changed since the last complete read. A NetSuite query with `omsChangedStatusIds` asks HotWax through the same snapshots. With no usable snapshot, a side reads its whole window, so the first morning after the roll reads each HotWax window whole once. See [Reconciliation engine](/backend/reconciliation-engine#current-execution-paths).
-- New migration `SHOPIFY_API_2026_10` (`shopify-darpan`, sequence 290, dry run supported) ships **enabled**. It moves every Shopify connection on an older dated version (live, switched off or in the bin) to `2026-10`, ahead of Shopify retiring `2026-01` on 2027-01-16 15:00 UTC. Nothing runs it on boot, but a sweep (`run#PendingMigrations`) would. Run it only once 3.7.0 is live: older builds refuse `2026-10`, so a rollback after it has run needs the connections moved back first.
+- New migration `SHOPIFY_API_2026_10` (`shopify-darpan`, sequence 290, dry run supported) ships **enabled**. It moves every Shopify connection on an older dated version (live, switched off or in the bin) to `2026-10`, ahead of Shopify retiring `2026-01` on 2027-01-16 15:00 UTC. Nothing runs it on boot, but a run of all pending migrations would. Run it only once 3.7.0 is live: older builds refuse `2026-10`, so a rollback after it has run needs the connections moved back first.
 - New daily job `send_ShopifyApiVersionAlerts_daily` (03:30 UTC) posts to Darpan's alerts room (`errors.chat.webhookUrl`) when a Shopify API version a live connection uses is 90, 30 or 7 days from retiring, and every day once it has retired. The admin app's Shopify API version board reads and saves the retirement dates.
 - A dry run of one migration by id now works while the migration is disabled, so a destructive migration can be previewed without enabling it. A real run of a disabled migration still answers `DISABLED`, and a sweep still skips it.
 - An audit check's run sends no client notice of its own (no chat, subscriber or quiet-day post); Darpan's warnings and error cards still go. `record#CheckFindings` is much faster on large checks.
@@ -287,7 +287,7 @@ Cut with app `v4.6.0`; `darpan` CLI `0.7.3` is unchanged. `darpan` 3.7.2 and app
 1. **Check live runs before the roll.** The roll replaces the running task, and a run in flight on it is reaped as failed.
 2. **Load the upgrade data** (2,652 records, loaded on boot by default). Moqui creates the new tables and columns on the same boot.
 3. **Start the backend** and expect the first audit morning to read each HotWax window whole; the mornings after read by change.
-4. **Run `SHOPIFY_API_2026_10` once 3.7.0 is settled**, as dry run, read, run. With `darpan-admin`, the dry run is `migrations run SHOPIFY_API_2026_10 --dry-run`; it lists each connection by tenant with its old and new version. Keep that list: it names the version to move each connection back to before any rollback.
+4. **Run the `SHOPIFY_API_2026_10` migration once 3.7.0 is settled**, from the operator admin app, as dry run, read, run. The dry run lists each connection by tenant with its old and new version. Keep that list: it names the version to move each connection back to before any rollback.
 5. **Deploy `darpan-ui` `v4.6.0`** after the backend.
 
 **To 3.7.1.** Build from the `darpan-docker-config` `v3.7.1` tag, which moves the `darpan`, `darpan-hotwax`, `shopify-darpan` and `darpan-agent` pins together.
@@ -310,7 +310,7 @@ Cut with app `v4.5.0` and `darpan` CLI `0.7.1`; `darpan` 3.6.10, app `v4.5.16` a
 ### Operators
 
 - 3.6.0 moves every component with it: `darpan-hotwax` `v1.5.0`, `shopify-darpan` `v0.13.0`, `netsuite-darpan` `v0.9.0`, `database-darpan` `v0.4.2`, `darpan-agent` `v0.5.2`, `moqui-gql` `v1.1.2` and `moqui-rules` `v0.2.1`. Its upgrade data (2,285 records, loaded on boot) is mostly the mascot's regenerated words and routes, plus the new migrations: the NetSuite RESTlet table drop, the orphaned-schema drops, the AI-settings cleanup, a nullable agent column, the wider setting value, the rule shape report and the retired seed rows cleanup. The retention job pauses across the deploy, and the two drops wait until the first checks pass. Steps: [Upgrade](#upgrade).
-- The framework's System and Tools apps and the old admin screens under `/apps/darpan` are closed; the app and the admin app cover them. API contract version `7`.
+- The framework's System and Tools apps and the old admin screens are closed; the app and the admin app cover them. API contract version `7`.
 - 3.6.1 moves every component with it: `darpan-hotwax` `v1.5.1`, `shopify-darpan` `v0.13.1`, `netsuite-darpan` `v0.9.1`, `database-darpan` `v0.4.3`, `darpan-agent` `v0.5.3`, `moqui-gql` `v1.1.3` and `moqui-rules` `v0.2.2`; `moqui-jexl` stays at `v0.2.2`. Its upgrade data (loaded on boot) brings the mascot's words for the connection bin and three migrations, all off: `REKEY_MASCOT_ACTIONS`, `EXACT_RECORD_KEYS` (MySQL 8; writes wait while it copies) and `ORPHAN_KEPT_DATA` (cannot be undone). The retention job's new pass empties the bin after its window. The API contract stays at `7` with six new methods for the bin. Steps: [Upgrade](#upgrade).
 - 3.6.2 moves `darpan-hotwax` to `v1.5.2` and `shopify-darpan` to `v0.13.2` with it; every other component stays at its 3.6.1 tag. Its upgrade data (two records, loaded on boot) brings two migrations, both off; the boot load also updates the HotWax orders definition with its cancelled field. `PULSE_STALE_EPISODES` ends a sync pulse episode an earlier peak date left open, so a pair that has gone quiet posts its current late orders again; `CHAT_WEBHOOK_URLS` copies chat-space webhook links saved in the old column to where Darpan reads them. App `v4.5.4` needs the 3.6.2 backend. No method changes; the API contract stays at `7`. Steps: [Upgrade](#upgrade).
 - 3.6.3 moves `shopify-darpan` to `v0.13.3`, `darpan-agent` to `v0.5.4` and `moqui-gql` to `v1.1.4` with it; every other component stays at its 3.6.1 or 3.6.2 tag. The image builds the moqui-framework fork's `master` (the upstream 4.0.1 merge) and moqui-runtime at upstream commit `726c3ef75779e2f7b4a7449766af4585e838bda1`, both fetched by commit. Its upgrade data (loaded on boot) is the mascot's words for the API key section; no migration. A new table (`ProductKnowledgeEntry`) and a nullable column (`KnowledgeEntry.audience`) are added on the first boot. A scheduled audit run now reports the day before its fire: the run on day D reads the period through the end of D-1, so the 1st's run closes the month just ended. A sync pair's lag allowance counts from the end of that day, as it always has. The API contract stays at `7`, with four new methods for GraphQL API keys. Steps: [Upgrade](#upgrade).
@@ -343,9 +343,9 @@ Apply the steps of each patch you cross, oldest first. The general procedure (lo
 
 1. **Load the upgrade data** (loaded on boot by default). It registers the three new migrations, all disabled.
 2. **Check the new columns after the roll.** Moqui adds them, nullable, on boot: six count columns on `RECONCILIATION_RUN_RESULT` (`RULE_DIFFERENCE_COUNT`, `DUPLICATE_DIFFERENCE_COUNT` and the four hidden counts), and `IS_ARCHIVED` and `ARCHIVED_DATE` on each connection table (NetSuite auth, SFTP server, Shopify, HotWax OMS and database connections). Runs stored before 3.6.1 read computed counts; there is no backfill.
-3. **Run the migrations one at a time**, each as enable, dry run, read, run. A disabled migration refuses a dry run too (`DISABLED`), and after a real run a dry run answers only `ALREADY_APPLIED`. With `darpan-admin`, the dry run is `migrations run <id> --dry-run`; never run `migrations run` without an id, since it sweeps every enabled row:
+3. **Run the migrations one at a time** from the operator admin app, each as enable, dry run, read, run. A disabled migration refuses a dry run too (`DISABLED`), and after a real run a dry run answers only `ALREADY_APPLIED`. Never run every enabled migration at once:
    - `REKEY_MASCOT_ACTIONS`, once the upgrade data has loaded. It moves admin edits of mascot control entries to their new keys and lists any pair edited on both rows for a person to settle.
-   - `EXACT_RECORD_KEYS`, on MySQL 8 only (the collation does not exist on 5.7; nothing to do on H2 or Postgres). It rebuilds `AUDIT_FINDING` and `SYNC_PULSE_PRESENT_KEY` with `ALGORITHM=COPY, LOCK=SHARED`: reads go on, writes wait for the copy. Read the dry run (rows, size, the groups merged today, keys ending in a space), then run it while no audit or sync pulse is writing (`darpan-admin live` empty). Findings merged before stay merged.
+   - `EXACT_RECORD_KEYS`, on MySQL 8 only (the collation does not exist on 5.7; nothing to do on H2 or Postgres). It rebuilds `AUDIT_FINDING` and `SYNC_PULSE_PRESENT_KEY` with `ALGORITHM=COPY, LOCK=SHARED`: reads go on, writes wait for the copy. Read the dry run (rows, size, the groups merged today, keys ending in a space), then run it while no audit or sync pulse is writing (no live operations in the admin app). Findings merged before stay merged.
    - `ORPHAN_KEPT_DATA`. It drops kept copies and ID index rows that connection deletes left behind before the bin, and cannot be undone. Read the dry run's list of groups first. A copy that is refreshing is skipped and listed, so run it again later.
 4. **Resume `run_DataRetention_daily`** if it is paused. Its `CONNECTION_BIN` pass purges each deleted connection, with its credentials and kept data, after the bin window (`darpan.retention.connectionBin.days`, default 14 days, per tenant too). While the job is paused, a deleted connection keeps them.
 5. **Deploy `darpan-ui` `v4.5.1`** after the backend.
@@ -362,7 +362,7 @@ Apply the steps of each patch you cross, oldest first. The general procedure (lo
 
 1. **Load the upgrade data** (loaded on boot by default): the mascot's API key entries. Nothing to run.
 2. **Expect the first morning after the roll to report yesterday.** A sync pair whose lag allowance was set to hold a day (1,440 minutes) now waits a full day after the day it reads ends; lower it if its reports should stay a day behind, not two.
-3. **Optionally publish the product knowledge tier** with `darpan-admin kb publish --target <instance>` (dry run first). Until then the product tier reads as absent, as before.
+3. **Optionally publish the product knowledge tier** to the instance from the operator admin app (dry run first). Until then the product tier reads as absent, as before.
 
 **To 3.6.4.** Build from the `darpan-docker-config` `v3.6.4` tag, which moves the `darpan`, `darpan-hotwax`, `shopify-darpan`, `netsuite-darpan` and `darpan-agent` pins. Move them together: `darpan` 3.6.4's HotWax returns fields are filled by `darpan-hotwax` `v1.5.3`, and its Shopify returns and exchange reads come from `shopify-darpan` `v0.13.4`.
 
@@ -422,14 +422,14 @@ Cut with app `v4.4.15` and `darpan` CLI `0.6.0`; `darpan` 3.5.9 is the build to 
 **To 3.5.0.** The three system components carry the ID index's sources, and core without them indexes nothing. The ID index tables are created on boot.
 
 1. **Load the upgrade data** (4 records, loaded on boot by default): the tenant filters of the three ID index tables and the job `maintain_IdIndex_nightly`, which arrives paused. Resume it when the index should be maintained nightly.
-2. **Run the pending migrations** (`run#PendingMigrations`, a dry run first): `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only. 3.4.16 registered it; 3.5.0 fixes its MySQL statement.
+2. **Run the pending migrations** from the operator admin app, a dry run first: `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only. 3.4.16 registered it; 3.5.0 fixes its MySQL statement.
 3. **Deploy `darpan-ui` `v4.4.15`** after the migration.
 4. The API contract moves to 6. Move to `darpan` CLI `0.6.0`.
 
 **3.5.1 to 3.5.9.** Each moves `darpan` alone, except 3.5.3 (below). Every one loads its upgrade data on boot and has no migration of its own; run the pending migrations after the deploy anyway, then keep app `v4.4.15`.
 
 - 3.5.1 is deployed in place of 3.5.0, on 3.5.0's other pins. Its upgrade data (4 records) sets `pulseCreatedField` and `pulseNameField` on the `OMS_GQL` and `SHOPIFY` connectors; the two connector columns are created on boot.
-- 3.5.2 has no upgrade data. It fixes `ACK_NOTE_NULLABLE`, which 3.5.1 could not run: MySQL refuses DDL on a connection enlisted in an active XA transaction (`XAER_RMFAIL`), and `run#Migration` runs in one. The migration now suspends that transaction around its statement.
+- 3.5.2 has no upgrade data. It fixes `ACK_NOTE_NULLABLE`, which 3.5.1 could not run: MySQL refuses DDL on a connection enlisted in an active XA transaction (`XAER_RMFAIL`), and a migration runs in one. The migration now suspends that transaction around its statement.
 - 3.5.3 moves `darpan`, `darpan-hotwax` `v1.4.1` and `netsuite-darpan` `v0.8.1` together; load `darpan-hotwax` before `netsuite-darpan`, because the NetSuite read by change asks HotWax first. Its upgrade data (5 records) adds the `AuditSharedRead` statuses and the tenant filter `DARPAN_SCOPE_AUD_SHARED_READ`; the table `AuditSharedRead` and the `NsSuiteQlSourceQuery` fields `omsChangedStatusIds` and `liveLineStates` are created on boot. One new setting, `darpan.reconciliation.automation.maxConcurrentLightRuns` (default 4).
 - 3.5.4 is 3.5.3 plus a sync pulse fix, deployed in its place; same pins as 3.5.3 and no upgrade data of its own. 3.5.3's records load from their `darpan-seed` files on boot.
 - 3.5.5 has no upgrade data.
@@ -518,7 +518,7 @@ Every `ERROR` log line is counted in memory and stored every 5 minutes, whether 
 | `audit.acknowledge.remindDays` | Audits | 5 | Days after an acknowledgement that a finding still open comes back to Open, when its reminder is on (1 to 60). |
 | `audit.feedback.shownDays` | Audits | 14 | Days a feedback note stays listed in the app (1 to 90). Notes are kept after that. |
 
-Set `feedback.chat.webhookUrl` to your own team's space, never a client's. List and answer feedback with `darpan-admin feedback` and `darpan-admin feedback reply <id> "<answer>"`. Re-check all (`verify#AuditFindings`) starts one automation run per automation, and one more per 1,000 orders, through run admission. The nightly purge deletes a finding's acknowledgement with the finding; feedback rows are not purged. Roll back by redeploying 3.4.8 with app `v4.4.10`: the new tables stay and are not read, so acknowledged findings count as open again.
+Set `feedback.chat.webhookUrl` to your own team's space, never a client's. List and answer feedback in the operator admin app. Re-check all (`verify#AuditFindings`) starts one automation run per automation, and one more per 1,000 orders, through run admission. The nightly purge deletes a finding's acknowledgement with the finding; feedback rows are not purged. Roll back by redeploying 3.4.8 with app `v4.4.10`: the new tables stay and are not read, so acknowledged findings count as open again.
 
 **3.4.10.** `save#RuleSetRun` takes `file1ExtractOptions` and `file2ExtractOptions` (omitted keeps, sent replaces, an empty map clears). Roll back by redeploying 3.4.9 with app `v4.4.11`: options saved meanwhile stay stored and keep working.
 
@@ -526,7 +526,7 @@ Set `feedback.chat.webhookUrl` to your own team's space, never a client's. List 
 
 **3.4.13 to 3.4.15.** 3.4.13 adds the tenant filters for the two lookup override tables, which are created on boot. `lookup#Order` (3.4.14) also lists findings a check keyed by another system's ids. `get#AuditChangeProposal` and `list#AuditChangeProposals` refuse a view-only user (3.4.15). Roll back 3.4.14 and 3.4.15 by redeploying the patch before.
 
-**3.4.16.** **Run the pending migrations after the boot** (`run#PendingMigrations`, a dry run first): `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only, no row changed. Moqui never relaxes an existing column, so until it runs an acknowledgement with no note fails. Deploy app `v4.4.15` after it.
+**3.4.16.** **Run the pending migrations after the boot** from the operator admin app, a dry run first: `ACK_NOTE_NULLABLE` makes `AUDIT_FINDING_ACKNOWLEDGEMENT.NOTE` nullable, the schema only, no row changed. Moqui never relaxes an existing column, so until it runs an acknowledgement with no note fails. Deploy app `v4.4.15` after it.
 
 ### Rollback
 
@@ -538,13 +538,13 @@ Cut together with app `v4.3.0` and `darpan-agent v0.4.0`; backend `v3.3.2` and a
 
 ### Operators
 
-- Editable in the admin app and with `darpan-admin`, without a deploy: every email's words and subject, with a live preview; tunables such as run admission caps, retries, run-health thresholds and the two-factor reminder cadence; scheduled jobs' crons, pause states and parameters; retention periods, per tenant too, and the purge days for result and extract files; the mascot's hints and glossary; and the agent's prompts, models, prices, replies and per-tenant daily cap.
+- Editable in the admin app, without a deploy: every email's words and subject, with a live preview; tunables such as run admission caps, retries, run-health thresholds and the two-factor reminder cadence; scheduled jobs' crons, pause states and parameters; retention periods, per tenant too, and the purge days for result and extract files; the mascot's hints and glossary; and the agent's prompts, models, prices, replies and per-tenant daily cap.
 - A deploy keeps every edit: job seeds carry defaults only, applied to jobs nobody edited. Resuming a job that deletes data, or shortening a retention period while it runs, needs a fresh preview.
 - An agent model without a price refuses the turn instead of spending untracked; enter the price first when moving to a new model.
 - Deploy the backend first, then the app, then the admin app. After deploy, run the `RETIRED_JOB_PARAMETERS` migration (dry run, then real): it moves the purge jobs' old `retentionDays` parameters into their settings.
 - The agent's author model is no longer a JVM property; set every role's model in the admin app.
 - A conclusion rule can read any field of the HotWax order, also on a run that filters stores or channels: the read asks for every field the run's rules and conclusion rules use. Before, such a condition saw a blank and never matched (3.3.1).
-- The Schedule page lists every job in production, and a job's time, parameters and pause state can be changed there and with `darpan-admin job` (3.3.2).
+- The Schedule page lists every job in production, and a job's time, parameters and pause state can be changed there (3.3.2).
 - A once-a-day job can be moved to any daily time on a server whose clock keeps daylight saving (3.3.2).
 - A migration you disable stays disabled after a deploy (3.3.2).
 
@@ -555,7 +555,6 @@ Cut together with app `v4.2.0`, `darpan-hotwax v1.2.0` and `darpan-agent v0.3.0`
 ### Operators
 
 - Deploy the backend before app `v4.2.0`: the passkey button calls two new methods.
-- `darpan-admin` signs in on UAT and prod by browser approval: the operator types the terminal's code in the Darpan app, and a super admin with two-factor on approves with a fresh passkey or app code. The session lasts 12 hours and is kept until it ends or `darpan-admin logout`. Only that admin session can call `admin.*` from a CLI.
 - Two-factor policy gains the role `everyone`; the super admin who dates `super admins` or `everyone` must keep a second way back in: a passkey and an authenticator app, or unused recovery codes. Clearing a date is never blocked. Policy dates are on the UTC calendar: `2026-12-02` starts at 00:00 UTC.
 - A daily job at 15:00 UTC sends the reminder emails and does nothing while no policy has a date.
 - Passkey-only sign-in is rate-limited per address and answers an unknown username the same as a known one.
@@ -602,11 +601,11 @@ Cut together with app `v4.1.0`, `darpan-hotwax v1.1.0`, `shopify-darpan v0.10.0`
 ### Upgrade
 
 - Start the new image first: it creates the new tables for two-factor, passkeys, retention and Shopify apps.
-- From `v3.0.3`: load the seed records with `./gradlew loadDarpanUpgradeData` (90 records: two-factor policies and email templates, the tenant welcome template, the extract and retention jobs, and the tenant filters), then `run#PendingMigrations`, dry run first. One migration, `NS_AUTH_ACCOUNTS`, records each NetSuite auth profile's account.
+- From `v3.0.3`: load the seed records with `./gradlew loadDarpanUpgradeData` (90 records: two-factor policies and email templates, the tenant welcome template, the extract and retention jobs, and the tenant filters), then run the pending migrations from the operator admin app, dry run first. One migration, `NS_AUTH_ACCOUNTS`, records each NetSuite auth profile's account.
 - From an earlier `v3.0` patch, load the `v3.0.3` records first; see that section.
 - Build with a `MOQUI_FRAMEWORK_REF` that includes PBKDF2 hashing, and deploy app `v4.1.0` with the backend.
 - Check your API clients first. A script that sends a password as HTTP Basic or as `authUsername`/`authPassword` gets HTTP 401: move it to `login#Session` and the `login_key` header, or to a [GraphQL API key](/graphql/authentication). A `/Login` health check gets 404; check `/` (a redirect) or `/status` from inside the container instead.
-- Turn on two-factor sign-in after the deploy: each super admin sets up a second factor, then `admin.SecurityAdminServices.update#TwoFactorPolicy` makes a role required from a date. Set `DARPAN_APP_BASE_URL` (or the `DARPAN_WEBAUTHN_*` variables) first if your users will use passkeys.
+- Turn on two-factor sign-in after the deploy: each super admin sets up a second factor, then an operator makes a role required from a date in the admin app. Set `DARPAN_APP_BASE_URL` (or the `DARPAN_WEBAUTHN_*` variables) first if your users will use passkeys.
 - The retention job is seeded paused and every period is unset, so it deletes nothing until you set a period and resume the job.
 
 ### Rollback
@@ -637,7 +636,7 @@ Cut together with app `v4.0.3`, `darpan-hotwax v1.0.1`, `shopify-darpan v0.9.1`,
 
 - Start the new image first: it creates the new tables and columns.
 - From `v3.0.0` or `v3.0.2`: start the `v3.0.3` image. From `v3.0.0` it adds one column. Two seed records (the item quantity fields on the rules board) load at start, or with `./gradlew loadDarpanUpgradeData`. There are no migrations.
-- From `v2.1.12`: load the seed records with `./gradlew loadDarpanUpgradeData` (150 records from `v2.1.12`, including the tenant filters for the new entities, and the 2 of `v3.0.3`), then `run#PendingMigrations`, dry run first. Four migrations run once each: stored HotWax sources move from the retired REST endpoints to GraphQL (the dry run names any transfer-order or line-unit source with no GraphQL endpoint), statement links lose their expected-cause lists, each audit gets one schedule, and pending findings open.
+- From `v2.1.12`: load the seed records with `./gradlew loadDarpanUpgradeData` (150 records from `v2.1.12`, including the tenant filters for the new entities, and the 2 of `v3.0.3`), then run the pending migrations from the operator admin app, dry run first. Four migrations run once each: stored HotWax sources move from the retired REST endpoints to GraphQL (the dry run names any transfer-order or line-unit source with no GraphQL endpoint), statement links lose their expected-cause lists, each audit gets one schedule, and pending findings open.
 
 ### Rollback
 
@@ -669,7 +668,7 @@ Cut together with `darpan-hotwax v0.10.4`, `netsuite-darpan v0.4.3` and `shopify
 ### Upgrade
 
 - Start the new image first: it creates the new tables and columns.
-- Load the seed records with `./gradlew loadDarpanUpgradeData`, then `run#PendingMigrations`: 103 records from `v2.0.0`, the 5 of `v2.1.1` from `v2.1.0`, the 3 of `v2.1.2` from `v2.1.1`, the 1 of `v2.1.3` from `v2.1.2`, none for `v2.1.4`, the 14 of `v2.1.5` from `v2.1.4`, and none for `v2.1.6` through `v2.1.12`. `run#PendingMigrations` then folds every automation's history into its stored streak once.
+- Load the seed records with `./gradlew loadDarpanUpgradeData`, then run the pending migrations from the operator admin app: 103 records from `v2.0.0`, the 5 of `v2.1.1` from `v2.1.0`, the 3 of `v2.1.2` from `v2.1.1`, the 1 of `v2.1.3` from `v2.1.2`, none for `v2.1.4`, the 14 of `v2.1.5` from `v2.1.4`, and none for `v2.1.6` through `v2.1.12`. The migration run then folds every automation's history into its stored streak once.
 - Audit catalogues and checks are tenant configuration: load them per tenant, one file at a time, with `DARPAN_UPGRADE_DATA_TYPES=darpan-tenant-config` and `DARPAN_UPGRADE_DATA_LOCATION=component://darpan/data/<file>`.
 - Play each audit once from its page to create its automations, then schedule and enable them.
 
@@ -684,7 +683,7 @@ Cut together with app `v3.0.0`, `darpan-hotwax v0.9.0`, `shopify-darpan v0.7.0`,
 ### Operators
 
 - All five backend components and the app deploy together. The backend seeds sources whose extract services exist only in the new connector versions, and the new connectors need the new backend. No mixed combination works.
-- `/rpc/json` answers HTTP 403 for any method outside `facade.*`, `admin.*` and `gql.*`, before dispatch. The framework's `/rest/login` is closed. Darpan's own clients use nothing else.
+- `/rpc/json` answers HTTP 403 for any method outside `facade.*`, `gql.*` and the operator methods, before dispatch. The framework's `/rest/login` is closed. Darpan's own clients use nothing else.
 - Run steps: verification records `VERIFY_MISSING`, `VERIFY_EXCHANGE` or `VERIFY_RETURNS` instead of `VERIFY`, a `CONCLUDE` step follows, and `WRITE_OUTPUT` and `NOTIFY` move to 9 and 10. Past runs keep their steps.
 - Every tenant-owned table is under the tenant filter. Rows with no tenant stamp disappear from tenant reads, so count them before upgrading.
 - Saved source filters on Shopify orders start applying after the upgrade; until now they were stored and ignored.
@@ -705,7 +704,7 @@ Cut together with app `v3.0.0`, `darpan-hotwax v0.9.0`, `shopify-darpan v0.7.0`,
 - Before loading, count rows with no tenant stamp, using the queries in the upgrade file's header (expect 0), and list saved source filters on Shopify-orders sources. If a filter, key-field or scope count is not 0, run `reconciliation.ReconciliationRuleEngineServices.sweep#RuleChildTenantStamps` and count again.
 - Build from `darpan-docker-config` `v2.0.0`, which pins all five backend components, and deploy it with app `v3.0.0`.
 - Load `v2.0.0`'s 80 records with `./gradlew loadDarpanUpgradeData`.
-- Then, once per environment, run the `RETIRED_FIELDS` migration with force set (`admin.MigrationAdminServices.run#Migration migrationId=RETIRED_FIELDS force=true`), then `run#PendingMigrations`. Skip the forced run and the rules board offers two return-status fields, one of which matches nothing. Re-add any rule on the old field on **Return status** with `IN_PROGRESS`.
+- Then, once per environment, run the `RETIRED_FIELDS` migration with force set from the operator admin app, then the pending migrations. Skip the forced run and the rules board offers two return-status fields, one of which matches nothing. Re-add any rule on the old field on **Return status** with `IN_PROGRESS`.
 - Client-specific rule sets ship as tenant configuration and load per tenant, not with the upgrade.
 - Probe the method fence afterwards: an anonymous call to `org.moqui.impl.UserServices.update#Password` over `/rpc/json` must answer HTTP 403.
 
@@ -722,7 +721,7 @@ Cut together with app `v2.6.1` and `shopify-darpan v0.6.1`. One section covers t
 ### Operators
 
 - Slack needs no deployment configuration for the bot-token route. The one-click install additionally needs `darpan.slack.clientId`, `darpan.slack.clientSecret` and a resolvable redirect URI.
-- One-time data migrations run through a registry with a ledger, prerequisites and a supervisor, exposed to the admin application and as a `Migrations` screen. `run#PendingMigrations` is idempotent and safe to run on every deployment.
+- One-time data migrations run through a registry with a ledger, prerequisites and a supervisor, run from the operator admin app. Running the pending migrations is idempotent and safe to run on every deployment.
 - Source configurations carry explicit per-endpoint access. Endpoints not enabled are disabled, including endpoints added to the registry later.
 - Blank CSV cells are now read as empty values rather than as absent fields, which changes what a comparison reports for files with blank cells.
 - A database source fails an extraction that exceeds its max-rows cap rather than truncating it.
@@ -752,8 +751,8 @@ Cut together with app `v2.6.1` and `shopify-darpan v0.6.1`. One section covers t
 
 - Coming from `v1.4.0`: load `v1.5.0`'s 54 seed records via `./gradlew loadDarpanUpgradeData`, then `v1.5.1`'s 2. `v1.4.0`'s upgrade data is a prerequisite.
 - Already on `v1.5.0`: load `v1.5.1`'s 2 records only. They add the **Return workflow status** field to the rules board and let the Shopify returns connector carry exclusion rules. Until they load, the exclusion control is hidden for that connector.
-- Then run `run#PendingMigrations` once, or use the Migrations screen: it walks the registered one-time migrations, skips any already applied, and is safe to run again. That covers the `v1.2.0` and `v1.3.0` one-time services, so an environment behind on either no longer needs to chase them separately.
-- **One step is not covered by that sweep.** The Shopify return-status field was renamed within `v1.5.1`, and a seed load never deletes, so the superseded field must be swept explicitly, once per environment, after the load: run the `RETIRED_FIELDS` migration with force set, from the Migrations screen or as `admin.MigrationAdminServices.run#Migration migrationId=RETIRED_FIELDS force=true`. It is safe to run more than once. Skip it and the rules board offers two return-status fields, one of which matches nothing.
+- Then run the pending migrations once from the operator admin app: it walks the registered one-time migrations, skips any already applied, and is safe to run again. That covers the `v1.2.0` and `v1.3.0` one-time services, so an environment behind on either no longer needs to chase them separately.
+- **One step is not covered by that sweep.** The Shopify return-status field was renamed within `v1.5.1`, and a seed load never deletes, so the superseded field must be swept explicitly, once per environment, after the load: run the `RETIRED_FIELDS` migration with force set, from the operator admin app. It is safe to run more than once. Skip it and the rules board offers two return-status fields, one of which matches nothing.
 - Any exclusion rule saved against the superseded field keeps its stored expression and matches nothing. Re-add it on **Return workflow status** with values `REQUESTED,OPEN`.
 - Of `v1.5.0`'s 54 records, fifty-one are additions. Three restate rows that already exist: the stored `OMS` and `SHOPIFY` names become "HotWax" and "Shopify" wherever a system is named, and HotWax transfer orders group under HotWax in the source picker. Renaming affects future runs only — a run's file labels are recorded when it executes, so past runs keep the names they were given.
 - No schema migration is required; new tables and fields are created on startup.

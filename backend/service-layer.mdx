@@ -16,7 +16,7 @@ facade.ReconciliationFacadeServices.list#SavedRuns
 | Layer | Role |
 | --- | --- |
 | Facade services (`facade.*`) | Public JSON-RPC contracts used by the app. They validate inputs, enforce tenant access, normalize parameters, and shape responses. |
-| Admin services (`admin.*`) | Operator-only contracts for the Darpan admin app: tenants, users, memberships, migrations, and the admin session. Restricted to super admins through the `DARPAN_ADMIN_API` artifact group. Not part of the public API. |
+| Operator services | Operator-only contracts for the Darpan admin app, restricted to super admins. Not part of the public API and not documented here. |
 | Core services | Internal services that perform reconciliation, schema, rule, migration, and file-processing work. Not callable remotely (`allow-remote="false"`). |
 | Entity operations | Moqui entity finds and writes, usually inside XML actions. |
 | Helper code | Groovy classes for dense processing such as Spark, Drools, streaming file I/O, HTTP clients, crypto, and non-trivial JSON work. |
@@ -27,7 +27,7 @@ Facade services are granted to every signed-in Darpan user through the `DARPAN_F
 
 Sixteen facade services accept anonymous calls: the sign-in, two-factor, passkey and password-reset steps in `AuthFacadeServices.xml`, and `start#CliLogin` and `poll#CliLogin` in `CliAuthFacadeServices.xml`. The service catalog lists them. Without a session, the two-factor and passkey steps act only for the account named by the single-use challenge token that `login#Session` returned. Every other facade service requires a signed-in user.
 
-`/rpc/json` is fenced to Darpan's own namespaces. `RpcMethodFence` (`src/main/groovy/darpan/facade/common/RpcMethodFence.groovy`), wired as a webroot before-request hook in the component `MoquiConf.xml`, refuses any method that does not start with `facade.`, `admin.` or `gql.`, checking the top-level method and every batch entry, with an `ArtifactAuthorizationException` (HTTP 403) before dispatch. That includes stock Moqui services marked `allow-remote="true"`. `gql.*` stays callable because each moqui-gql remote service gates itself. The same fence closes the framework's `/rest/login` transition. `/rest/s1/*` is not affected.
+`/rpc/json` is fenced to Darpan's own namespaces. `RpcMethodFence` (`src/main/groovy/darpan/facade/common/RpcMethodFence.groovy`), wired as a webroot before-request hook in the component `MoquiConf.xml`, refuses any method outside Darpan's own namespaces, checking the top-level method and every batch entry, with an `ArtifactAuthorizationException` (HTTP 403) before dispatch. That includes stock Moqui services marked `allow-remote="true"`. A caller with no sign-in reaches only the sign-in, password-reset and CLI device sign-in methods; any other method gets one HTTP 401 that names nothing, before its parameters are read. The same fence closes the framework's `/rest/login` transition. `/rest/s1/*` is not affected.
 
 `PasswordOnlyRouteFence` (`src/main/groovy/darpan/facade/auth/PasswordOnlyRouteFence.groovy`) runs before `RpcMethodFence` in the same hook. A request that carries an HTTP Basic `Authorization` header, or `authUsername`, `authPassword` or `authUserAccount` in its parameters or anywhere in its JSON body (each call of a batch, or GraphQL variables), is signed out and answered 401 with `Sign in through the Darpan app. Passwords are not accepted on this request.`, whether the password was right or not. The framework's `/Login`, `/SecondFactor` and `/ChangePassword` screens answer 404. Every client signs in through `facade.AuthFacadeServices.login#Session`, which asks for the second factor, and sends the returned key as the `login_key` header (or the session cookie in the browser).
 
@@ -108,14 +108,14 @@ The remote API contract is generated from the service XML, not written by hand.
 
 | Command | What it does |
 | --- | --- |
-| `./gradlew :runtime:component:darpan:generateApiContract` | Regenerates `docs/api-contract/openapi.json` and `docs/api-contract/methods.txt` from the `facade.*` and `admin.*` service files, including the connector components' facades. |
+| `./gradlew :runtime:component:darpan:generateApiContract` | Regenerates `docs/api-contract/openapi.json` and `docs/api-contract/methods.txt` from the service files, including the connector components' facades. |
 | `./gradlew :runtime:component:darpan:checkApiContract` | Fails when the committed contract has drifted from the service XML. |
 
 `ApiContractGeneratorTests` runs the same drift check inside the test suite, so a service change that skips regeneration fails the build. The contract carries a version number that changes only on a breaking change: a removed method, a removed or renamed parameter or output field, or a type change. Additive changes keep the version.
 
 When you add or change a remote service:
 
-1. Define it in the right namespace: `facade.*` for the app, `admin.*` for operator-only work.
+1. Define it under `service/facade/` as a `facade.*` service.
 2. Regenerate the contract and commit it with the service change.
 3. Refresh the app's copy of the contract (`npm run sync-contract` in `darpan-ui`) when the app calls the new method.
 

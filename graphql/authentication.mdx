@@ -49,7 +49,7 @@ The same steps, written for tenant admins, are in [Manage tenant settings](https
 
 ## Tenant scope
 
-A key reads its own tenant and nothing else. A Darpan super-admin can attach a caller profile to a key for its cost and throttle limits; a product-store scope on that profile has no effect on the API-key endpoint. On the signed-in session endpoint the Darpan app uses, a caller profile's product-store scope narrows the signed-in tenant's data to that store. It is added to the tenant condition and never replaces it, so it cannot reach another tenant's records.
+A key reads its own tenant and nothing else. A Darpan operator can attach a caller profile to a key for its cost and throttle limits; a product-store scope on that profile has no effect on the API-key endpoint. On the signed-in session endpoint the Darpan app uses, a caller profile's product-store scope narrows the signed-in tenant's data to that store. It is added to the tenant condition and never replaces it, so it cannot reach another tenant's records.
 
 ## When a key is refused
 

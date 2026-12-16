@@ -61,7 +61,7 @@ The assignable tenant roles are:
 
 Run access covers running and connecting, not only starting a run: playing an audit, resolving a finding, running a saved run, a one-off comparison or a reconciliation, and saving or deleting connections (NetSuite auth and RESTlet, SFTP, Shopify, HotWax OMS, database connections and queries). Changing setup, such as schemas, saved runs and rules, still needs edit access. The agent is limited to edit access: `send#AgentTurn` refuses a tenant user or a view-only member before anything is stored or sent to the model.
 
-Super admin is not a tenant role. It is granted through the `DARPAN_SUPER_ADMIN` or `ADMIN` group and applies across tenants. `admin.UserAdminServices.add#DarpanAdmin` grants `DARPAN_ADMIN` (the default) or `DARPAN_SUPER_ADMIN`, and `remove#DarpanAdmin` ends it; the admin user list and detail return each user's Darpan-wide roles in `darpanRoles`.
+Super admin is not a tenant role. It is granted through the `DARPAN_SUPER_ADMIN` or `ADMIN` group and applies across tenants. An operator grants `DARPAN_ADMIN` or `DARPAN_SUPER_ADMIN`, and ends it, from the operator admin app.
 
 That split lets the backend decide whether the current user can view, run, or edit the active tenant's data without applying one global role everywhere.
 

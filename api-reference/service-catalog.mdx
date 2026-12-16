@@ -3,7 +3,7 @@ title: "Service catalog"
 description: "Verified backend facade services exposed through Darpan JSON-RPC."
 ---
 
-Every method below is called as the JSON-RPC `method` value. The generated contract builds this list from the services marked for remote calls in `service/facade/` and `service/admin/` of the Darpan backend component, plus `service/facade/` and `service/admin/` of the integration components. `facade.*` methods are the public API. `admin.*` methods are operator-only and listed under [Administration](#administration); they are not part of the public API.
+Every method below is called as the JSON-RPC `method` value. This catalog lists the public `facade.*` methods: the services marked for remote calls in `service/facade/` of the Darpan backend component and of the integration components.
 
 This catalog matches Darpan 3.9.1 (contract version 8).
 
@@ -59,7 +59,7 @@ The Darpan CLI signs in with a device code. The CLI starts and polls without a s
 
 | Method | Purpose |
 | --- | --- |
-| `start#CliLogin` | Start a CLI sign-in. Returns the device code the CLI polls with and the user code (`XXXX-XXXX`) the person approves in the app; both expire in 10 minutes. Optional `scope`: `TENANT` (the default) or `ADMIN`, the darpan-admin CLI, which may call `admin.*` for 12 hours and which only a super admin may approve. At most 10 starts a minute from one address. Anonymous. |
+| `start#CliLogin` | Start a CLI sign-in. Returns the device code the CLI polls with and the user code (`XXXX-XXXX`) the person approves in the app; both expire in 10 minutes. Optional `scope`: `TENANT` (the default) or an operator scope only a super admin may approve. At most 10 starts a minute from one address. Anonymous. |
 | `poll#CliLogin` | Ask whether a sign-in was approved: `PENDING`, `APPROVED`, `DENIED` or `EXPIRED`. The first poll after approval returns the login key and claims the request; any later poll answers `EXPIRED`. `DENIED` means the approver's sign-ins were ended (a password change or reset, sign-out everywhere, two-factor turned on) or their account or CLI access was switched off before the CLI collected its key. Anonymous. |
 | `get#CliLoginRequest` | What a waiting sign-in asks for, by user code: the computer name the CLI reported, its status and its expiry, so the person can check it before approving. |
 | `approve#CliLogin` | Approve a waiting sign-in as the signed-in person, so the CLI's next poll gets a login key for them. Refused from a CLI session or when the CLI is not on for the account, and needs a current two-factor code or a passkey assertion when the approver has two-factor on. There is no deny: a sign-in nobody approves expires with its code. |
@@ -68,7 +68,7 @@ The Darpan CLI signs in with a device code. The CLI starts and polls without a s
 
 ### CLI access (`facade.CliAccessFacadeServices`)
 
-A Darpan admin turns the CLI on per user and tenant (see CLI access under [Administration](#administration)). Neither method is callable from a CLI session.
+A Darpan admin turns the CLI on per user and tenant. Neither method is callable from a CLI session.
 
 | Method | Purpose |
 | --- | --- |
@@ -91,7 +91,7 @@ A Darpan admin turns the CLI on per user and tenant (see CLI access under [Admin
 | `list#SftpServers` / `save#SftpServer` | List and save SFTP server records. `list` takes `includeArchived` to list binned servers too, with `isArchived` and `archivedDate`; `save` answers "not found" for a binned server. |
 | `delete#SftpServer` / `restore#SftpServer` | Move a tenant-owned SFTP server to the connection bin, and bring it back. Owner only. `delete` is refused while another tenant still has access to the server and while it feeds an audit, and pauses the automations that read it; `restore` leaves them paused. A missing, foreign or (for `delete`) already-binned server gets one "not found" answer. |
 | `list#BinnedConnections` | The active tenant's connections in the bin, across every connector, newest first, and `windowDays`: how many days a deleted connection stays in the bin before retention purges it (the tenant's own period, else the instance's; empty when the tenant keeps them until restored). Each entry is only its type, id, name, `archivedDate` and restore method, never a credential. |
-| `list#GraphqlApiKeys` / `create#GraphqlApiKey` / `rotate#GraphqlApiKey` / `disable#GraphqlApiKey` | The active tenant's public GraphQL API keys (Tenant Settings > API keys). Tenant admin or super-admin of the live active tenant; another tenant's key reads as not found. `list` answers `apiKeys` (`apiKeyId`, `clientName`, `enabled`, `active`, `expireDate`, `lastUsedDate`, `createdDate`, `createdByUserId`) and `maxExpireDays`, never a key or its hash. `create` takes `clientName` and optional `expireDays` (1 to `maxExpireDays`, blank = the maximum) and answers the raw `apiKey` once with `apiKeyId` and `expireDate`. `rotate` takes `apiKeyId`, optional `graceMinutes` (0 to 1440, default 60) and `expireDays`, and answers the new raw `apiKey` once, `newApiKeyId`, `expireDate` and `oldKeyExpireDate`. `disable` takes `apiKeyId`; calling it twice is harmless. Thin wrappers over `gql.GqlAuthServices`; excluded from the CLI so a key never reaches an AI transcript. |
+| `list#GraphqlApiKeys` / `create#GraphqlApiKey` / `rotate#GraphqlApiKey` / `disable#GraphqlApiKey` | The active tenant's public GraphQL API keys (Tenant Settings > API keys). Tenant admin of the live active tenant, or a Darpan operator; another tenant's key reads as not found. `list` answers `apiKeys` (`apiKeyId`, `clientName`, `enabled`, `active`, `expireDate`, `lastUsedDate`, `createdDate`, `createdByUserId`) and `maxExpireDays`, never a key or its hash. `create` takes `clientName` and optional `expireDays` (1 to `maxExpireDays`, blank = the maximum) and answers the raw `apiKey` once with `apiKeyId` and `expireDate`. `rotate` takes `apiKeyId`, optional `graceMinutes` (0 to 1440, default 60) and `expireDays`, and answers the new raw `apiKey` once, `newApiKeyId`, `expireDate` and `oldKeyExpireDate`. `disable` takes `apiKeyId`; calling it twice is harmless. Thin wrappers over `gql.GqlAuthServices`; excluded from the CLI so a key never reaches an AI transcript. |
 | `list#NsAuthConfigs` / `save#NsAuthConfig` / `delete#NsAuthConfig` / `restore#NsAuthConfig` | List, save, delete and restore NetSuite auth configurations. `delete` is owner-only, refused while the configuration is shared with another tenant, while NetSuite checks or saved runs still use it, naming them, and while it feeds an audit; otherwise it moves the configuration to the connection bin, keeping its endpoint settings and kept data, and pauses the automations that read it. `restore` (owner only) brings it back with its automations still paused. `list` takes `includeArchived`. |
 
 ## App content (`facade.AppContentFacadeServices`)
@@ -364,7 +364,7 @@ Which endpoints of a connected system a given source configuration may read.
 
 ## Data source definitions (`facade.DataSourceDefinitionFacadeServices`)
 
-A data source definition describes a GraphQL or REST JSON read that connectors run. Definitions are platform config that every tenant's runs read, so these methods are super-admin only and are not callable from a CLI session. A definition is never edited in place: a save makes a new `DRAFT` version of its family, and an `ACTIVE` version keeps its document. Saves and retirements are recorded in the admin audit log.
+A data source definition describes a GraphQL or REST JSON read that connectors run. Definitions are platform config that every tenant's runs read, so only a Darpan operator may call these methods, and not from a CLI session. A definition is never edited in place: a save makes a new `DRAFT` version of its family, and an `ACTIVE` version keeps its document. Saves and retirements are recorded in the admin audit log.
 
 | Method | Purpose |
 | --- | --- |
@@ -424,236 +424,6 @@ A NetSuite check is a SuiteQL query definition that a run reads one NetSuite acc
 | --- | --- |
 | `get#ShopifyGraphqlSchema` | The Shopify Admin GraphQL schema an agent can ask about, trimmed to the types reachable from the Query root; mutations and subscriptions are left out. Read from Shopify once and kept for 24 hours per connection. Needs view access. |
 | `run#ShopifyGraphqlAgentQuery` | Run one fresh, read-only GraphQL query that an agent wrote, through a Shopify connection the active tenant stores. Mutations, subscriptions and introspection are refused; an answer over 5 MB is refused with advice to ask for less. Needs run access. |
-
-## Administration
-
-<Warning>
-Operator-only. The `admin.*` methods below are not part of the public API, and integrations should not depend on them. They serve the operator admin application and are reachable only by a super-admin: a caller must pass the `DARPAN_ADMIN_API` artifact fence and a super-admin content gate. A non-super-admin caller is denied before the service body runs.
-</Warning>
-
-### Tenants (`admin.TenantAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `create#Tenant` | Create a tenant: the user group and its tenant settings in one transaction. |
-| `update#Tenant` | Rename a tenant, change its timezone, or both. |
-| `deactivate#Tenant` | Hide a tenant from the tenant app and from active-tenant selection. A flag, not a delete. |
-| `reactivate#Tenant` | Re-enable a deactivated tenant. |
-| `get#TenantList` | All tenants, including deactivated ones, with member counts. |
-| `get#TenantDetail` | One tenant with its settings and active members. |
-
-### Users (`admin.UserAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `create#UserAccount` | Create a user with a temporary password, forced to change at first login. The temporary password is kept encrypted for the user's tenant welcome emails until they set their own or the keep period (`darpan.admin.tempPasswordKeepDays`) ends. |
-| `update#UserAccount` | Update a user's display name, email, or both. |
-| `disable#UserAccount` | Disable a user and revoke their live login keys. Disabling yourself is refused. |
-| `enable#UserAccount` | Re-enable a disabled user. |
-| `reset#Password` | Set a temporary password, forced to change at next login, and revoke live login keys. The new temporary password replaces any kept one for the welcome emails. |
-| `get#UserList` | Paged search over username, email and display name. `darpanAdminsOnly` limits it to users with a Darpan-wide role in force. Each user carries `darpanRoles` and `twoFactor` (`ON`, `OFF` or `REQUIRED_NOT_SET_UP`). |
-| `get#UserDetail` | One user with account state, Darpan-wide roles (`darpanRoles`), two-factor state (`twoFactor`, since when, required from when, whether the app is on, live passkey count) and active tenant memberships. Never a secret or credential id. |
-| `add#DarpanAdmin` / `remove#DarpanAdmin` | Start or end a user's `DARPAN_ADMIN` or `DARPAN_SUPER_ADMIN` role; `remove` without a role ends both. Ending a role end-dates the membership, and ending your own super admin is refused. Idempotent (`changed` is false when nothing changed); each change writes an admin audit row. |
-| `reset#TwoFactor` | End a user's two-factor (authenticator app, passkeys and recovery codes) and every session and CLI key, so a user whose role requires it sets it up again at the next sign-in. Needs a reason and the acting operator's own current code or passkey assertion; refused on one's own account. Writes an admin audit row and emails the user. |
-
-### Membership (`admin.MembershipAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `add#TenantMember` | Add a user to a tenant with a tenant-scoped role. Both membership records are written together or not at all. Sends the tenant welcome email, with the temporary password while one is kept, unless `sendWelcome` is false or the account has no email address or is disabled. `welcomeSent` says whether the mail server accepted it and `welcomeWithPassword` whether it carried the password; a failed send does not fail the grant. |
-| `update#TenantMemberRole` | Change a member's tenant role by end-dating the old permission row and creating the new one. |
-| `remove#TenantMember` | Remove a user from a tenant by end-dating both membership records, and clear their active-tenant preference if it pointed there. |
-| `send#TenantWelcome` | Re-send the tenant welcome email to a current member: the tenant, their role, their username, where to sign in, and their temporary password while one is kept. Refused for a deactivated tenant, a disabled user, a user with no email address, or a user who is not a member. Waits for the mail server: a refused send is an error, and `ok` means accepted, not delivered. `withPassword` says whether it carried the password. |
-
-### Security (`admin.SecurityAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#TwoFactorPolicies` | Each role the two-factor policy covers (`ADMIN`, `DARPAN_SUPER_ADMIN`, `DARPAN_ADMIN`, and tenant admin in any tenant) with its required-from date, who last changed it, and which members are and are not enrolled, plus the count of enrolled super admins. |
-| `update#TwoFactorPolicy` | Require two-factor for a role from a date (a future date is a grace period) or make it optional again (`clear`). Needs the acting operator's own current code or passkey assertion; requiring it for `ADMIN`, `DARPAN_SUPER_ADMIN` or `EVERYONE` is refused unless the acting super admin keeps a second way back in (a passkey and an authenticator app, or unused recovery codes); clearing a date is never blocked, and `DARPAN_ADMIN` and `DARPAN_TENANT_ADMIN` are not subject to the rule. Writes an admin audit row. |
-| `rotate#EncryptedFields` | Report which key each stored encrypted value (connection credentials, two-factor secrets) decrypts under, or with `dryRun` false re-encrypt them with the current key. Needs the acting operator's own current code or passkey assertion; a real run is refused unless an old key different from the current one is configured. Writes an admin audit row with counts, never values. |
-
-### Migrations (`admin.MigrationAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#MigrationStatus` | Registry and ledger state for every registered migration on the installation, in sequence order, with the most recent attempt's detail. |
-| `get#MigrationHistory` | Every recorded attempt at one migration, newest first, each with its own sanitized failure detail. |
-| `run#PendingMigrations` | Run every registered migration with no success recorded, in sequence order. Idempotent — a second call applies nothing. |
-| `dryRun#PendingMigrations` | Preview what running the pending migrations would do. Writes dry-run ledger rows only, which never satisfy the already-applied check. |
-| `run#Migration` | Run one named migration for targeted remediation. Parked migrations are refused, prerequisites enforced, already-applied migrations skipped. |
-| `dryRun#Migration` | Preview one named migration, parked or not (3.7.0; a preview changes nothing). |
-| `set#MigrationEnabled` | Park or unpark a migration. Parking lets the rest of a sweep proceed when one migration is broken, rather than stranding all of them. A parked migration reports `DISABLED`, and a real run of it is refused even when named directly. |
-
-### Retention (`admin.RetentionAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#RetentionPeriods` | The retention periods in force: per table the instance period (days, blank = keep forever, and whether it comes from a setting row, a JVM property or the default), every tenant's own period, the nightly purge days, the delete batch size, and whether the retention job is paused. |
-| `update#RetentionPeriods` | Set, for the instance or one tenant, how long each table keeps its rows: a whole number of days from 1 to 3650, `forever`, or (a tenant only) `inherit`. A tenant's own period wins for that tenant's rows only. Refused as a whole, nothing saved, on any invalid value, and on `forever` at instance level for a table with a default period (`SYNC_PULSE_SAMPLE`, 30 days; a tenant may still keep forever). Shortening a period while the retention job runs needs `previewedRows` from a fresh preview. Writes an admin audit row. |
-| `dryRun#Retention` | Count the rows each table's retention period would delete now (`AUDIT_FINDING`, `RUN_RESULT`, `AGENT_MESSAGE`, `AGENT_QUERY_LOG`, `SYNC_PULSE_SAMPLE`), per table and tenant, for every tenant or one, with the configured periods or preview periods passed in `periodDays`. Deletes nothing; deletion runs only from the scheduled retention job. |
-
-### Schedule (`admin.ScheduleAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#ScheduleBoard` | Every tenant's scheduled automations on one instance-wide timeline, in the order the scheduler will submit them. Only each automation's next fire is authoritative; later entries are projected. |
-| `get#ServiceJobs` | Every scheduled job: cron, pause state, shipped defaults, the smallest gap an edited cron may leave, whether it is Darpan's own (editable), who edited it and when, the next 3 runs, the last run, whether resuming it needs a preview, and its parameters with their defaults. Crons run in the server's time zone. |
-| `preview#JobSchedule` | Check a cron for a job without saving: the problem (empty when fine), the next 5 runs and the smallest gap between runs. Quartz cron, six fields, at most 120 characters, must run within 400 days. |
-| `update#ServiceJob` | Edit a Darpan job's cron, pause state and parameters in one call, refused as a whole when any part is wrong. Resuming a job that deletes data needs `previewedRows` from a fresh preview. A cron change never fires off-cycle. Edits survive deploys. Writes an admin audit row. |
-| `reset#ServiceJob` | Put a Darpan job back on its shipped defaults (cron, pause state and parameters), or only the named parameters; the job then follows the defaults on every later deploy. A job already on its defaults changes nothing. Writes an admin audit row. |
-
-### Settings (`admin.SettingAdminServices`)
-
-Tunables stored as settings: a setting row wins over a JVM property of the same name, which wins over the shipped default. Edits apply within 30 seconds, with no restart.
-
-| Method | Purpose |
-| --- | --- |
-| `get#Settings` / `get#Setting` | Every setting by area, or one: key, type (`INT`, `BOOLEAN`, `DECIMAL`, `INT_LIST` or `STRING`), area, unit, description, default, range, the property value, the stored value, the value in force and where it comes from (`ROW`, `PROPERTY` or `DEFAULT`), and who last changed it. A `secret` setting's values are masked to an ellipsis and their last 6 characters. |
-| `update#Setting` | Save a production value for a setting. Refused, nothing saved, for an unknown key, a value of the wrong kind or out of range (a `STRING` is at most 2,000 characters), or one that breaks a rule against another setting. `errors.chat.webhookUrl` must be a Google Chat or Slack incoming webhook and `errors.email.to` and `audit.unexplained.email.to` each a list of email addresses. Writes an admin audit row, with a secret value masked. |
-| `reset#Setting` | Delete the stored value so the setting follows its JVM property or default again. Writes an admin audit row when there was a value. |
-
-### Emails (`admin.EmailAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#EmailTemplates` | Every email Darpan sends: id, description, the subject sends use, and how many blocks carry a production edit. |
-| `get#EmailTemplate` | One email: its subject and the shipped subject, every block with its shipped words, the production edit and the variables an edit may use, and the sample the preview renders. |
-| `preview#EmailTemplate` | Render the email as a send does, with a draft subject and draft blocks in place of the stored words. The draft goes through the same rules as an edit and is never saved. |
-| `update#EmailTemplate` | Save edits to an email's subject and blocks, all or nothing. Refused, nothing saved, for empty text, markup, over 2,000 characters, a variable the email does not have, a web or email address, or an unknown block. Writes an admin audit row. |
-| `reset#EmailTemplate` | Put the shipped words back, for the named blocks, the subject, or the whole email. Writes an admin audit row. |
-
-### Mascot words (`admin.AppContentAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `list#AppContent` | Every mascot entry, full rows, with whether it is edited, retired (a shipped entry a later release dropped) or shadowed by a shipped entry. |
-| `get#AppContentVocabulary` | What an entry may be bound to: every route with its path and anchors, the condition kinds, and the limits the rules enforce. |
-| `create#AppContentEntry` | Make a new admin entry. Every rule runs; any problem, or `dryRun`, saves nothing, and `problems` says why. Writes an admin audit row. |
-| `update#AppContentEntry` | Edit an entry; a shipped entry takes only title, body, aliases and hidden. Same rules and `dryRun` as create. Writes an admin audit row naming each changed field. |
-| `reset#AppContentEntry` | Clear the edits on a shipped entry so it follows the release again. Writes an admin audit row. |
-| `delete#AppContentEntry` | Delete an admin entry, or a retired shipped entry. A live shipped entry is refused: hide or reset it instead. Writes an admin audit row. |
-
-### Agent config (`admin.AgentConfigAdminServices`)
-
-Served by the `darpan-agent` component. The agent's numbers (budgets, timeouts, retries, thresholds) are settings under the "Agent" areas; these methods edit everything else. Shipped defaults stay in the component; an edit is a row, and a reset deletes it. No fresh two-factor code is asked; every write is audited.
-
-| Method | Purpose |
-| --- | --- |
-| `get#AgentConfig` | Every prompt, role model, model price, per-tenant daily cap and agent text, with its default and whether it is edited. |
-| `get#AgentPrompt` | One prompt with its default and its newest 10 versions. |
-| `update#AgentPrompt` | Save a prompt. Refused for an empty prompt, one over 100,000 characters, or one that names a tenant. Every save keeps a version; the audit row records its length, not its text. |
-| `update#AgentRoleModel` | Point a role (`ROUTER`, `INVESTIGATOR`, `AUTHOR`, `AUTHOR_ESCALATION`, `EMAIL_SMILE`, `AUDIT_RUN_WORDS` or `AUDIT_READ_REVIEW`) at a model. Refused for an unknown role, a malformed model id, or a model with no price. The next turn re-checks the model with the provider. |
-| `update#AgentModelPrice` | Add or edit a model's price in dollars per million tokens. A model without a price cannot be used. |
-| `update#AgentText` | Save a tool description, reply or notice. It must keep the default's `{tokens}`, be plain text and stay within its length cap. |
-| `update#AgentTenantDailyCap` | Set one tenant's daily dollar cap for the agent, inside the global cap's range. |
-| `reset#AgentConfigItem` | Delete an edit (a prompt, role model, price, text or tenant cap) so the item follows its shipped default. A price added by an admin cannot be reset while a role uses its model. |
-
-### Config transfer (`admin.TransferAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#TransferCatalog` | What a tenant can send: its audits, saved runs and connections. |
-| `export#ConfigBundle` | The bundle a target instance imports: the picked audits with every statement, check, run, query, conclusion code and connection they reach, plus picked runs and connections. Ids travel as references; secrets never travel in the bundle. When the caller has two-factor on, needs `twoFactorCode` or `twoFactorPasskeyAssertion`. |
-| `import#ConfigBundle` | Plan a bundle into a target tenant (a dry run that writes nothing), or apply the previewed plan by its hash, in one transaction: all of it or none of it. The plan blocks a value longer than its column holds on the target instance (`VALUE_TOO_LONG`, 3.6.4), so a clean plan applies. A bundle exported from 3.4.0 carries no automation filters; each automation takes its run's. On an instance with `DARPAN_IMPORT_CHAT_WEBHOOKS` off (3.10.0), a chat space's webhook is never written: a new space waits for its webhook, an existing one keeps its own, and the plan warns `CHAT_WEBHOOK_NOT_TAKEN`. |
-| `begin#SecretHandoff` | Start a credentials handoff on the target instance: a one-time key pair, valid for 30 minutes, that the source seals connection credentials to. Nothing is stored but an audit-log row. When the caller has two-factor on, needs `twoFactorCode` or `twoFactorPasskeyAssertion`. |
-
-### Shopify apps (`admin.ShopifyAppAdminServices`)
-
-Served by the `shopify-darpan` component.
-
-| Method | Purpose |
-| --- | --- |
-| `list#ShopifyApps` | Every Shopify app Darpan owns, with distribution, store, tenant, client id, scopes, active flag and whether a client secret is stored. Never the client secret. |
-| `save#ShopifyApp` | Create or update a Darpan Shopify app: `CUSTOM` (one store, and the one tenant allowed to install it) or `PUBLIC`. A new app needs client id, client secret and scopes; on update an empty value keeps the stored one. One active custom app per store and one active public app. |
-
-### Shopify API versions (`admin.ShopifyApiVersionAdminServices`)
-
-Served by the `shopify-darpan` component (3.7.0). Not on the CLI allowlist.
-
-| Method | Purpose |
-| --- | --- |
-| `list#ShopifyApiVersions` | Every Shopify Admin API version a live connection names, every dated version Darpan supports and every saved one: its retirement date (saved, or Shopify's rule), days left, state (`OK`, `DUE` within `warnDays`, `RETIRED`, `UNDATED`) and the connections on it, across every tenant. `warnDays` is 90. |
-| `save#ShopifyApiVersion` | Save the date Shopify retires one dated version (`apiVersion`, such as `2026-10`) when it is not Shopify's usual one, with an optional `note`. An empty `retiresDate` removes the saved date, so the version goes back to Shopify's rule. From 3.8.0 it takes `supported`: `Y` accepts the version on top of the ones the release ships, `N` withdraws it, `DEFAULT` goes back to the shipped list, with no deploy; absent, support is left as it is, and a support-only save leaves the date alone. Answers the version's row as `list#ShopifyApiVersions` reads it. |
-
-### Observe (`admin.ObserveAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#AdminSessionInfo` | Fence probe and admin route guard: returns the operator identity when the caller clears both the artifact fence and the super-admin gate. |
-| `get#LiveOperations` | What is running on this instance now, across every tenant: each in-flight reconciliation, automation and audit run with its stage, progress and health, the automation slots and overdue schedules, failures in the last 24 hours, the JVM's load, and the warnings that follow, critical first. |
-
-### AI access (`admin.AgentAccessAdminServices`)
-
-A user needs a grant to use the audit agent in a tenant: a time window and a required dollar limit. Each change is recorded in the admin audit log.
-
-| Method | Purpose |
-| --- | --- |
-| `list#AgentAccessGrants` | Grants across tenants with their spend and state, by tenant, user or status; revoked grants on request. |
-| `create#AgentAccessGrant` | Grant a tenant member AI access for a window (`thruDate` or `days`) and a limit in dollars, required and more than 0. The user's earlier grant in that tenant is revoked. |
-| `update#AgentAccessGrant` | Change a grant's end or limit. A limit can be changed but not removed; a grant that is then at its limit pauses. |
-| `pause#AgentAccessGrant` / `unpause#AgentAccessGrant` | Pause an active grant, or lift a pause, optionally with a higher limit or a later end. Unpausing is refused while spend is at or over the limit. |
-| `revoke#AgentAccessGrant` | Revoke a grant. The user has no AI access in that tenant until granted again. |
-| `get#AgentUsage` | AI spend for a user, a tenant or both over recent days: totals, by day, by role and model, and the grants. |
-
-### CLI access (`admin.CliAccessAdminServices`)
-
-Turning the Darpan CLI on for one user in one tenant. Not callable from a CLI session. Each change is recorded in the admin audit log.
-
-| Method | Purpose |
-| --- | --- |
-| `list#CliAccessGrants` | CLI grants across tenants with their state and the sign-in lifetime they give, by tenant, user or status. |
-| `create#CliAccessGrant` / `update#CliAccessGrant` | Turn the CLI on for a tenant member, with an optional end, or change a grant's end. Creating a grant revokes the user's earlier grant in that tenant. |
-| `pause#CliAccessGrant` / `unpause#CliAccessGrant` | Pause an active grant, so the user's CLI stops in that tenant on its next call, or lift a pause, optionally with a later end. Unpausing an ended grant is refused. |
-| `revoke#CliAccessGrant` | Revoke a grant. The user has no CLI in that tenant until granted again. |
-| `list#CliAccessRequests` | Users' requests across tenants, newest first; pending ones unless a status is given. |
-| `approve#CliAccessRequest` / `decline#CliAccessRequest` | Approve a pending request by creating a grant with the given end, or decline it with an optional note the user sees. Refused when the request is not pending; approval is also refused when the user is no longer a member. |
-
-
-### Loop keys (`admin.LoopAdminServices`)
-
-3.8.0. A key for a self-starting loop: a program that reads findings and proposes changes on its own. Super admin only. Not on the CLI allowlist.
-
-| Method | Purpose |
-| --- | --- |
-| `issue#LoopKey` | Issue a `LOOP`-scope CLI key to `userId`, a user who is a Company editor and nothing more in every tenant they belong to (a Darpan admin is refused; from 3.10.0 so is an account that must still change its password, `requirePasswordChange` Y, with the fix named: sign in once as the user and set a password, then issue the key). Answers the raw `loginKey` once and its `thruDate` (90 days); store it in the loop's secret. The key skips interactive two-factor and reaches only the loop's methods: reading audits, findings and runs, the read-only system queries, and proposing, planning, applying, reverting and rejecting changes. A loop applies a change on its own only where the `darpan.loop.apply.*` settings allow it, off by default; otherwise its changes wait for a person. Revoke it with `facade.CliAuthFacadeServices.revoke#CliSession` like any CLI session. Writes an admin audit row. |
-
-### Feedback (`admin.FeedbackAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#FeedbackList` | Feedback sent on audit findings, across tenants, unanswered first, then newest: each with its tenant, statement, cause, record, note, sender, age and any answer. `unansweredOnly` (default true) leaves out the answered ones; `limit` defaults to 50. |
-| `reply#Feedback` | Answer one piece of feedback by email to its sender, their note quoted, then save the answer; the answer is never shown in the app. A second reply overwrites the answer and sends again. Refused for a blank answer or an unknown id; when the email is not sent, nothing is saved. Writes an admin audit log row. |
-
-### Agent tickets (`admin.AgentTicketAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `list#AllBrainChangeTickets` | Tickets the audit agent raised, across tenants, newest first; optionally for one tenant or one status. |
-| `update#BrainChangeTicket` | Move a ticket on: `RECEIVED` to `ACCEPTED` or `DECLINED`, `ACCEPTED` to `SHIPPED` or `DECLINED`. `DECLINED` needs a reason; `SHIPPED` needs the version it shipped in. |
-
-### Knowledge base (`admin.KnowledgeAdminServices`)
-
-The knowledge base has a product tier, shipped as files or published as rows (3.6.3), and one tier per tenant. Each entry has an audience: agent, team or dev. Each call names at most one tenant. Writes run only on an instance where direct writes are enabled (a local instance); other instances receive tenant entries by config transfer.
-
-| Method | Purpose |
-| --- | --- |
-| `search#Knowledge` | Keyword search over the product tier and, when a tenant is named, that tenant's entries, merged by score. 5 hits by default, 20 at most. |
-| `get#KnowledgeEntry` | One whole entry by key: the product tier first, then the named tenant's active entry. |
-| `get#KnowledgeForReview` | Entries due for review within a number of days, expired ones included: the product tier, plus the named tenant's. |
-| `get#KnowledgeIdentifiers` | Every tenant's identifiers that the leak check matches (tenant ids, labels, connection hosts, NetSuite accounts), for checking a product entry before it is committed. |
-| `store#KnowledgeEntry` / `retire#KnowledgeEntry` | Add or replace one tenant entry from its markdown text, or retire one, kept for history and never searched again. A store is refused, writing nothing, when the text names another tenant or holds customer personal data. |
-| `publish#ProductKnowledge` | Replace the product tier with the entries given (from the private knowledge repo), so an instance without the files has it without a deploy. Each entry passes the same leak check as a store; an unchanged entry is not rewritten. A dry run lists what would change. |
-
-### System (`admin.SystemAdminServices`)
-
-| Method | Purpose |
-| --- | --- |
-| `get#ServerInfo` | The server's facts: Moqui and runtime versions, components, the status map (utilization, heap, disk, threads, datasources without passwords), and the worker and job pools. From 3.10.0 it no longer returns `sqlReadOnlyConfigured`: the SQL runner needs no datasource of its own. |
-| `get#SqlQueryResult` | Run one read-only SQL statement on the app's own database and return at most `maxRows` rows (500 by default, 5000 at most). It runs on a fresh pooled connection of the app's datasource, in a read-only transaction (`START TRANSACTION READ ONLY` on MySQL) that is always rolled back, and times out after 30 seconds. The statement must start with `SELECT`, `WITH`, `SHOW` (tables, columns, indexes), `EXPLAIN` or `DESCRIBE` and hold no `;`, `@` or block comment, no write, lock, sleep or file word, no secret column or table name, and no schema but the app's own (on MySQL, any schema the server lists). H2 is allowed only in dev and test, and any other database is refused. Before 3.10.0 it ran as a separate SELECT-only database user (`darpan_sql_readonly`). Secret columns come back masked and encrypted fields stay ciphertext. Needs a fresh two-factor proof (`adminCode` or `adminPasskeyAssertion`), which opens a 15-minute window for the caller. Every call, refused or not, is written to the admin audit log. |
-| `get#SqlWindow` | The caller's read-only SQL window: open until `thruDate` (15 minutes from the proof that opened it), or closed. Signing out ends it. |
-| `get#Caches` | Every Moqui cache with its size, limits and hit counts; optionally only those whose name matches `filterRegexp`. |
-| `clear#Cache` | Empty one cache by its exact name. One at a time: there is no clear-all. Written to the admin audit log. |
 
 ## Per-method reference
 

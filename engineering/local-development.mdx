@@ -235,7 +235,7 @@ Open the UI:
 http://localhost:5173/login
 ```
 
-`./gradlew load` loads the framework's demo data, which includes a demo administrator, `john.doe`, in the `ADMIN` group. Its password is in `runtime/base-component/webroot/data/WebrootSecurityDemoData.xml`. Sign in with it, then create your own users from the admin app or with `admin.UserAdminServices.create#UserAccount`. New passwords need at least 12 characters.
+`./gradlew load` loads the framework's demo data, which includes a demo administrator, `john.doe`, in the `ADMIN` group. Its password is in `runtime/base-component/webroot/data/WebrootSecurityDemoData.xml`. Sign in with it, then create your own users from the admin app. New passwords need at least 12 characters.
 
 The backend's own `/Login` page answers 404 from Darpan 3.1.0, and the backend refuses a password sent as HTTP Basic or as `authUsername`/`authPassword` (401). Every sign-in goes through the app, which calls `facade.AuthFacadeServices.login#Session`. Two-factor sign-in is optional for every role on a new database; to try it locally, set it up under **User Settings**. Passkeys work on `localhost` without configuration, because the relying party defaults to the host of the app's first allowed origin.
 

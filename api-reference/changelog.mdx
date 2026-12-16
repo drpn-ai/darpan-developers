@@ -20,7 +20,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2, 3.6.6 to 3.6.10, 3.9.1, 3.9.2, 3.9.3, 3.9.4 and 3.9.5 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
 
 <Note>
-Operator-only methods (`admin.*`) are listed in the [service catalog](/api-reference/service-catalog#administration) but are not part of the public API. They serve the operator admin application and require a super-admin caller, so integrations should not depend on them. The counts below mention them only so the totals add up.
+This changelog covers the public methods only. A contract version can also move for a change outside the public API.
 </Note>
 
 ## Contract version 9
@@ -29,11 +29,7 @@ Darpan 3.10.0. Current.
 
 ### Darpan 3.10.0
 
-One response field removed from an operator-only method, so the contract moves to 9. No public method, parameter or field changed (254 public, 358 with the operator-only methods).
-
-- Removed: `serverInfo.sqlReadOnlyConfigured` on `admin.SystemAdminServices.get#ServerInfo`. The admin app's SQL runner now reads on the app's own database connection, so there is no separate read-only datasource to report. Admin app `e0fe73a` no longer reads the field; deploy it with the 3.10.0 backend.
-- `admin.SystemAdminServices.get#SqlQueryResult` no longer answers `SQL_READONLY_NOT_CONFIGURED`. It runs on a fresh pooled connection of the app's own datasource in a read-only transaction that is always rolled back, and refuses more statements: block comments, `@` variables, sleeps, named locks, `SET` and `USE`, server-wide `SHOW`, and on MySQL any schema but the app's.
-- `admin.LoopAdminServices.issue#LoopKey` refuses an account that must still change its password (`requirePasswordChange` Y), naming the fix: sign in once as the user and set a password, then issue the key. A key for such an account was refused on every call before.
+The contract moves to 9 for a change outside the public API. No public method, parameter or field changed (254).
 
 ## Contract version 8
 
@@ -65,7 +61,7 @@ No method added or removed (254); one optional parameter added, so the contract 
 
 ### Darpan 3.9.0
 
-One public method removed (254), so the contract moves to 8 (358 with the operator-only methods). Nothing was added, and no other method, parameter or field changed.
+One public method removed (254), so the contract moves to 8. Nothing was added, and no other method, parameter or field changed.
 
 - Removed: `facade.CliAuthFacadeServices.deny#CliLogin`. The app's CLI approve page no longer offers **Deny**; a sign-in nobody approves expires with its code (10 minutes). App `v4.8.0` never calls it, so deploy it with the 3.9.0 backend; an older app's **Deny** button gets JSON-RPC `-32601` (method not found).
 - `poll#CliLogin` still answers `DENIED`, now only when the approver's sign-ins were ended or their account or CLI access was switched off before the CLI collected its key.
@@ -76,12 +72,10 @@ Darpan 3.6.0 to 3.6.10, 3.7.0 to 3.7.2 and 3.8.0.
 
 ### Darpan 3.8.0
 
-Three public methods added (255), none removed, so the contract stays at 7 (359 with the operator-only methods). All three are on the CLI allowlist; the CLI lists them from its next publish.
+Three public methods added (255), none removed, so the contract stays at 7. All three are on the CLI allowlist; the CLI lists them from its next publish.
 
 - `set#ConclusionKind` (`facade.RunConclusionFacadeServices`): mark a conclusion code of the active tenant's catalog `CAUSE`, `GENERIC` or `HANDOFF`. A run never takes a `GENERIC` or `HANDOFF` cause from a linked record's finding. Needs tenant write access.
 - `get#MyPreference` and `store#MyPreference` (`facade.UserPreferenceFacadeServices`): the signed-in person's own `darpan.seen.newYear<year>` flag, the one moment the app remembers per person. Any other key is refused.
-
-One operator-only method is added, `admin.LoopAdminServices.issue#LoopKey`: a `LOOP`-scope CLI key for a self-starting loop, for a user who is a Company editor and nothing more. It is super-admin only and not on the CLI allowlist; see the [service catalog](/api-reference/service-catalog#administration).
 
 Parameters and fields added or changed:
 
@@ -90,7 +84,6 @@ Parameters and fields added or changed:
 - `get#AuditSettings` and the settings `save#AuditSettings` answers carry `categories` (`{id, label}`, in order). A statement in `save#AuditSettings` may carry `hints`.
 - `save#RunConclusions` nodes take `fixedWhen`, `fixWhere` (`OMS`, `NETSUITE`, `SHOPIFY`), `fixOwner` and `headline`.
 - `get#AuditChangeProposal` answers `openRevertProposalId`. `list#AuditChangeProposals`' `origin` takes `FOLD`, and a self-starting loop's proposals show origin `LOOP`.
-- Operator-only: `admin.ShopifyApiVersionAdminServices.save#ShopifyApiVersion` takes `supported` (`Y`, `N` or `DEFAULT`); `admin.AppContentAdminServices.list#AppContent` takes `kind` `MASCOT_GREETING`.
 
 A run's status can now be `AUT_STAT_PARTIAL`: it finished, but left records unchecked. Read it in `get#ReconciliationRunStatus`, run results and run steps as finished, with incomplete counts. A client that waits for a known set of terminal statuses must accept it.
 
@@ -102,7 +95,7 @@ No method, parameter or field changed. An audit report read with no `date` (`get
 
 ### Darpan 3.7.1
 
-One method added (252), none removed, so the contract stays at 7 (355 with the operator-only methods). It is on the server's CLI allowlist; the CLI lists it from its next publish.
+One method added (252), none removed, so the contract stays at 7. It is on the server's CLI allowlist; the CLI lists it from its next publish.
 
 - `list#TenantMembers` (`facade.SettingsFacadeServices`): the active tenant's current members, name and email, for a query schedule's recipients. Tenant admin only.
 
@@ -113,7 +106,7 @@ Parameters and fields added:
 
 ### Darpan 3.7.0
 
-No public method added or removed (251), so the contract stays at 7. Two operator-only methods are added (354 in all), `admin.ShopifyApiVersionAdminServices.list#ShopifyApiVersions` and `save#ShopifyApiVersion`: the Shopify Admin API versions live connections use, with their retirement dates. They are admin-only and not on the CLI allowlist; see the [service catalog](/api-reference/service-catalog#administration).
+No public method added or removed (251), so the contract stays at 7.
 
 Parameters and fields added:
 
@@ -169,7 +162,6 @@ Five methods removed, fields removed and published types corrected (238), so the
 - Removed methods: `facade.ReconciliationFacadeServices.run#GenericDiff` (ad hoc compares from uploaded payloads; use a saved run), `facade.SettingsFacadeServices.get#LlmSettings` and `save#LlmSettings` (no feature read them), `list#NsRestletConfigs` and `save#NsRestletConfig` (the NetSuite RESTlet connection type is gone; NetSuite checks use SuiteQL connections).
 - Removed fields: `systemOptions[].nsRestletConfigId` and `nsRestletConfigLabel` on saved-run answers (`create#CsvRun`, `create#RuleSetRun`, `save#RuleSetRun`, `save#SavedRunName`, `list#SavedRuns`); `nsRestletConfigs` on `list#AutomationSourceOptions`; `conclusionCounts` on `get#GeneratedOutputDifferences`; `googleChatWebhookUrl` and `googleChatConfigured` on `list#TenantChatSpaces`, and the `googleChatWebhookUrl` parameter of `save#TenantChatSpace` (a space's webhook is its `webhookUrl`); `slackConfigured` on `get#SlackInstall`; `cursor` and `nextCursor` on `list#SlackChannels` (one call lists every channel); `username` on `begin#PasskeyFirstSignIn` (a passkey-first sign-in always lets the browser offer its own passkeys).
 - Access: `preview#DatabaseQuery`, `validate#DatabaseConnection`, `get#LifecycleOptions` and `get#LifecycleRuleOptions` need run access; a connection's endpoints can be saved by anyone who may save the connection.
-- Operator-only: `admin.SystemAdminServices` adds `get#ServerInfo`, `get#SqlQueryResult`, `get#SqlWindow`, `get#Caches` and `clear#Cache`; `admin.UserAdminServices.create#UserAccount` requires `emailAddress`.
 
 ## Contract version 6
 
@@ -257,7 +249,7 @@ Four methods added (237), one optional parameter and one response field added, s
 
 No method added or removed (233), and no parameter or field changed, so the contract stays at 5:
 
-- A CLI sign-in reaches every tenant method the person's role allows; each method checks the role itself. Connection credentials, sign-in, installs, `admin.*` and the audit agent's chat stay out of its reach.
+- A CLI sign-in reaches every tenant method the person's role allows; each method checks the role itself. Connection credentials, sign-in, installs, operator methods and the audit agent's chat stay out of its reach.
 - `facade.SourceEndpointFacadeServices.store#SourceConfigEndpointAccess` needs edit access on the active tenant; a view-only member is refused with "Your active tenant only has view access for connections."
 
 ### Darpan 3.4.10
@@ -275,7 +267,6 @@ Seven methods added (226 to 233), and parameters and fields added only, so the c
 - `facade.AuditFacadeServices.verify#AuditFindings` re-checks every open finding of an audit's period, or of one statement, with one run per automation (more past 1,000 orders), and writes no check run. `get#AuditRecheckProgress` counts the findings checked since its `checkedSince` and how many closed. `verify#AuditFindings` needs run access. Neither is on the CLI allowlist; `verify#AuditFinding`, for one finding, stays on it.
 - `get#AuditReport`: the counts carry `acknowledged`, and `open` leaves out the rows acknowledged today, on the latest morning only. Each open row carries `acknowledgement` (`{note, by, at, remindOn, reminded}` or null), and `report.acknowledgeRemindDays` is the setting. `get#AuditFindingsByOrder` now reads `state` (`open`, `acknowledged`, or blank for every open row; any other value is an error) and each row carries `acknowledgement`.
 - `get#AuditFinding`: `acknowledgement` and `feedback.recentCount`. History can carry a person's events, `acknowledged`, `acknowledgementChanged` and `acknowledgementReopened`, which never decide a finding's state.
-- Operator-only: `admin.FeedbackAdminServices.get#FeedbackList` and `reply#Feedback` list the feedback across tenants and answer one by email. Both are kept off the `darpan` CLI allowlist; the `darpan-admin feedback` command calls them as a super admin.
 
 ### Darpan 3.4.8
 
@@ -287,7 +278,6 @@ No method added or removed (226); a field added only, so the contract stays at 5
 
 - `facade.AuditFacadeServices.get#AuditFinding` and the findings of `get#AuditReport`: an order record carries `lines` when its read gave them, each `{id, sku, name, quantity, status}`. A Shopify orders read gives them with `withLineItems` (shopify-darpan 0.11.2), a HotWax orders read when it asks `orderItems` (darpan-hotwax 1.3.3). `id` is the Shopify line id on both systems, so a line and its HotWax item pair. A Shopify line's `status` is `Removed`, `Fulfilled`, `Unfulfilled` or "1 of 3 unfulfilled"; a HotWax item's is its status in words. Without either option, no record carries `lines`.
 - `facade.ReconciliationFacadeServices.run#SavedRunDiff`: a run that fails, or whose rules do not fully evaluate, no longer sends its error to notify-me subscribers. They get "*name* did not finish. Darpan has been alerted and is working on a fix." No parameter or return field changed.
-- Operator-only: `admin.SettingAdminServices.update#Setting` checks `audit.unexplained.email.to` as a list of email addresses.
 
 ### Darpan 3.4.6
 
@@ -296,7 +286,6 @@ No method added or removed (226); fields added only, so the contract stays at 5:
 - `facade.AuditFacadeServices.get#AuditReport` and `get#AuditFinding`: each record carries `paymentStatus` when its read gave one, in its system's words: a Shopify financial status, a HotWax order's payment statuses (each once, or `No payment`), a HotWax return's `Refunded` or `Not refunded`, a NetSuite order's or line's deposit statuses. A Shopify record's `status` is now its fulfillment status alone; its financial status was folded into `status` before. A Shopify return's `returnDate` is its `closedAt` when it has no other.
 - `facade.AuditFacadeServices.run#Audit` and the morning run: the re-check also reads, on a side whose extractor takes `changedSince` (HotWax orders, darpan-hotwax 1.3.2), the period's records that changed since the recent read started. A check whose changed read fails is partial, with "Records changed since the last read were not re-read:" and the reason.
 - `get#AuditReport`: a check whose run read no records on one side, or kept none, while the other side read some, is `notRun` with the side's reason, and closes nothing.
-- Operator-only: `admin.SettingAdminServices` settings can be `STRING`, and a `secret` one is masked in every answer and audit row. `update#Setting` checks `errors.chat.webhookUrl` and `errors.email.to`.
 
 ### Darpan 3.4.5
 
@@ -331,7 +320,7 @@ An automation keeps its own filters again (3.4.0 had it read its run's live):
 
 - `facade.ReconciliationFacadeServices.save#Automation` takes `sources[].excludeFilters` again; a source that leaves it out keeps the filters it has. `get#Automation` sources carry `excludeFilters`. `sync#Automation` copies the run's filters, and `syncStatus.changedFields` names `FILE_1.excludeFilters` or `FILE_2.excludeFilters` when they differ.
 - `facade.AgentChangeFacadeServices.apply#AuditChange` syncs each automation of the run after an exclusion, and refuses with `AUTOMATION_DRIFT` when one already differs from its run, filters included.
-- `facade.TenantConfigFacadeServices.preview#TenantConfigRestore` and `admin.TransferAdminServices.import#ConfigBundle` no longer block with `AUTOMATION_FILTERS_DIFFER`. A version or bundle carries each automation's filters; one saved on 3.4.0 carries none, and each automation takes its run's.
+- `facade.TenantConfigFacadeServices.preview#TenantConfigRestore` no longer blocks with `AUTOMATION_FILTERS_DIFFER`. A version carries each automation's filters; one saved on 3.4.0 carries none, and each automation takes its run's.
 
 ### Darpan 3.4.0
 
@@ -373,13 +362,6 @@ Changed behaviour of existing methods:
 - `facade.AgentChangeFacadeServices.apply#AuditChange` no longer refuses an exclusion with `AUTOMATION_DRIFT`. The exclusion writes the run's filter only.
 - `facade.TenantConfigFacadeServices.preview#TenantConfigRestore` blocks a version made before 3.4.0 with `AUTOMATION_FILTERS_DIFFER` when an automation's own filters in it differ from its run's. Equal ones are dropped.
 
-Operator-only `admin.*` changes, outside the public API:
-
-- `admin.MembershipAdminServices.add#TenantMember` returns `welcomeSent` and `welcomeWithPassword` in place of `welcomeQueued`, and waits for the mail server. `send#TenantWelcome` waits too, and returns `withPassword`. The welcome email carries the temporary password while one is kept.
-- `admin.RetentionAdminServices.update#RetentionPeriods` and `dryRun#Retention` take the table key `SYNC_PULSE_SAMPLE`.
-- `admin.AgentConfigAdminServices.update#AgentRoleModel` takes the role `AUDIT_READ_REVIEW`.
-- `admin.TransferAdminServices.import#ConfigBundle` blocks an older bundle with `AUTOMATION_FILTERS_DIFFER` on the same rule. A 3.4.0 export carries no automation filters.
-
 ## Contract version 4
 
 Darpan 3.0.0 to 3.3.2.
@@ -398,8 +380,6 @@ Notifications by chat space:
 - `facade.SettingsFacadeServices.set#NotificationRoute`: move one of them to another space, or to none.
 - `facade.SettingsFacadeServices.send#ChatSpaceTest`: post a test message to one space.
 
-29 operator-only `admin.*` methods are added for settings, emails, scheduled jobs, retention periods, mascot words and the agent's configuration; see [Administration](/api-reference/service-catalog#administration).
-
 ### Added in 3.2.0
 
 The facade contract stays at version 4: no method, parameter or response field is removed, and 2 public methods are added (202 to 204).
@@ -411,7 +391,7 @@ Sign-in with a passkey alone:
 
 Changed behaviour of existing methods:
 
-- `facade.CliAuthFacadeServices.start#CliLogin` takes an optional `scope`: `TENANT` (the default) or `ADMIN`. An `ADMIN` request is for the darpan-admin CLI; it lasts 12 hours and only a super admin with two-factor on may approve it.
+- `facade.CliAuthFacadeServices.start#CliLogin` takes an optional `scope`: `TENANT` (the default) or an operator scope only a super admin may approve.
 
 ### Added in 3.1.0
 
@@ -456,8 +436,6 @@ Changed behaviour of existing methods:
 - Transport: a request carrying an HTTP Basic `Authorization` header, or `authUsername`, `authPassword` or `authUserAccount` anywhere in a JSON-RPC body or GraphQL variables, is signed out and refused with HTTP 401. The framework's `/Login`, `/SecondFactor` and `/ChangePassword` screens answer 404.
 
 GraphQL API keys (`gql.GqlAuthServices`, outside the generated contract): `create#ApiKey` gives every key an expiry at most `gql.apiKey.maxDays` (default 90) days away, and a blank expiry gets that maximum. `rotate#ApiKey` with a blank expiry keeps the old key's expiry, brought within the maximum.
-
-Ten operator-only `admin.*` methods are added: `admin.UserAdminServices.add#DarpanAdmin`, `remove#DarpanAdmin` and `reset#TwoFactor`; `admin.MembershipAdminServices.send#TenantWelcome`; `admin.SecurityAdminServices.get#TwoFactorPolicies`, `update#TwoFactorPolicy` and `rotate#EncryptedFields`; `admin.RetentionAdminServices.dryRun#Retention`; `admin.ShopifyAppAdminServices.list#ShopifyApps` and `save#ShopifyApp`. Existing operator methods change: `add#TenantMember` takes `sendWelcome` and returns `welcomeQueued`; `get#UserList` takes `darpanAdminsOnly` and returns `darpanRoles` and `twoFactor`; `get#UserDetail` returns `darpanRoles` and two-factor fields; `export#ConfigBundle` and `begin#SecretHandoff` need `twoFactorCode` or `twoFactorPasskeyAssertion` from a caller with two-factor on.
 
 ### Added in 3.0.0
 
@@ -517,18 +495,11 @@ Scripts:
 - `facade.TenantScriptFacadeServices.delete#TenantScriptDeployment`
 - `facade.TenantScriptFacadeServices.run#TenantScriptDeployment`
 
-Data source definitions (super-admin only):
+Data source definitions (Darpan operators only):
 
 - `facade.DataSourceDefinitionFacadeServices.validate#DataSourceDefinition`
 - `facade.DataSourceDefinitionFacadeServices.create#DataSourceDefinition`
 - `facade.DataSourceDefinitionFacadeServices.retire#DataSourceDefinition`
-
-24 operator-only `admin.*` methods are added (30 to 54):
-
-- AI access: `create#AgentAccessGrant`, `update#AgentAccessGrant`, `pause#AgentAccessGrant`, `unpause#AgentAccessGrant`, `revoke#AgentAccessGrant`, `list#AgentAccessGrants`, `get#AgentUsage`.
-- CLI access: `create#CliAccessGrant`, `update#CliAccessGrant`, `pause#CliAccessGrant`, `unpause#CliAccessGrant`, `revoke#CliAccessGrant`, `list#CliAccessGrants`, `list#CliAccessRequests`, `approve#CliAccessRequest`, `decline#CliAccessRequest`.
-- Agent tickets: `list#AllBrainChangeTickets`, `update#BrainChangeTicket`.
-- Knowledge base: `search#Knowledge`, `get#KnowledgeEntry`, `get#KnowledgeForReview`, `get#KnowledgeIdentifiers`, `store#KnowledgeEntry`, `retire#KnowledgeEntry`.
 
 ## Contract version 3
 
@@ -553,8 +524,6 @@ The facade contract stays at version 3: every 2.1.0 method, parameter and respon
 - `facade.ReconciliationFacadeServices.repair#ConnectorRecordKeys`: adds the record root to the bare keys of a run's connector sources; `dryRun` lists the changes without saving them.
 
 `facade.AuthFacadeServices.request#PasswordReset` returns two new fields: `outcome` (`sent`, `noAccount`, `locked`, `noEmail`, `overLimit` or `sendFailed`) and `emailAddressMasked`.
-
-Five operator-only `admin.*` methods are added: `get#LiveOperations`, `get#TransferCatalog`, `export#ConfigBundle`, `import#ConfigBundle` and `begin#SecretHandoff`.
 
 ### Added in 2.1.0
 
@@ -643,8 +612,6 @@ Retiring runs and automations without deleting them:
 - `facade.ReconciliationFacadeServices.archive#Automation`
 - `facade.ReconciliationFacadeServices.restore#Automation`
 
-The release also adds one operator-only method, `admin.ScheduleAdminServices.get#ScheduleBoard`.
-
 ### Breaking change
 
 - `facade.SettingsFacadeServices.list#TenantChatSpaces` no longer returns `chatSpaces[].googleChatWebhookUrlMasked`. Webhook URLs are now stored in clear text and returned in `webhookUrl` (and in `googleChatWebhookUrl`, the pre-Slack name).
@@ -688,7 +655,7 @@ Automation sync:
 
 Re-derives an automation's snapshot from its saved run. `get#Automation` gains a `syncStatus` map reporting snapshot drift; this is an additive response field.
 
-That is 13 public methods. The release also added 7 operator-only `admin.*` methods.
+That is 13 public methods.
 
 ## Contract version 2
 
@@ -723,7 +690,7 @@ Connections:
 
 - `facade.SettingsFacadeServices.test#SourceConnection`
 
-That is 9 public methods added and 2 removed. The release also added 17 operator-only `admin.*` methods.
+That is 9 public methods added and 2 removed.
 
 ## Contract version 1
 
