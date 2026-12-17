@@ -37,6 +37,16 @@ These come from Darpan 3.4.0, which runs Keep in Spark and adds the moqui-rules 
 | Insight schedules never run on a node | `jexl_deployment_check_seconds` is `0`, or `scheduled_job_check_time` is `0` on that node, which holds them. | Run insight schedules on the scheduler node. |
 | Interactive run extracts older than 7 days are gone after the deploy | Expected. From 3.4.0 the extract purge also deletes interactive extracts and captured lookup answers after `darpan.purge.extract.days`. | None. Raise the setting first if you need them longer. |
 
+## After upgrading to 3.12.0
+
+See the v3.12.0 entry in [Upgrade notes](/self-host/upgrade-notes).
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A proposed conclusion change ends `INVALID` with `A new node needs its outcome: EXPECTED, HIDE or FIX.` | From 3.12.0 a `CONCLUSION_ROWS` row that adds a node must name its outcome. A CLI from before 3.12.0 sends none, and a draft made before the upgrade has none. | Propose the change again with the outcome (`EXPECTED`, `HIDE` or `FIX`). |
+| A loop's `record#AgentUsage` answers `Run triage for this tenant does not run in loops.` | The tenant is not in `darpan.agent.runTriage.loopsTenants`, so the backend's own triage still sorts its runs. | Add the tenant to the setting, or stop the loop's triage for it. |
+| `advance_DemoWorld` or `prune_DemoWorld` fails after someone resumes it | `darpan-demo` is no longer in the image, so the jobs' service is gone. | Pause the job again. Its rows stay and do nothing. |
+
 ## Sign-in refusals (3.6.1)
 
 From 3.6.1 every sign-in check, authenticator code and recovery code is counted toward the lockout before it is checked, in a transaction of its own. If the count cannot be written, the attempt is refused, the right password included.

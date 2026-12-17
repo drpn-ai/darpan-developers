@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.11.0",
+    "version": "3.12.0",
     "x-darpan-contract-version": 9,
-    "description": "Public copy of the darpan v3.11.0 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.12.0 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -42,6 +42,12 @@
                     "$ref": "#/components/schemas/ProposeAuditChangeRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/RecordAgentUsageRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RecordRunTriageSortRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/RejectAuditChangeRequest"
                   },
                   {
@@ -55,6 +61,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/GetAgentAuditScopeRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetRunTriageFactsRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetTenantAgentKnowledgeEntryRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SearchTenantAgentKnowledgeRequest"
                   },
                   {
                     "$ref": "#/components/schemas/GetAgentConversationRequest"
@@ -582,6 +597,9 @@
                     "$ref": "#/components/schemas/CreateRunConclusionCodeRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/GetRunConclusionHistoryRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/GetRunConclusionsRequest"
                   },
                   {
@@ -795,11 +813,16 @@
                     "facade.AgentChangeFacadeServices.list#BrainChangeTickets": "#/components/schemas/ListBrainChangeTicketsRequest",
                     "facade.AgentChangeFacadeServices.plan#AuditChange": "#/components/schemas/PlanAuditChangeRequest",
                     "facade.AgentChangeFacadeServices.propose#AuditChange": "#/components/schemas/ProposeAuditChangeRequest",
+                    "facade.AgentChangeFacadeServices.record#AgentUsage": "#/components/schemas/RecordAgentUsageRequest",
+                    "facade.AgentChangeFacadeServices.record#RunTriageSort": "#/components/schemas/RecordRunTriageSortRequest",
                     "facade.AgentChangeFacadeServices.reject#AuditChange": "#/components/schemas/RejectAuditChangeRequest",
                     "facade.AgentChangeFacadeServices.revert#AuditChange": "#/components/schemas/RevertAuditChangeRequest",
                     "facade.AgentFacadeServices.list#AgentQueryLogs": "#/components/schemas/ListAgentQueryLogsRequest",
                     "facade.AgentReadFacadeServices.find#AuditFindingLookalikes": "#/components/schemas/FindAuditFindingLookalikesRequest",
                     "facade.AgentReadFacadeServices.get#AgentAuditScope": "#/components/schemas/GetAgentAuditScopeRequest",
+                    "facade.AgentReadFacadeServices.get#RunTriageFacts": "#/components/schemas/GetRunTriageFactsRequest",
+                    "facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry": "#/components/schemas/GetTenantAgentKnowledgeEntryRequest",
+                    "facade.AgentReadFacadeServices.search#TenantAgentKnowledge": "#/components/schemas/SearchTenantAgentKnowledgeRequest",
                     "facade.AgentTurnFacadeServices.get#AgentConversation": "#/components/schemas/GetAgentConversationRequest",
                     "facade.AgentTurnFacadeServices.get#AgentStatus": "#/components/schemas/GetAgentStatusRequest",
                     "facade.AgentTurnFacadeServices.send#AgentQueryTurn": "#/components/schemas/SendAgentQueryTurnRequest",
@@ -975,6 +998,7 @@
                     "facade.ReconciliationFacadeServices.sync#Automation": "#/components/schemas/SyncAutomationRequest",
                     "facade.ReconciliationFacadeServices.unsubscribe#RunNotification": "#/components/schemas/UnsubscribeRunNotificationRequest",
                     "facade.RunConclusionFacadeServices.create#RunConclusionCode": "#/components/schemas/CreateRunConclusionCodeRequest",
+                    "facade.RunConclusionFacadeServices.get#RunConclusionHistory": "#/components/schemas/GetRunConclusionHistoryRequest",
                     "facade.RunConclusionFacadeServices.get#RunConclusions": "#/components/schemas/GetRunConclusionsRequest",
                     "facade.RunConclusionFacadeServices.save#RunConclusions": "#/components/schemas/SaveRunConclusionsRequest",
                     "facade.RunConclusionFacadeServices.set#ConclusionKind": "#/components/schemas/SetConclusionKindRequest",
@@ -1078,6 +1102,12 @@
                       "$ref": "#/components/schemas/ProposeAuditChangeResponse"
                     },
                     {
+                      "$ref": "#/components/schemas/RecordAgentUsageResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RecordRunTriageSortResponse"
+                    },
+                    {
                       "$ref": "#/components/schemas/RejectAuditChangeResponse"
                     },
                     {
@@ -1091,6 +1121,15 @@
                     },
                     {
                       "$ref": "#/components/schemas/GetAgentAuditScopeResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetRunTriageFactsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetTenantAgentKnowledgeEntryResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SearchTenantAgentKnowledgeResponse"
                     },
                     {
                       "$ref": "#/components/schemas/GetAgentConversationResponse"
@@ -1616,6 +1655,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/CreateRunConclusionCodeResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetRunConclusionHistoryResponse"
                     },
                     {
                       "$ref": "#/components/schemas/GetRunConclusionsResponse"
@@ -2452,6 +2494,222 @@
           "result"
         ]
       },
+      "RecordAgentUsageParams": {
+        "type": "object",
+        "properties": {
+          "runResultId": {
+            "type": "string",
+            "description": "The active tenant's own run result this triage was for; one usage report per run result."
+          },
+          "role": {
+            "type": "string",
+            "description": "RUN_TRIAGE."
+          },
+          "source": {
+            "type": "string",
+            "description": "LOOPS."
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer"
+          },
+          "outputTokens": {
+            "type": "integer"
+          },
+          "costMicroUsd": {
+            "type": "integer",
+            "description": "What the request cost, in micro-dollars."
+          }
+        },
+        "required": [
+          "runResultId",
+          "role",
+          "source",
+          "model",
+          "inputTokens",
+          "outputTokens",
+          "costMicroUsd"
+        ],
+        "description": "DAR-BE-510. The model spend of a loop's run triage, put on the active tenant's agent ledger (an AgentTurn of role\n            RUN_TRIAGE, outcome WRITER, started now), where the tenant's daily cost cap and spend views count it with the backend's\n            own agent spend. The loop prices its call; the cost is kept as given. Only a loop key (LOOP scope) may call it, only for a tenant listed in darpan.agent.runTriage.loopsTenants, once per run result. Refused with nothing written when the run result is not the tenant's, role is not\n            RUN_TRIAGE, source is not LOOPS, the model is blank or over 100 characters, a number is negative, tokens exceed\n            2,000,000 or the cost exceeds 5,000,000 micro-dollars. The ACTIVE tenant only (no tenant id is taken); a viewer is refused."
+      },
+      "RecordAgentUsageResult": {
+        "type": "object",
+        "properties": {
+          "turnId": {
+            "type": "string"
+          }
+        }
+      },
+      "RecordAgentUsageRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.AgentChangeFacadeServices.record#AgentUsage",
+        "x-darpan-method": "facade.AgentChangeFacadeServices.record#AgentUsage",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.AgentChangeFacadeServices.record#AgentUsage"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RecordAgentUsageParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RecordAgentUsageResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.AgentChangeFacadeServices.record#AgentUsage. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RecordAgentUsageResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "RecordRunTriageSortParams": {
+        "type": "object",
+        "properties": {
+          "runResultId": {
+            "type": "string"
+          },
+          "sorts": {
+            "type": "array",
+            "items": {},
+            "description": "[recordKey, sort, code, proposalId, reason, row] per row; none releases every claimed row. row only on EXISTING_CAUSE: [conclusionCode (the sort's code), parentConclusionCode, bucket, fixActionTemplate, outcome, carry, conditions [subject, fieldExpression, operator, checkValue]]."
+          },
+          "source": {
+            "type": "string",
+            "description": "LOOPS."
+          },
+          "claimed": {
+            "type": "array",
+            "items": {},
+            "description": "Required (may be empty): the record keys this caller claimed (get#RunTriageFacts claimed). Only these may be sorted or released; a live claim not named is left alone."
+          }
+        },
+        "required": [
+          "runResultId",
+          "source"
+        ],
+        "description": "DAR-BE-510. A loop's sorts of the run result's rows it claimed (get#RunTriageFacts), stored as the backend's\n            own triage stores them (RunTriage rows, source LOOPS kept in the evidence). A claimed row not in sorts is released\n            for the next run (TRIED); claimed names the rows this caller claimed, and only those are sorted or released.\n            The one run-triage write: an EXISTING_CAUSE sort may carry row (a CONCLUSION_ROWS row of its code); sorts with the\n            same code and row become one proposal through the backend triage's own path (origin AGENT, runTriage, the run-record\n            conversation, provenance traced to those rows), or are linked to the open one with the same change, and each sort\n            keeps that proposal's id. Refused with nothing written when a key holds no live claim on the run result (\"Row KEY\n            was not claimed by this triage.\"), a sort is not EXISTING_CAUSE, NEW_CAUSE, NEEDS_CODE or UNKNOWN, a row is on any\n            other sort, names another code or is not an object, a sort names both a proposal and a row, a row comes from a session that is not a loop's (LOOP-scope CLI key), a proposal\n            is not the tenant's, or the source is not LOOPS. The ACTIVE tenant only (no tenant id is taken); a viewer is refused; another tenant's result\n            reads as not found."
+      },
+      "RecordRunTriageSortResult": {
+        "type": "object",
+        "properties": {
+          "stored": {
+            "type": "integer"
+          },
+          "released": {
+            "type": "integer"
+          },
+          "proposals": {
+            "type": "array",
+            "items": {},
+            "description": "The proposal ids the sorts' rows made or were linked to."
+          },
+          "refused": {
+            "type": "array",
+            "items": {},
+            "description": "\"CODE: why\" per row group the proposal path refused (a row that is not a CONCLUSION_ROWS row, or a group past the first 3: \"too many proposals in one sort\"); its sorts are kept with no proposal. The transaction-timeout (900 s) is RunTriageSupport.TX_SECONDS x RunTriageSortRecorder.MAX_PROPOSALS_PER_SORT."
+          }
+        }
+      },
+      "RecordRunTriageSortRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.AgentChangeFacadeServices.record#RunTriageSort",
+        "x-darpan-method": "facade.AgentChangeFacadeServices.record#RunTriageSort",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.AgentChangeFacadeServices.record#RunTriageSort"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RecordRunTriageSortParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "RecordRunTriageSortResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.AgentChangeFacadeServices.record#RunTriageSort. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/RecordRunTriageSortResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "RejectAuditChangeParams": {
         "type": "object",
         "properties": {
@@ -2978,6 +3236,273 @@
           },
           "result": {
             "$ref": "#/components/schemas/GetAgentAuditScopeResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "GetRunTriageFactsParams": {
+        "type": "object",
+        "properties": {
+          "runResultId": {
+            "type": "string"
+          },
+          "maxRows": {
+            "type": "integer",
+            "description": "Most rows to claim; default darpan.agent.runTriageMaxRows."
+          },
+          "recordKeys": {
+            "type": "array",
+            "items": {},
+            "description": "Peek only (refused without peek): just these of the run's Unexplained rows, still capped by maxRows, and the nodes' why is not read (null). For a digest comparing the sorts of rows it already holds."
+          },
+          "peek": {
+            "type": "string",
+            "description": "true/false/Y/N (any case), default false; anything else is refused. True answers the same facts and claims nothing, writes nothing: rows are the run's Unexplained rows whatever their triage state (due ones first), claimed is empty, and each row carries triage {sort, code, proposalId} (the backend's own final sort of it) or null. For a shadow triage beside the live one."
+          }
+        },
+        "required": [
+          "runResultId"
+        ],
+        "description": "DAR-BE-510. The facts a run's triage reads, and the claim on its rows: the run result's Unexplained rows\n            not yet triaged with the same data (at most maxRows, each with its view and ages), the run's tree with every node's\n            outcome, carry, fix, both sides' conditions and the config version that last changed it (why), the tenant's causes,\n            look-alikes and knowledge. The rows answered are claimed for the caller (the same claim the backend's own triage\n            makes), so a second call for the same run answers none; with peek true nothing is claimed or written.\n            It lives with the reads but writes: unless peek, it claims the rows it answers. The ACTIVE tenant only (no tenant id is taken); a normal call writes a\n            claim and a peek writes nothing, but a viewer is refused either way. Another tenant's result reads as not found."
+      },
+      "GetRunTriageFactsResult": {
+        "type": "object",
+        "properties": {
+          "facts": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "[run [savedRunId, runResultId, readAt, window, sides, labels], rows [recordKey,\n                bucket, view, ages, and with peek triage], tree [key, parent, conclusion, label, bucket, outcome, carry, fix, conditions, why], codes,\n                lookalikes, knowledge, claimed [recordKey]]."
+          }
+        }
+      },
+      "GetRunTriageFactsRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.AgentReadFacadeServices.get#RunTriageFacts",
+        "x-darpan-method": "facade.AgentReadFacadeServices.get#RunTriageFacts",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.AgentReadFacadeServices.get#RunTriageFacts"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetRunTriageFactsParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetRunTriageFactsResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.AgentReadFacadeServices.get#RunTriageFacts. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetRunTriageFactsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "GetTenantAgentKnowledgeEntryParams": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "description": "DAR-BE-510. For the loop key: one knowledge entry whole (the active tenant's or the product's, audience agent,\n            not past review). A key that is unknown, another tenant's, or meant for the team or dev reads as not found."
+      },
+      "GetTenantAgentKnowledgeEntryResult": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "[key, tier, title, text, systems, kind, tags, reviewBy]."
+          }
+        }
+      },
+      "GetTenantAgentKnowledgeEntryRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry",
+        "x-darpan-method": "facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetTenantAgentKnowledgeEntryParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetTenantAgentKnowledgeEntryResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetTenantAgentKnowledgeEntryResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "SearchTenantAgentKnowledgeParams": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Optional. Only entries of this kind, e.g. join-key."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "At most 20."
+          }
+        },
+        "required": [
+          "words"
+        ],
+        "description": "DAR-BE-510. For the loop key: the knowledge entries (the active tenant's and the product's, audience agent\n            only, past-review ones left out) that match the words, best first. Wraps search#AgentKnowledge. The tenant is the\n            active one, never a parameter."
+      },
+      "SearchTenantAgentKnowledgeResult": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {},
+            "description": "[key, tier, title, text]."
+          }
+        }
+      },
+      "SearchTenantAgentKnowledgeRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.AgentReadFacadeServices.search#TenantAgentKnowledge",
+        "x-darpan-method": "facade.AgentReadFacadeServices.search#TenantAgentKnowledge",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.AgentReadFacadeServices.search#TenantAgentKnowledge"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SearchTenantAgentKnowledgeParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "SearchTenantAgentKnowledgeResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.AgentReadFacadeServices.search#TenantAgentKnowledge. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/SearchTenantAgentKnowledgeResult"
           }
         },
         "required": [
@@ -6397,7 +6922,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "With ok false: why, as a code the client switches on (never\n                the message text): CODE, PASSKEY, PROOF_NEEDED, PASSWORD, CHALLENGE_ENDED, SETUP_EXPIRED, PASSKEYS_UNAVAILABLE,\n                PASSKEY_LIMIT, PASSKEY_EXISTS, ACCOUNT_CANNOT_SIGN_IN, SIGN_IN_FIRST or DEMO_ACCOUNT (a shared demo account, DAR-BE-494)."
+            "description": "With ok false: why, as a code the client switches on (never\n                the message text): CODE, PASSKEY, PROOF_NEEDED, PASSWORD, CHALLENGE_ENDED, SETUP_EXPIRED, PASSKEYS_UNAVAILABLE,\n                PASSKEY_LIMIT, PASSKEY_EXISTS, ACCOUNT_CANNOT_SIGN_IN or SIGN_IN_FIRST."
           }
         }
       },
@@ -6634,7 +7159,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "With ok false: why, as a code the client switches on (never\n                the message text): CODE, PASSKEY, PROOF_NEEDED, PASSWORD, CHALLENGE_ENDED, SETUP_EXPIRED, PASSKEYS_UNAVAILABLE,\n                PASSKEY_LIMIT, PASSKEY_EXISTS, ACCOUNT_CANNOT_SIGN_IN, SIGN_IN_FIRST or DEMO_ACCOUNT (a shared demo account, DAR-BE-494)."
+            "description": "With ok false: why, as a code the client switches on (never\n                the message text): CODE, PASSKEY, PROOF_NEEDED, PASSWORD, CHALLENGE_ENDED, SETUP_EXPIRED, PASSKEYS_UNAVAILABLE,\n                PASSKEY_LIMIT, PASSKEY_EXISTS, ACCOUNT_CANNOT_SIGN_IN or SIGN_IN_FIRST."
           }
         }
       },
@@ -26618,6 +27143,92 @@
           "result"
         ]
       },
+      "GetRunConclusionHistoryParams": {
+        "type": "object",
+        "properties": {
+          "savedRunId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "At most 20."
+          }
+        },
+        "required": [
+          "savedRunId"
+        ],
+        "description": "DAR-BE-510. For the loop key: the active tenant's config versions (the ones config restore reads) that\n            changed this run's conclusion nodes, newest first. Each is the save that added, removed or changed a node, with who,\n            the note and the agent proposal behind it (null when the save was not an applied proposal). An unknown run, or\n            another tenant's, answers none."
+      },
+      "GetRunConclusionHistoryResult": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {},
+            "description": "[versionId, at, by, note, proposalId, nodes [key, conclusion, change: added|removed|changed]]."
+          }
+        }
+      },
+      "GetRunConclusionHistoryRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.RunConclusionFacadeServices.get#RunConclusionHistory",
+        "x-darpan-method": "facade.RunConclusionFacadeServices.get#RunConclusionHistory",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.RunConclusionFacadeServices.get#RunConclusionHistory"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetRunConclusionHistoryParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetRunConclusionHistoryResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.RunConclusionFacadeServices.get#RunConclusionHistory. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetRunConclusionHistoryResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "GetRunConclusionsParams": {
         "type": "object",
         "properties": {
@@ -34537,11 +35148,16 @@
     "facade.AgentChangeFacadeServices.list#BrainChangeTickets": "ListBrainChangeTickets",
     "facade.AgentChangeFacadeServices.plan#AuditChange": "PlanAuditChange",
     "facade.AgentChangeFacadeServices.propose#AuditChange": "ProposeAuditChange",
+    "facade.AgentChangeFacadeServices.record#AgentUsage": "RecordAgentUsage",
+    "facade.AgentChangeFacadeServices.record#RunTriageSort": "RecordRunTriageSort",
     "facade.AgentChangeFacadeServices.reject#AuditChange": "RejectAuditChange",
     "facade.AgentChangeFacadeServices.revert#AuditChange": "RevertAuditChange",
     "facade.AgentFacadeServices.list#AgentQueryLogs": "ListAgentQueryLogs",
     "facade.AgentReadFacadeServices.find#AuditFindingLookalikes": "FindAuditFindingLookalikes",
     "facade.AgentReadFacadeServices.get#AgentAuditScope": "GetAgentAuditScope",
+    "facade.AgentReadFacadeServices.get#RunTriageFacts": "GetRunTriageFacts",
+    "facade.AgentReadFacadeServices.get#TenantAgentKnowledgeEntry": "GetTenantAgentKnowledgeEntry",
+    "facade.AgentReadFacadeServices.search#TenantAgentKnowledge": "SearchTenantAgentKnowledge",
     "facade.AgentTurnFacadeServices.get#AgentConversation": "GetAgentConversation",
     "facade.AgentTurnFacadeServices.get#AgentStatus": "GetAgentStatus",
     "facade.AgentTurnFacadeServices.send#AgentQueryTurn": "SendAgentQueryTurn",
@@ -34717,6 +35333,7 @@
     "facade.ReconciliationFacadeServices.sync#Automation": "SyncAutomation",
     "facade.ReconciliationFacadeServices.unsubscribe#RunNotification": "UnsubscribeRunNotification",
     "facade.RunConclusionFacadeServices.create#RunConclusionCode": "CreateRunConclusionCode",
+    "facade.RunConclusionFacadeServices.get#RunConclusionHistory": "GetRunConclusionHistory",
     "facade.RunConclusionFacadeServices.get#RunConclusions": "GetRunConclusions",
     "facade.RunConclusionFacadeServices.save#RunConclusions": "SaveRunConclusions",
     "facade.RunConclusionFacadeServices.set#ConclusionKind": "SetConclusionKind",

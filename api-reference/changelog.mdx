@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 9 (current) | 3.10.0, 3.10.1, 3.11.0 | 254 |
+| 9 (current) | 3.10.0, 3.10.1, 3.11.0, 3.12.0 | 260 |
 | 8 | 3.9.0 to 3.9.5 | 254 |
 | 7 | 3.6.0 to 3.6.10, 3.7.0 to 3.7.2, 3.8.0 | 255 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
@@ -25,7 +25,17 @@ This changelog covers the public methods only. A contract version can also move 
 
 ## Contract version 9
 
-Darpan 3.10.0 to 3.11.0. Current.
+Darpan 3.10.0 to 3.12.0. Current.
+
+### Darpan 3.12.0
+
+Six public methods added (260), all additive, so the contract stays at 9. They let Darpan's own loops service run a run's triage in place of the backend's triage, tenant by tenant.
+
+- Added: `facade.AgentReadFacadeServices.get#RunTriageFacts` (a run's triage facts, claiming the rows it answers unless `peek`), `facade.AgentChangeFacadeServices.record#RunTriageSort` (the sorts of the claimed rows) and `facade.AgentChangeFacadeServices.record#AgentUsage` (the loops service's model spend, on the tenant's agent ledger; callable only by the loops service).
+- Added: `facade.AgentReadFacadeServices.search#TenantAgentKnowledge` and `get#TenantAgentKnowledgeEntry` (the active tenant's and the product's knowledge for an agent), and `facade.RunConclusionFacadeServices.get#RunConclusionHistory` (the config versions that changed a run's conclusion nodes).
+- `propose#AuditChange`: a `CONCLUSION_ROWS` row takes `outcome`, `carry`, `why` and a condition's `subject`, and a row that adds a node must name its outcome; without one the proposal ends `INVALID`. A client from before 3.12.0 that proposes a new node gets that answer.
+- `get#AuditChangeProposal` and `list#AuditChangeProposals` answer `editsNodes` on a `CONCLUSION_ROWS` proposal: the existing nodes it changes or removes.
+- Removed: the `reason` `DEMO_ACCOUNT` of `begin#TwoFactorSetup` and `begin#PasskeyRegistration`, and the demo-account refusals of `save#UserSettings`, `change#OwnPassword`, `save#RecoveryEmail`, `logout#AllSessions` and `change#ExpiredPassword`. The shared demo account of 3.11.0 is gone; no parameter changed.
 
 ### Darpan 3.11.0
 
