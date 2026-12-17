@@ -7,6 +7,15 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.12.1
+
+- Patch on 3.12, contract 9 unchanged, no schema change. Moves `darpan` to 3.12.1 and `darpan-hotwax` to `v1.9.1`; every other pin stays as in 3.12.0. `darpan-docker-config` `v3.12.1` moves `DARPAN_REF` and `DARPAN_HOTWAX_REF`.
+- `darpan-hotwax` 1.9.1: the HotWax returns read, with its `withReturnCredit` option, gives each return `exchangeOrderUncharged`: for a return whose origin order is an exchange order (`EXC-`), that order's grand total less its settled payments, never below 0; 0 for any other return. It reads those exchange orders' payment preferences by id, so only reads with `withReturnCredit` make the extra call, and only for returns on exchange orders. Other reads are unchanged.
+
+**To 3.12.1.** Build from the `darpan-docker-config` `v3.12.1` tag. Upgrade data: `data/upgrade-data.xml`, 1 record of type `darpan-seed`, loaded on boot: the `SourceSystemConnectorField` row `OMS_RETURNS_GQL` / `$.records[*].exchangeOrderUncharged` (label "Exchange order not charged", a number). Its parent `SourceSystemConnector` row `OMS_RETURNS_GQL` already exists, so there is no foreign-key ordering hazard. No migration.
+
+**Rolling back to 3.12.0.** Deploy the `darpan-docker-config` `v3.12.0` tag. The field row stays loaded, and the returns read stops giving the field: a cause that tests it no longer matches, so its findings go back to Unexplained until 3.12.1 returns.
+
 ## v3.12.0
 
 A minor release, backend only (the app stays `v4.8.15`). Darpan's own run triage can run as a service of its own, tenant by tenant: six new methods let it claim and read a run's facts, record its sorts and its model spend, and read the tenant's knowledge and a run's node history. Darpan's alerts room names a spike, and the errors email says how long a log error has been seen and which routines recovered. The shared demo account of 3.11.0 is removed, and `darpan-demo` leaves the images. The API contract stays at `9`: six public methods are added and one refusal reason is removed.
