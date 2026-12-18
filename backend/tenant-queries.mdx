@@ -3,7 +3,7 @@ title: "Tenant queries"
 description: "How Darpan runs tenant queries on the moqui-jexl component: the jexl.script entities and Darpan's tenant extension, the read sources, deliveries, owner checks, settings and the 3.4.0 migration from scripts."
 ---
 
-From 3.4.0 a tenant's query (before 3.4.0, a script) runs on [`moqui-jexl`](https://github.com/drpn-ai/moqui-jexl), a separate Moqui component with no Darpan code. moqui-jexl stores and runs scripts in a sandbox, reads their inputs, and schedules and delivers them. Darpan adds the tenant, three read sources over what audits keep, two deliveries, and the facade the app calls. Darpan's own engine (`darpan.script.*`) is deleted.
+From 3.4.0 a tenant's query (before 3.4.0, a script) runs on `moqui-jexl`, a separate Moqui component with no Darpan code. moqui-jexl stores and runs scripts in a sandbox, reads their inputs, and schedules and delivers them. Darpan adds the tenant, three read sources over what audits keep, two deliveries, and the facade the app calls. Darpan's own engine (`darpan.script.*`) is deleted.
 
 The app calls these queries *insights*; the code keeps the query names (`TenantQuery`, `run#TenantQuery`, moqui-jexl's `UserScript`).
 

@@ -20,7 +20,7 @@ This page holds for every release. Where a command or tag names a version, use t
 
 ## Choose the image
 
-Build images only from the [darpan-docker-config](https://github.com/drpn-ai/darpan-docker-config) repository. It is the single home of Darpan's Docker files; the backend repositories carry none.
+Build images only from the darpan-docker-config repository. It is the single home of Darpan's Docker files; the backend repositories carry none.
 
 | Dockerfile | Track | Components |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ The upload size cap for a run file (500 MB) and the saved schema cap (5 MB) are 
 
 The database configuration is MySQL (`mysql8`). Database sources that point at private, loopback or metadata addresses are refused by default; to allow a private database host, add `-Ddatabase_source_allow_private_hosts=true` to `JAVA_OPTS`. To let one tenant reach one database on a private host and keep the rest refused (database-darpan 0.5.0, Darpan 3.11.0), add `-Ddatabase_source_private_host_grants=<TENANT>|<host>|<port>|<database>` instead; separate several entries with `;`, `,` or white space. A connection passes only when its tenant, host (case ignored), port (the dialect's default when empty) and database all equal one entry. There are no wildcards, and a malformed entry grants nothing. Both are read as Java system properties only, not from an environment variable.
 
-The `darpan-demo` component was in the 3.11.0 images only: from 3.12.0 neither Dockerfile clones it, and the `darpan_demo_*` values are no longer read. On an instance that booted 3.11.0, the three demo-only systems and the two paused jobs its seed loaded stay and do nothing. The repository [`drpn-ai/darpan-demo`](https://github.com/drpn-ai/darpan-demo) stays, for a demo instance of its own.
+The `darpan-demo` component was in the 3.11.0 images only: from 3.12.0 neither Dockerfile clones it, and the `darpan_demo_*` values are no longer read. On an instance that booted 3.11.0, the three demo-only systems and the two paused jobs its seed loaded stay and do nothing. The repository `drpn-ai/darpan-demo` stays, for a demo instance of its own.
 
 The entrypoint exports the JDK 21 flags Spark needs through `JAVA_TOOL_OPTIONS`. A value you set in that variable is kept, and the flags are added after it. The server listens on port `8080`, and the image health check calls `/status` from inside the container.
 

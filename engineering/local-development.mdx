@@ -110,7 +110,7 @@ cd darpan-backend
 Use the `drpn-ai/moqui-framework` fork, not upstream `moqui/moqui-framework`. The fork is upstream Moqui 4 plus the embedded Bitronix transaction manager, a sign-in fix (without it, a sign-in can wait on itself for a database lock until the lock times out), PBKDF2 password hashing, and the closure of password-only sign-in on service calls. Darpan 3.1.0 and later need the fork's current `master`.
 
 <Note>
-The production images also apply a small `build.gradle` patch, `docker/buildGradle.patch` in [darpan-docker-config](https://github.com/drpn-ai/darpan-docker-config), which adds a Spark export flag to every Gradle-forked JVM. Local development does not need it as long as `JAVA_TOOL_OPTIONS` is exported.
+The production images also apply a small `build.gradle` patch, `docker/buildGradle.patch` in darpan-docker-config, which adds a Spark export flag to every Gradle-forked JVM. Local development does not need it as long as `JAVA_TOOL_OPTIONS` is exported.
 </Note>
 
 Download the Moqui runtime folder:
@@ -162,7 +162,7 @@ git clone --branch main https://github.com/drpn-ai/moqui-gql.git runtime/compone
 ```
 
 <Tip>
-`main` is current development. To run a released version instead, check out the tags of one release together, as `docker/prod/Dockerfile` in [darpan-docker-config](https://github.com/drpn-ai/darpan-docker-config) pins them at that release's tag: the components of one release are built and tested as a set.
+`main` is current development. To run a released version instead, check out the tags of one release together, as `docker/prod/Dockerfile` in darpan-docker-config pins them at that release's tag: the components of one release are built and tested as a set.
 </Tip>
 
 ## Load local setup data

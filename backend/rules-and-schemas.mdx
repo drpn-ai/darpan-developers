@@ -66,7 +66,7 @@ Execution services are file type agnostic. Callers parse CSV, JSON, or other sou
 
 ## moqui-rules and the judge
 
-`moqui-rules` ([`drpn-ai/moqui-rules`](https://github.com/drpn-ai/moqui-rules)) is a separate Moqui component, version 0.2.0, that holds decisions as data: fact types, rule sets (decisions), rules, conditions, pieces and outcomes, in `rules.*` entities on `RULES_` tables, built on Drools 10.2.0's executable model. Its services are `moqui.rules.*`. It knows nothing of Darpan.
+`moqui-rules` (`drpn-ai/moqui-rules`) is a separate Moqui component, version 0.2.0, that holds decisions as data: fact types, rule sets (decisions), rules, conditions, pieces and outcomes, in `rules.*` entities on `RULES_` tables, built on Drools 10.2.0's executable model. Its services are `moqui.rules.*`. It knows nothing of Darpan.
 
 Inside Darpan every moqui-rules row belongs to one tenant. `entity/RulesTenantEntities.xml` adds `companyUserGroupId` to each `rules.*` entity, each one is in the `DARPAN_ACTIVE_COMPANY_SCOPE` filter and the `DARPAN_APP` artifact group, and `entity/RulesTenant.eecas.xml` runs `script/rules/RulesTenantGuard.xml` before every write: a root row is stamped with the active tenant, a child row copies its parent's tenant, and no write reaches another tenant's row. The rule-type tables (`RuleConditionType`, `RuleActionType`) are shared.
 

@@ -60,7 +60,7 @@ Every mutable static in `src/main` has a `static void resetForTests()` that puts
 
 Spark on JDK 21 needs a set of `--add-opens` JVM flags, plus `-Dio.netty.tryReflectionSetAccessible=true`, `-XX:+EnableDynamicAgentLoading` and `--enable-native-access=ALL-UNNAMED`. The component's test tasks pass them, and the production entrypoint exports them through `JAVA_TOOL_OPTIONS`. A local server needs the same flags; without them a compare fails at runtime. Spark 4 and Drools 10 share ANTLR 4.13, so do not pin ANTLR to make them agree.
 
-Production images are built from a separate deployment repository, [`darpan-docker-config`](https://github.com/drpn-ai/darpan-docker-config). Its production entrypoint refuses to start unless the database connection (`Moqui_DB_HOST`, `Moqui_DB_USER`, `Moqui_DB_PASSWORD`, `Moqui_DB_NAME`), `entity_ds_crypt_pass`, `JWT_KEY` and `JAVA_OPTS` are set. `entity_ds_crypt_pass_old` is optional and used only during a key rotation.
+Production images are built from a separate deployment repository, `darpan-docker-config`. Its production entrypoint refuses to start unless the database connection (`Moqui_DB_HOST`, `Moqui_DB_USER`, `Moqui_DB_PASSWORD`, `Moqui_DB_NAME`), `entity_ds_crypt_pass`, `JWT_KEY` and `JAVA_OPTS` are set. `entity_ds_crypt_pass_old` is optional and used only during a key rotation.
 
 ## Sign-in and session settings
 

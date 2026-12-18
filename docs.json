@@ -172,26 +172,7 @@
         ],
         "icon": "wrench"
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "moqui-gql",
-          "href": "https://github.com/drpn-ai/moqui-gql",
-          "icon": "github"
-        },
-        {
-          "anchor": "Darpan UI",
-          "href": "https://github.com/drpn-ai/darpan-ui",
-          "icon": "github"
-        },
-        {
-          "anchor": "Darpan backend",
-          "href": "https://github.com/drpn-ai/darpan",
-          "icon": "github"
-        }
-      ]
-    }
+    ]
   },
   "redirects": [
     {
