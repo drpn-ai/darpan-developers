@@ -7,6 +7,16 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.13.1
+
+- Hotfix on 3.13, contract 9 unchanged, no schema change, no upgrade data. Moves `darpan` to 3.13.1 and `moqui-jexl` to `v0.2.4`; `darpan-agent` stays `v0.11.0` and every other pin stays as in 3.13.0. `darpan-docker-config` `v3.13.1` moves `DARPAN_REF` and `MOQUI_JEXL_REF`. Upgrading from 3.12.x, go straight to 3.13.1 and follow the 3.13.0 steps below.
+- A tenant query past its time limit is stopped by a flag, never by interrupting its thread (DAR-BE-499). `moqui-jexl` 0.2.4: `ScriptLane` sets the run's stop flag (`ScriptLane.stopRequested()`), and `ScriptBudget`, `EntitySource` and the delivery loop check it between steps; `darpan`'s `QueryRows` checks it between records and ends the read with `READ_ERROR` `Input '<name>': the read was stopped (it ran past its time).` Only JEXL evaluation, which never reaches Moqui, is still interrupted, inside `ScriptLane.interruptible()`, which clears any pending interrupt on the way out. An interrupt that lands in a database commit can close the transaction manager's journal, which the whole server shares, so that no request can begin a transaction until a restart (every call answers HTTP 500 `Could not begin transaction`).
+- What you may see: a read past its time now ends at its next check, not at once. Until it does, past the time limit plus `jexl_lane_grace_ms` (1,000), it counts as stuck: the log says `jexl script stuck owner=<tenant> thread=jexl-script (ignored its stop past <ms> ms)`, then `jexl script no longer stuck` when it ends. Meanwhile the owner's next run is held, and at `jexl_lane_stuck_cap` (2) stuck runs every new user script is held (`scripts are paused: <n> stuck runs`). Where a read used to be interrupted, these warnings may now appear. `jexl_read_timeout_ms` (60,000), `jexl_profile_QUERY_timeoutMs` (10,000) and the other lane settings are unchanged.
+
+**To 3.13.1.** Build from the `darpan-docker-config` `v3.13.1` tag and deploy; check live runs before the roll. No upgrade data and no migration. From 3.12.x, the 3.13.0 upgrade data, the `RETIRED_SEED_ROWS` run and the rest of the 3.13.0 steps apply as written.
+
+**Rolling back to 3.13.0.** Deploy the `darpan-docker-config` `v3.13.0` tag. A query past its time is interrupted again, which can stop every transaction until a restart; prefer staying on 3.13.1.
+
 ## v3.13.0
 
 A minor release, backend only (the app and the CLI are unchanged). A browser sign-in from a country new for the person sends its own email, and the sign-in emails show an approximate location read from DB-IP's free city data, which the image now carries. A tenant's own words for a source system's coded values show on its findings. A fresh data load is clean, and the run triage may only add values to an existing conclusion node. The API contract stays at `9`: two public methods are added.
