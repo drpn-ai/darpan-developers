@@ -37,6 +37,17 @@ These come from Darpan 3.4.0, which runs Keep in Spark and adds the moqui-rules 
 | Insight schedules never run on a node | `jexl_deployment_check_seconds` is `0`, or `scheduled_job_check_time` is `0` on that node, which holds them. | Run insight schedules on the scheduler node. |
 | Interactive run extracts older than 7 days are gone after the deploy | Expected. From 3.4.0 the extract purge also deletes interactive extracts and captured lookup answers after `darpan.purge.extract.days`. | None. Raise the setting first if you need them longer. |
 
+## After upgrading to 3.13.0
+
+See the v3.13.0 entry in [Upgrade notes](/self-host/upgrade-notes).
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No new-country sign-in email, and the sign-in emails' **Location** reads `Not known`; the boot log says `No IP location data at <path>: the new-country sign-in email is off` | The image has no DB-IP file: its download failed at build time (the build log has `WARNING: no DB-IP city data in this image`), or `darpan.geo.file` names a missing path. | Rebuild the image, or put the file at the path and set `-Ddarpan.geo.file`, then restart. |
+| The first sign-in after a restart is slow | The IP location file is still being read in the background (about a minute on a small task), and a sign-in waits for it. | None; later sign-ins do not wait. |
+| A source value label's call is refused by the CLI | The installed CLI's bundled method list predates 3.13.0. | Use a CLI release that lists `list#SourceValueLabels` and `save#SourceValueLabels`, or call `/rpc/json`. |
+| The sign-in emails still carry a `label.country` block in the admin app's Emails page | `RETIRED_SEED_ROWS` has not run since the upgrade, or an admin edited the block, which it keeps. | Run it with force; reset an edited block first. |
+
 ## After upgrading to 3.12.0
 
 See the v3.12.0 entry in [Upgrade notes](/self-host/upgrade-notes).

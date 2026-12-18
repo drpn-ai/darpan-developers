@@ -50,6 +50,8 @@ The cloned repositories are public, so the build needs no credentials. If you bu
 
 From 3.11.0 the framework fork and the `drpn-ai` components come from a build stage of their own, `drpn-src`, which clones each pinned ref. To build from checkouts you fetched yourself, hand them in with `--build-context drpn-src=<dir>`, laid out as `<dir>/moqui-framework` and `<dir>/component/<repo>`, each at the ref the Dockerfile names.
 
+From 3.13.0 the build also downloads DB-IP's "IP to City Lite" file (CC BY 4.0, about 85 MB gzipped) to `/moqui-deploy/runtime/geo/dbip-city-lite.csv.gz`, this month's or else last month's, and logs `DB-IP city data: <month>`. A failed download never fails the build. The backend reads the file on a background thread at startup (about a minute on a small task, about 125 MB of heap) and logs `IP location data read from /moqui-deploy/runtime/geo/dbip-city-lite.csv.gz`; it turns a sign-in's IP into the country that decides the new-country sign-in email and the approximate location the sign-in emails show. Without the file the log says `No IP location data at <path>: the new-country sign-in email is off`, and the emails read `Not known`. Point at another copy with `-Ddarpan.geo.file=<path>` in `JAVA_OPTS`. Where you show the location to your users, credit "IP Geolocation by DB-IP" with a link to `https://db-ip.com`.
+
 During the build the image applies `docker/buildGradle.patch` to the framework build, builds the `moqui-gql`, `darpan-agent`, `moqui-rules` and `moqui-jexl` jars, and fails if the active Java is not 21. `moqui-gql` serves the [GraphQL API](/graphql/overview).
 
 ## Configure the container

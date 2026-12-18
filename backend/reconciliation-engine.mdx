@@ -265,6 +265,10 @@ From 3.10.0 a "Product not in NetSuite" finding (the oms-netsuite brain's `CONC_
 
 `AuditReportAssembler.recordFacts` turns either into the record's `lines`, each `{id, sku, name, quantity, status}`. A HotWax item's `id` is its `externalId`, so a Shopify line and its HotWax item share one id and the app shows them as one row. A Shopify line's `status` comes from its quantities: `Removed`, `Fulfilled`, `Unfulfilled`, or "1 of 3 unfulfilled". A HotWax item's is its status in words.
 
+### Source value labels
+
+From 3.13.0 a finding's facts can show a tenant's own words for a source system's coded value (DAR-BE-516). `darpan.source.SourceValueLabel` holds them per tenant (PK `companyUserGroupId`, `valueTypeId`, `valueId`; `description`), in `DARPAN_APP` and filtered by `DARPAN_SCOPE_SOURCE_VALUE_LABEL`. `SourceValueLabels.of` reads the tenant's labels, and `AuditRecordFacts` uses them: a record's `channel` is its `RETURN_CHANNEL` label, else the id, and `salesChannel` takes an `ORDER_SALES_CHANNEL` label before the word cleaner. `AuditReportAssembler` and `AuditFindingDocument` pass them, so the labels apply at display time and stored findings are not rewritten. HotWax's GraphQL has no enumeration read, so the descriptions are data, set with `facade.SourceValueLabelFacadeServices.save#SourceValueLabels` and editable without a deploy.
+
 ### Data-defined reads: shared pacing and reads by change
 
 From 3.10.0 a data source definition (`darpan.datasource.DataSourceDefinition`, saved through `facade.DataSourceDefinitionFacadeServices`) can borrow two things a system's component registers at start through a Moqui tool factory. Core names no system: it looks each up by the key the definition gives.
