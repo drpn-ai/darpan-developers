@@ -53,7 +53,7 @@ moqui-jexl's own checks run first at every run: the owner must exist, not be ter
 
 ## Read sources
 
-Each source implements `moqui.jexl.ScriptServices.read#ScriptSource`, is a `jexl.script.ScriptSource` row (`data/QuerySeedData.xml`), and is in `JEXL_SOURCES`, granted to `DARPAN_USER`. moqui-jexl ships its artifact groups and the `JEXL_SCRIPT_RESULT` template as type `seed`, which a Darpan deploy does not load, so `data/MoquiJexlSeedData.xml` carries the same rows as `darpan-seed` (`MoquiJexlSeedDataMirrorTests` keeps them identical).
+Each source implements `moqui.jexl.ScriptServices.read#ScriptSource`, is a `jexl.script.ScriptSource` row (`data/TenantQuerySeedData.xml`, which must sort after `SecuritySeedData.xml`), and is in `JEXL_SOURCES`, granted to `DARPAN_USER`. moqui-jexl ships its artifact groups and the `JEXL_SCRIPT_RESULT` template as type `seed`, which a Darpan deploy does not load, so `data/MoquiJexlSeedData.xml` carries the same rows as `darpan-seed` (`MoquiJexlSeedDataMirrorTests` keeps them identical).
 
 | Source | Service | Reads |
 | --- | --- | --- |
