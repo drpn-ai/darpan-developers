@@ -7,6 +7,28 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.14.0
+
+A minor release with app `v4.9.0` (the CLI is unchanged). A job pulse watches one HotWax job's newest runs and posts when they all say the same message (DAR-BE-517). Cut without a UAT run, at the maintainer's call; a job pulse is data, so nothing new runs until one is added.
+
+### Operators
+
+- 3.14.0 moves `darpan-hotwax` to `v1.10.0` with it. `darpan-agent` (`v0.11.0`), `database-darpan` (`v0.5.0`), `netsuite-darpan` (`v0.13.0`), `shopify-darpan` (`v0.17.0`), `moqui-gql` (`v1.2.0`), `moqui-rules` (`v0.2.3`) and `moqui-jexl` (`v0.2.4`) stay. `darpan-docker-config` `v3.14.0` moves `DARPAN_REF` and `DARPAN_HOTWAX_REF`.
+- New entities `darpan.pulse.JobPulse` and `darpan.pulse.JobPulseSample`, created by Moqui at boot, both in `DARPAN_ACTIVE_COMPANY_SCOPE` (`DARPAN_SCOPE_JOB_PULSE`, `DARPAN_SCOPE_JOB_PULSE_SAMPLE`).
+- Job pulses run inside the existing `run_SyncPulse` job (`run#DuePulses`, every 5 minutes) as light runs; no new ServiceJob. One HotWax GraphQL call per check, through darpan-hotwax's `OMS_SERVICE_JOB_RUNS_GQL_V1` (a definition with one-shot `calls`, new in core). A read that fails twice in a row posts to the alerts room (`errors.chat.webhookUrl`) only.
+- `run_DataRetention_daily` prunes job pulse samples with the sync pulse samples.
+- API: four public methods, `facade.JobPulseFacadeServices` list, get, save and delete. Contract 9, additive.
+
+### Upgrade data
+
+- `data/upgrade-data.xml`, 2,904 `darpan-seed` records, loaded by the boot: the `JobPulseStatus` type and its five values; the `DARPAN_APP` members and the two entity filters above; the mascot seed restated whole (mark `a3357c8496d448df`).
+- darpan-hotwax's `HotWaxDataSourceDefinitionsSeedData.xml` (`darpan-seed`) adds `OMS_SERVICE_JOB_RUNS_GQL_V1`, loaded the same way.
+- No migration.
+
+**To 3.14.0.** Build from the `darpan-docker-config` `v3.14.0` tag and deploy with app `v4.9.0`; check live runs before the roll. From 3.12.x, take the 3.13.0 steps first.
+
+**Rolling back to 3.13.1.** Deploy the `darpan-docker-config` `v3.13.1` tag and app `v4.8.18`. The job pulse tables and rows stay, unread by 3.13.
+
 ## v3.13.1
 
 - Hotfix on 3.13, contract 9 unchanged, no schema change, no upgrade data. Moves `darpan` to 3.13.1 and `moqui-jexl` to `v0.2.4`; `darpan-agent` stays `v0.11.0` and every other pin stays as in 3.13.0. `darpan-docker-config` `v3.13.1` moves `DARPAN_REF` and `MOQUI_JEXL_REF`. Upgrading from 3.12.x, go straight to 3.13.1 and follow the 3.13.0 steps below.

@@ -5,7 +5,7 @@ description: "Verified backend facade services exposed through Darpan JSON-RPC."
 
 Every method below is called as the JSON-RPC `method` value. This catalog lists the public `facade.*` methods: the services marked for remote calls in `service/facade/` of the Darpan backend component and of the integration components.
 
-This catalog matches Darpan 3.13.1 (contract version 9).
+This catalog matches Darpan 3.14.0 (contract version 9).
 
 All methods require an authenticated session unless noted. Eighteen methods accept anonymous calls, so a caller can sign in, finish a two-factor step, end a session or reset a forgotten password: `login#Session`, `logout#Session`, `get#SessionInfo`, `change#ExpiredPassword`, `request#PasswordReset`, `verify#PasswordResetCode`, `complete#PasswordReset`, `get#PasswordResetStatus`, `verify#SignInCode`, `begin#TwoFactorSetup`, `confirm#TwoFactorSetup`, `begin#PasskeySignIn`, `begin#PasskeyFirstSignIn`, `finish#PasskeyFirstSignIn`, `begin#PasskeyRegistration` and `finish#PasskeyRegistration` in `facade.AuthFacadeServices`, and `start#CliLogin` and `poll#CliLogin` in `facade.CliAuthFacadeServices`. Without a session, the six two-factor methods act only for the account named by a challenge token that `login#Session` returned. From 3.11.0 a call with no session to any other method, the GraphQL public query and schema excepted, is refused with HTTP 401 `Sign in first.` before it is dispatched (see [Errors](/api-reference/errors)).
 
@@ -212,6 +212,17 @@ A sync pair attaches a light watch to an existing daily check: every few minutes
 | `get#RunPulseFlags` | For one daily-check run, the records the pulse had already flagged past allowance before the run started and that were still open then, each with the time the pulse first flagged it. Empty, with no `syncPairId`, when the run's check has no pair. |
 
 `get#SyncPair`'s `syncPair` also carries `periodThruDate`: the last day (a date, tenant-local) of the peak period that overrides the pair today, or empty when no period applies.
+
+## Job pulse (`facade.JobPulseFacadeServices`)
+
+A job pulse watches one HotWax service job (3.14.0): every few minutes, within its active hours, it reads the job's newest finished runs and records a check. When the newest `runCount` runs all hold `messageMatch` (any case; a run with an error never matches) it posts once, again every `alertEveryMinutes` while that holds, and once when a run says something else. Another tenant's pulse reads as not found.
+
+| Method | Purpose |
+| --- | --- |
+| `list#JobPulses` | The active tenant's job pulses by job name, each with its connection, `runCount`, `isActive`, the last check's time and status (`JobPulseStatus`: `JPS_CLEAR`, `JPS_STALLED`, `JPS_QUIET`, `JPS_FAILED`, `JPS_SKIPPED`), the open episode's start and the newest run's time. Needs view access. On the CLI allowlist. |
+| `get#JobPulse` | One job pulse with every setting and its episode state, and today's checks (tenant time zone), newest first: time, status, newest run and its message. Always returns the HotWax connections and chat spaces the pulse form picks from; with no `jobPulseId` that is all it returns. Needs view access. On the CLI allowlist. |
+| `save#JobPulse` | Create or update a job pulse: the HotWax connection (`sourceConfigId`), `jobName` (letters, digits, `_ . -`), `messageMatch` (up to 255 characters), `runCount` (1 to 20, default 4), `checkEveryMinutes` (5 to 1,440, default 15), `alertEveryMinutes` (at least the check interval, at most 1,440, default 60), `activeFrom` and `activeThru` (both `HH:mm` in the tenant's zone, or both blank for all day), and where it posts: `chatSpaceId`, `alertsRoom`, or both. Changing the job, the text or the connection starts the pulse over without a post. Answers `jobPulseId`. Needs edit access. On the CLI allowlist. |
+| `delete#JobPulse` | Delete a job pulse with its checks. Needs edit access. On the CLI allowlist. |
 
 ## Run conclusions (`facade.RunConclusionFacadeServices`)
 

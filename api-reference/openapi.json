@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.13.1",
+    "version": "3.14.0",
     "x-darpan-contract-version": 9,
-    "description": "Public copy of the darpan v3.13.1 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.14.0 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -316,6 +316,18 @@
                   },
                   {
                     "$ref": "#/components/schemas/SearchRecordIdsRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteJobPulseRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetJobPulseRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ListJobPulsesRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SaveJobPulseRequest"
                   },
                   {
                     "$ref": "#/components/schemas/DeleteJsonSchemaRequest"
@@ -911,6 +923,10 @@
                     "facade.IdIndexFacadeServices.get#IdIndexStatus": "#/components/schemas/GetIdIndexStatusRequest",
                     "facade.IdIndexFacadeServices.save#TenantIdIndexField": "#/components/schemas/SaveTenantIdIndexFieldRequest",
                     "facade.IdIndexFacadeServices.search#RecordIds": "#/components/schemas/SearchRecordIdsRequest",
+                    "facade.JobPulseFacadeServices.delete#JobPulse": "#/components/schemas/DeleteJobPulseRequest",
+                    "facade.JobPulseFacadeServices.get#JobPulse": "#/components/schemas/GetJobPulseRequest",
+                    "facade.JobPulseFacadeServices.list#JobPulses": "#/components/schemas/ListJobPulsesRequest",
+                    "facade.JobPulseFacadeServices.save#JobPulse": "#/components/schemas/SaveJobPulseRequest",
                     "facade.JsonSchemaFacadeServices.delete#JsonSchema": "#/components/schemas/DeleteJsonSchemaRequest",
                     "facade.JsonSchemaFacadeServices.flatten#JsonSchema": "#/components/schemas/FlattenJsonSchemaRequest",
                     "facade.JsonSchemaFacadeServices.get#JsonSchema": "#/components/schemas/GetJsonSchemaRequest",
@@ -1384,6 +1400,18 @@
                     },
                     {
                       "$ref": "#/components/schemas/SearchRecordIdsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DeleteJobPulseResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetJobPulseResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ListJobPulsesResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SaveJobPulseResponse"
                     },
                     {
                       "$ref": "#/components/schemas/DeleteJsonSchemaResponse"
@@ -13980,6 +14008,566 @@
           },
           "result": {
             "$ref": "#/components/schemas/SearchRecordIdsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "DeleteJobPulseParams": {
+        "type": "object",
+        "properties": {
+          "jobPulseId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobPulseId"
+        ],
+        "description": "Delete a job pulse with its checks."
+      },
+      "DeleteJobPulseResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DeleteJobPulseRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.JobPulseFacadeServices.delete#JobPulse",
+        "x-darpan-method": "facade.JobPulseFacadeServices.delete#JobPulse",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.JobPulseFacadeServices.delete#JobPulse"
+          },
+          "params": {
+            "$ref": "#/components/schemas/DeleteJobPulseParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "DeleteJobPulseResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.JobPulseFacadeServices.delete#JobPulse. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeleteJobPulseResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "GetJobPulseParams": {
+        "type": "object",
+        "properties": {
+          "jobPulseId": {
+            "type": "string"
+          }
+        },
+        "description": "One job pulse of the active tenant with today's checks (tenant time zone), newest first. Always returns the\n            HotWax connections and chat spaces the pulse form picks from; with no jobPulseId that is all it returns."
+      },
+      "GetJobPulseResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jobPulse": {
+            "type": "object",
+            "properties": {
+              "jobPulseId": {
+                "type": "string"
+              },
+              "jobName": {
+                "type": "string"
+              },
+              "messageMatch": {
+                "type": "string"
+              },
+              "configTypeEnumId": {
+                "type": "string"
+              },
+              "dataSourceDefinitionId": {
+                "type": "string"
+              },
+              "sourceConfigId": {
+                "type": "string"
+              },
+              "connectionLabel": {
+                "type": "string"
+              },
+              "runCount": {
+                "type": "string"
+              },
+              "checkEveryMinutes": {
+                "type": "string"
+              },
+              "alertEveryMinutes": {
+                "type": "string"
+              },
+              "activeFrom": {
+                "type": "string"
+              },
+              "activeThru": {
+                "type": "string"
+              },
+              "chatSpaceId": {
+                "type": "string"
+              },
+              "alertsRoom": {
+                "type": "string"
+              },
+              "isActive": {
+                "type": "string"
+              },
+              "lastCheckStamp": {
+                "type": "string"
+              },
+              "lastStatusEnumId": {
+                "type": "string"
+              },
+              "episodeStartStamp": {
+                "type": "string"
+              },
+              "episodeFirstRunStamp": {
+                "type": "string"
+              },
+              "episodeRunCount": {
+                "type": "string"
+              },
+              "lastAlertStamp": {
+                "type": "string"
+              },
+              "newestRunStamp": {
+                "type": "string"
+              },
+              "failStreak": {
+                "type": "string"
+              }
+            }
+          },
+          "samplesToday": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sampleStamp": {
+                  "type": "string"
+                },
+                "statusEnumId": {
+                  "type": "string"
+                },
+                "newestRunId": {
+                  "type": "string"
+                },
+                "newestRunStamp": {
+                  "type": "string"
+                },
+                "matchedCount": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sourceConfigId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "chatSpaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chatSpaceId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetJobPulseRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.JobPulseFacadeServices.get#JobPulse",
+        "x-darpan-method": "facade.JobPulseFacadeServices.get#JobPulse",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.JobPulseFacadeServices.get#JobPulse"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetJobPulseParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetJobPulseResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.JobPulseFacadeServices.get#JobPulse. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetJobPulseResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "ListJobPulsesParams": {
+        "type": "object",
+        "properties": {},
+        "description": "List the active tenant's job pulses, by job name, with each one's last check and open episode."
+      },
+      "ListJobPulsesResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jobPulses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jobPulseId": {
+                  "type": "string"
+                },
+                "jobName": {
+                  "type": "string"
+                },
+                "messageMatch": {
+                  "type": "string"
+                },
+                "sourceConfigId": {
+                  "type": "string"
+                },
+                "connectionLabel": {
+                  "type": "string"
+                },
+                "runCount": {
+                  "type": "string"
+                },
+                "isActive": {
+                  "type": "string"
+                },
+                "lastCheckStamp": {
+                  "type": "string"
+                },
+                "lastStatusEnumId": {
+                  "type": "string"
+                },
+                "episodeStartStamp": {
+                  "type": "string"
+                },
+                "newestRunStamp": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ListJobPulsesRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.JobPulseFacadeServices.list#JobPulses",
+        "x-darpan-method": "facade.JobPulseFacadeServices.list#JobPulses",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.JobPulseFacadeServices.list#JobPulses"
+          },
+          "params": {
+            "$ref": "#/components/schemas/ListJobPulsesParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "ListJobPulsesResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.JobPulseFacadeServices.list#JobPulses. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/ListJobPulsesResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
+      "SaveJobPulseParams": {
+        "type": "object",
+        "properties": {
+          "jobPulseId": {
+            "type": "string"
+          },
+          "sourceConfigId": {
+            "type": "string"
+          },
+          "jobName": {
+            "type": "string"
+          },
+          "messageMatch": {
+            "type": "string"
+          },
+          "runCount": {
+            "type": "integer"
+          },
+          "checkEveryMinutes": {
+            "type": "integer"
+          },
+          "alertEveryMinutes": {
+            "type": "integer"
+          },
+          "activeFrom": {
+            "type": "string"
+          },
+          "activeThru": {
+            "type": "string"
+          },
+          "chatSpaceId": {
+            "type": "string"
+          },
+          "alertsRoom": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "Create or update one job pulse of the active tenant. The job name is letters, digits, _ . - only; active\n            hours are both HH:mm (tenant time zone) or both blank (all day); alerts need a chat space, the alerts room, or both.\n            A blank chatSpaceId is no chat space (stored null). Changing the job, the text or the connection starts the pulse\n            over: its open episode ends without a post and the next check judges afresh. isActive keeps the stored value\n            when omitted; a new pulse is active."
+      },
+      "SaveJobPulseResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jobPulseId": {
+            "type": "string"
+          }
+        }
+      },
+      "SaveJobPulseRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.JobPulseFacadeServices.save#JobPulse",
+        "x-darpan-method": "facade.JobPulseFacadeServices.save#JobPulse",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.JobPulseFacadeServices.save#JobPulse"
+          },
+          "params": {
+            "$ref": "#/components/schemas/SaveJobPulseParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "SaveJobPulseResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.JobPulseFacadeServices.save#JobPulse. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/SaveJobPulseResult"
           }
         },
         "required": [
@@ -35475,6 +36063,10 @@
     "facade.IdIndexFacadeServices.get#IdIndexStatus": "GetIdIndexStatus",
     "facade.IdIndexFacadeServices.save#TenantIdIndexField": "SaveTenantIdIndexField",
     "facade.IdIndexFacadeServices.search#RecordIds": "SearchRecordIds",
+    "facade.JobPulseFacadeServices.delete#JobPulse": "DeleteJobPulse",
+    "facade.JobPulseFacadeServices.get#JobPulse": "GetJobPulse",
+    "facade.JobPulseFacadeServices.list#JobPulses": "ListJobPulses",
+    "facade.JobPulseFacadeServices.save#JobPulse": "SaveJobPulse",
     "facade.JsonSchemaFacadeServices.delete#JsonSchema": "DeleteJsonSchema",
     "facade.JsonSchemaFacadeServices.flatten#JsonSchema": "FlattenJsonSchema",
     "facade.JsonSchemaFacadeServices.get#JsonSchema": "GetJsonSchema",
