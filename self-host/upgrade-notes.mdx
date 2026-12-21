@@ -7,6 +7,31 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.15.0
+
+A minor release with app `v4.10.0`. Home lists only standalone runs and can pin an audit (DAR-UI-206), a run's record card shows its context (DAR-UI-207), and a refused sign-in is no longer retried as a network error (DAR-BE-530). The API contract stays at `9`: no method is added; one gains an optional parameter and one takes a new pin form.
+
+### Operators
+
+- 3.15.0 moves `darpan-hotwax` to `v1.10.1`, `shopify-darpan` to `v0.18.0` and `netsuite-darpan` to `v0.14.0` with it. `darpan-agent` (`v0.11.0`), `database-darpan` (`v0.5.0`), `moqui-gql` (`v1.2.0`), `moqui-rules` (`v0.2.3`) and `moqui-jexl` (`v0.2.4`) stay. `darpan-docker-config` `v3.15.0` moves `DARPAN_REF`, `DARPAN_HOTWAX_REF`, `SHOPIFY_DARPAN_REF` and `NETSUITE_DARPAN_REF`.
+  - `shopify-darpan` 0.18.0 reads an order's `totalReceivedSet`, so a part-paid order says how much was paid (DAR-UI-207).
+  - `netsuite-darpan` 0.14.0 names the kit of each kit-part line, so a kit's parts draw under the kit's line (DAR-UI-207).
+  - `darpan-hotwax` 1.10.1: OMS refusing the credential (HTTP 401 or 403) is an `AUTH` error, asked once, with the reason `OMS refused the connection's credentials (HTTP <n>): …; update them in Settings.`, in place of five `TRANSIENT` attempts (DAR-BE-530).
+- The shared HTTP client drops Jetty's `WWW-Authenticate` and `Proxy-Authenticate` protocol handlers (DAR-BE-530). A 401 or 407 with no challenge header used to surface as an `HTTP protocol violation` `IOException`, which callers retried as a network blip. It is now an answer with its status. Every source sends its own `Authorization` header, so nothing used those handlers.
+- `list#SavedRuns` takes an optional `excludeAuditCheckRuns`; when true it leaves out the saved runs the tenant's audit checks execute, which is Home's list (DAR-UI-206). `save#DashboardPinnedSavedRuns` accepts `audit:<auditCode>` beside saved run ids for the tenant's own audits; any other pin is dropped as before.
+- Config transfer on a copy of production (DAR-BE-529). With `DARPAN_IMPORT_CHAT_WEBHOOKS` off, a mapped connection the target owns whose sign-in fields differ (NetSuite: `tokenUrl`, `clientId`, `certId`, `username`) takes the source's sign-in and the credentials the bundle brings, and the credentials the bundle does not bring are cleared. The plan lists the field changes and warns `SIGN_IN_REPLACED`, naming the cleared credentials. A refused NetSuite sign-in names NetSuite's reason. Prod and local (setting unset) are unchanged.
+- The audit run email splits its readers (DAR-BE-528). Readers with live AI access in the tenant, with the agent on for it, get `cause.explain` and the agent link; everyone else, typed digest addresses included, gets the new copy block `cause.feedback`, which links the cause's findings for feedback. At most two sends; a failed access read sends the no-agent email to all.
+- Audit brain (DAR-BE-527): a replacement is never "approved and paid, held in HotWax", and a partial payment given back is its own cause.
+
+### Upgrade data
+
+- `data/upgrade-data.xml`, `darpan-seed`, loaded by the boot seed load: the mascot seed (`AppContentSeedData`) restated whole, and one `EmailCopySeedData` line, the `cause.feedback` block. Without it the no-agent run email has no feedback line.
+- No schema or entity change, and no migration.
+
+**To 3.15.0.** Build from the `darpan-docker-config` `v3.15.0` tag and deploy with app `v4.10.0`; check live runs before the roll.
+
+**Rolling back to 3.14.0.** Deploy the `darpan-docker-config` `v3.14.0` tag and app `v4.9.0`. The `cause.feedback` row stays, unread by 3.14, and 3.14 does not know `audit:` pins.
+
 ## v3.14.0
 
 A minor release with app `v4.9.0` (the CLI is unchanged). A job pulse watches one HotWax job's newest runs and posts when they all say the same message (DAR-BE-517). Cut without a UAT run, at the maintainer's call; a job pulse is data, so nothing new runs until one is added.
