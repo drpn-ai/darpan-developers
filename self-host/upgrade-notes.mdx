@@ -7,6 +7,27 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.15.1
+
+A patch on 3.15.0 with app `v4.10.2`, cut the same day and deployed to production without a UAT run, at the maintainer's call. An audit statement can have a short name (DAR-BE-534), and the run page's Agent tab reads back the run triage's sorts (DAR-BE-533). The API contract stays at `9`: one method is added and one gains an optional field.
+
+### Operators
+
+- Only `darpan` moves. `darpan-docker-config` `v3.15.1` moves `DARPAN_REF` alone. `darpan-hotwax` (`v1.10.1`), `shopify-darpan` (`v0.18.0`), `netsuite-darpan` (`v0.14.0`), `darpan-agent` (`v0.11.0`), `database-darpan` (`v0.5.0`), `moqui-gql` (`v1.2.0`), `moqui-rules` (`v0.2.3`) and `moqui-jexl` (`v0.2.4`) stay.
+- New nullable column `AuditStatement.statementLabel` (`text-short`), added by the entity check-and-add on boot. Existing statements read as having no short name.
+- `save#AuditSettings` takes `statements[].label`: trimmed, a blank or null clears it, and one over 60 characters refuses the whole save, naming the statement. A statement that leaves it out keeps it. `get#AuditSettings` and `get#AuditReport` answer `label` on each statement, null when none. Config transfer carries it with the statement. The GraphQL `Statement` type does not expose it (`moqui-gql` is unchanged).
+- New read `facade.AgentReadFacadeServices.get#RunTriageSorts` (DAR-BE-533): each Unexplained row of a run result with its triage sort, cause code, reason, proposal, source (`BACKEND` or `LOOPS`) and time, with counts per sort. Editors and admins of the active tenant. On the CLI allowlist, not on the loops allowlist. App `v4.10.1` already calls it and hides the list while the backend refuses the method.
+- App `v4.10.1`, deployed before this backend, also reads audit statements whole (DAR-UI-210). App `v4.10.2` shows and edits the short name; against an older backend the label is ignored on save.
+
+### Upgrade data
+
+- None. `data/upgrade-data.xml` is empty. The 3.15.0 upgrade data is archived at `data/releases/3.15.0/upgrade-data.xml`.
+- One new column, added on boot, and no migration.
+
+**To 3.15.1.** Build from the `darpan-docker-config` `v3.15.1` tag and deploy with app `v4.10.2`; check live runs before the roll.
+
+**Rolling back to 3.15.0.** Deploy the `darpan-docker-config` `v3.15.0` tag and app `v4.10.1`. The `statementLabel` column stays, unread by 3.15.0, and short names come back on a return to 3.15.1. App `v4.10.1` hides the Agent tab's sorts again.
+
 ## v3.15.0
 
 A minor release with app `v4.10.0`. Home lists only standalone runs and can pin an audit (DAR-UI-206), a run's record card shows its context (DAR-UI-207), and a refused sign-in is no longer retried as a network error (DAR-BE-530). The API contract stays at `9`: no method is added; one gains an optional parameter and one takes a new pin form.

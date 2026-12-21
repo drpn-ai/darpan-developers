@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 9 (current) | 3.10.0, 3.10.1, 3.11.0, 3.12.0, 3.12.1, 3.13.0, 3.13.1, 3.14.0, 3.15.0 | 266 |
+| 9 (current) | 3.10.0, 3.10.1, 3.11.0, 3.12.0, 3.12.1, 3.13.0, 3.13.1, 3.14.0, 3.15.0, 3.15.1 | 267 |
 | 8 | 3.9.0 to 3.9.5 | 254 |
 | 7 | 3.6.0 to 3.6.10, 3.7.0 to 3.7.2, 3.8.0 | 255 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
@@ -25,7 +25,14 @@ This changelog covers the public methods only. A contract version can also move 
 
 ## Contract version 9
 
-Darpan 3.10.0 to 3.15.0. Current.
+Darpan 3.10.0 to 3.15.1. Current.
+
+### Darpan 3.15.1
+
+One public method added (267), additive, so the contract stays at 9.
+
+- Added: `facade.AgentReadFacadeServices.get#RunTriageSorts` (edit access): what a run's triage made of a run result's Unexplained rows, read back, with counts per sort. On the CLI allowlist; a CLI released before 3.15.1 refuses it.
+- `save#AuditSettings` takes an optional `label` on each statement: its short name, at most 60 characters. A blank or null clears it, and a statement that leaves it out keeps it. `get#AuditSettings` and `get#AuditReport` answer `label` on each statement, null when it has none.
 
 ### Darpan 3.15.0
 
