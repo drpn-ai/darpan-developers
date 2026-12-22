@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.15.1",
+    "version": "3.17.0",
     "x-darpan-contract-version": 9,
-    "description": "Public copy of the darpan v3.15.1 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.17.0 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -18436,6 +18436,10 @@
               "scopeMode": {
                 "type": "string"
               },
+              "notification": {
+                "type": "object",
+                "additionalProperties": true
+              },
               "isActive": {
                 "type": "boolean"
               },
@@ -18730,6 +18734,27 @@
           "scopeMode": {
             "type": "string"
           },
+          "notification": {
+            "type": "object",
+            "properties": {
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What follows the headline: REMARK (the playful line), STREAK (streaks and\n                    badges), SYNCED (how many synced, per named rule), DIFFERENCES (the counts on a day that has any), CAUSES (why they differ, a count per cause), IGNORED (what a cause leaves out of the counts). Absent: REMARK, STREAK and DIFFERENCES."
+              },
+              "text": {
+                "type": "string",
+                "description": "The run's own headline, at most 500 characters, in place of Darpan's. Blanks: {run}, {file1},\n                    {file2}, {both}, {differences}, {missing} (from the second system), {extra} (only in the second), {mismatches},\n                    {duplicates}, {synced:rule name}, {different:rule name}."
+              },
+              "when": {
+                "type": "string",
+                "description": "ALWAYS (the default), DIFFERENCES (only on a day with any), or NOT_SYNCED (only when the\n                    second system lacks a record or a rule found one different). Someone who asked to be told about one run is always told."
+              }
+            },
+            "description": "DAR-BE-537. What the run's notification says and when it sends.\n                Omit for the standard message, every time. A run that failed, left records unchecked or has warnings ignores it: it always sends the standard words."
+          },
           "file1SystemEnumId": {
             "type": "string"
           },
@@ -18940,6 +18965,9 @@
               "runName": {
                 "type": "string"
               },
+              "baseRuleName": {
+                "type": "string"
+              },
               "description": {
                 "type": "string"
               },
@@ -18960,6 +18988,10 @@
               },
               "scopeMode": {
                 "type": "string"
+              },
+              "notification": {
+                "type": "object",
+                "additionalProperties": true
               },
               "isActive": {
                 "type": "boolean"
@@ -23314,6 +23346,9 @@
                 "runName": {
                   "type": "string"
                 },
+                "baseRuleName": {
+                  "type": "string"
+                },
                 "description": {
                   "type": "string"
                 },
@@ -23337,6 +23372,10 @@
                 },
                 "scopeMode": {
                   "type": "string"
+                },
+                "notification": {
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "isActive": {
                   "type": "boolean"
@@ -26745,6 +26784,27 @@
             "additionalProperties": true,
             "description": "DAR-UI-148. As file1ExtractOptions, for the second\n                side."
           },
+          "notification": {
+            "type": "object",
+            "properties": {
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What follows the headline: REMARK (the playful line), STREAK (streaks and\n                    badges), SYNCED (how many synced, per named rule), DIFFERENCES (the counts on a day that has any), CAUSES (why they differ, a count per cause), IGNORED (what a cause leaves out of the counts). Absent: REMARK, STREAK and DIFFERENCES."
+              },
+              "text": {
+                "type": "string",
+                "description": "The run's own headline, at most 500 characters, in place of Darpan's. Blanks: {run}, {file1},\n                    {file2}, {both}, {differences}, {missing} (from the second system), {extra} (only in the second), {mismatches},\n                    {duplicates}, {synced:rule name}, {different:rule name}."
+              },
+              "when": {
+                "type": "string",
+                "description": "ALWAYS (the default), DIFFERENCES (only on a day with any), or NOT_SYNCED (only when the\n                    second system lacks a record or a rule found one different). Someone who asked to be told about one run is always told."
+              }
+            },
+            "description": "DAR-BE-537. What the run's notification says and when it sends.\n                Omit to leave it unchanged; send an empty map for the standard message. A run that failed, left records unchecked or has warnings ignores it: it always sends the standard words."
+          },
           "rules": {
             "type": "array",
             "items": {
@@ -26868,6 +26928,9 @@
               "runName": {
                 "type": "string"
               },
+              "baseRuleName": {
+                "type": "string"
+              },
               "description": {
                 "type": "string"
               },
@@ -26888,6 +26951,10 @@
               },
               "scopeMode": {
                 "type": "string"
+              },
+              "notification": {
+                "type": "object",
+                "additionalProperties": true
               },
               "isActive": {
                 "type": "boolean"
@@ -27151,13 +27218,17 @@
           },
           "runName": {
             "type": "string"
+          },
+          "baseRuleName": {
+            "type": "string",
+            "description": "DAR-UI-211. Rule 0's display name (\"Order Sync\"): the base comparison\n                that finds the records one side lacks. Left out = unchanged, blank = cleared; at most 60 characters, no\n                chat markup. A RuleSet run only."
           }
         },
         "required": [
           "savedRunId",
           "runName"
         ],
-        "description": "Rename one tenant-scoped saved run without changing its source or rule configuration."
+        "description": "Rename one tenant-scoped saved run, or its base comparison (rule 0), without changing its source or rule configuration."
       },
       "SaveSavedRunNameResult": {
         "type": "object",
@@ -27186,6 +27257,9 @@
               "runName": {
                 "type": "string"
               },
+              "baseRuleName": {
+                "type": "string"
+              },
               "description": {
                 "type": "string"
               },
@@ -27209,6 +27283,10 @@
               },
               "scopeMode": {
                 "type": "string"
+              },
+              "notification": {
+                "type": "object",
+                "additionalProperties": true
               },
               "isActive": {
                 "type": "boolean"

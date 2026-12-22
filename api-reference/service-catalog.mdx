@@ -5,7 +5,7 @@ description: "Verified backend facade services exposed through Darpan JSON-RPC."
 
 Every method below is called as the JSON-RPC `method` value. This catalog lists the public `facade.*` methods: the services marked for remote calls in `service/facade/` of the Darpan backend component and of the integration components.
 
-This catalog matches Darpan 3.15.1 (contract version 9).
+This catalog matches Darpan 3.17.0 (contract version 9).
 
 All methods require an authenticated session unless noted. Eighteen methods accept anonymous calls, so a caller can sign in, finish a two-factor step, end a session or reset a forgotten password: `login#Session`, `logout#Session`, `get#SessionInfo`, `change#ExpiredPassword`, `request#PasswordReset`, `verify#PasswordResetCode`, `complete#PasswordReset`, `get#PasswordResetStatus`, `verify#SignInCode`, `begin#TwoFactorSetup`, `confirm#TwoFactorSetup`, `begin#PasskeySignIn`, `begin#PasskeyFirstSignIn`, `finish#PasskeyFirstSignIn`, `begin#PasskeyRegistration` and `finish#PasskeyRegistration` in `facade.AuthFacadeServices`, and `start#CliLogin` and `poll#CliLogin` in `facade.CliAuthFacadeServices`. Without a session, the six two-factor methods act only for the account named by a challenge token that `login#Session` returned. From 3.11.0 a call with no session to any other method, the GraphQL public query and schema excepted, is refused with HTTP 401 `Sign in first.` before it is dispatched (see [Errors](/api-reference/errors)).
 
@@ -129,9 +129,9 @@ A Darpan admin turns the CLI on per user and tenant. Neither method is callable 
 
 | Method | Purpose |
 | --- | --- |
-| `create#RuleSetRun` / `save#RuleSetRun` | Create and update RuleSet-backed saved runs. Both take `file1ExtractOptions` and `file2ExtractOptions`, a side's read options limited to the names its connector declares (`extractOptionsJson`), such as `{"withLineItems": true}`. On `save#RuleSetRun` (3.4.10), omitted keeps the side's stored options, sent replaces them, and an empty map clears them; an undeclared name is refused before anything is written. |
+| `create#RuleSetRun` / `save#RuleSetRun` | Create and update RuleSet-backed saved runs. Both take `file1ExtractOptions` and `file2ExtractOptions`, a side's read options limited to the names its connector declares (`extractOptionsJson`), such as `{"withLineItems": true}`. On `save#RuleSetRun` (3.4.10), omitted keeps the side's stored options, sent replaces them, and an empty map clears them; an undeclared name is refused before anything is written. Both take `notification` (3.16.0): `text`, `when` and `parts` of the run's chat message; `parts` also takes `CAUSES` and `IGNORED` (3.17.0). |
 | `create#CsvRun` | Create a CSV-based saved run. |
-| `list#SavedRuns` / `save#SavedRunName` / `delete#SavedRun` | Manage saved runs. `list#SavedRuns` with `excludeAuditCheckRuns` leaves out the runs the tenant's audit checks execute (3.15.0). |
+| `list#SavedRuns` / `save#SavedRunName` / `delete#SavedRun` | Manage saved runs. `list#SavedRuns` with `excludeAuditCheckRuns` leaves out the runs the tenant's audit checks execute (3.15.0). `save#SavedRunName` takes `baseRuleName`, the base comparison's display name (3.17.0). |
 | `run#SavedRunDiff` | Execute a saved run. |
 | `list#Mappings` / `get#Mapping` / `create#Mapping` / `save#Mapping` | Manage legacy reconciliation mappings. |
 | `save#DashboardPinnedMappings` / `save#DashboardPinnedSavedRuns` | Save dashboard pin preferences. A pinned saved run list may name the tenant's audits as `audit:<auditCode>` (3.15.0). |

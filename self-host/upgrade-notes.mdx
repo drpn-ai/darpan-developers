@@ -7,6 +7,29 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.17.0
+
+A minor release with app `v4.12.0`; it also covers 3.16.0 (app `v4.11.0`), cut the same day. A run's notification is configurable and can list causes and ignored rows (DAR-BE-537, DAR-BE-541), Global-E orders carry their id (DAR-BE-540), and one Slack workspace can serve several tenants (DAR-BE-542). The API contract stays at `9`: no public method is added; several gain optional fields.
+
+### Operators
+
+- 3.17.0 moves `shopify-darpan` to `v0.20.0` (3.16.0 moved it to `v0.19.0`). `darpan-hotwax` (`v1.10.1`), `netsuite-darpan` (`v0.14.0`), `darpan-agent` (`v0.11.0`), `database-darpan` (`v0.5.0`), `moqui-gql` (`v1.2.0`), `moqui-rules` (`v0.2.3`) and `moqui-jexl` (`v0.2.4`) stay. `darpan-docker-config` `v3.17.0` moves `DARPAN_REF` and `SHOPIFY_DARPAN_REF`.
+- New nullable columns, added on boot: `RuleSetCompareScope.notificationJson` (3.16.0) and `RuleSet.baseRuleName` (3.17.0).
+- `create#RuleSetRun` and `save#RuleSetRun` take `notification` with `parts` (`REMARK`, `STREAK`, `SYNCED`, `DIFFERENCES`, `CAUSES`, `IGNORED`), `text` and `when`; `list#SavedRuns` answers it. Absent parts mean `REMARK`, `STREAK` and `DIFFERENCES`. A failed run, or one with warnings, always sends in the standard words.
+- `save#SavedRunName` takes `baseRuleName`, the display name of the base comparison: left out keeps it, blank clears it, 60 characters at most.
+- The `SHOPIFY` connector gains the read option `windowFieldName`: `createdAt`, `updatedAt` or `activity` (created, shipped or cancelled in the window).
+- A super admin can give a tenant the Slack workspace another tenant connected. The tenant gets its own row and picks its own channels; the bot token is never returned. Anyone who edits that tenant's settings can then post to the channels the bot can reach, so share only a workspace you own.
+- After a restart each scheduled audit's latest report is built in the background, with the scheduler on or off. The log says `Audit reports prepared at startup: n of n scheduled audits in ... ms`.
+
+### Upgrade data
+
+- 3.17.0: `data/upgrade-data.xml`, 2,916 `darpan-seed` records, the mascot seed restated whole. 3.16.0: one `SourceSystemConnector` record for `SHOPIFY`, archived at `data/releases/3.16.0/upgrade-data.xml`; load it too when you skip 3.16.0.
+- No migration.
+
+**To 3.17.0.** Build from the `darpan-docker-config` `v3.17.0` tag and deploy with app `v4.12.0`; check live runs before the roll.
+
+**Rolling back to 3.16.0.** Deploy the `darpan-docker-config` `v3.16.0` tag and app `v4.11.0`. The new column stays, unread, and `CAUSES` and `IGNORED` do nothing there.
+
 ## v3.15.1
 
 A patch on 3.15.0 with app `v4.10.2`, cut the same day and deployed to production without a UAT run, at the maintainer's call. An audit statement can have a short name (DAR-BE-534), and the run page's Agent tab reads back the run triage's sorts (DAR-BE-533). The API contract stays at `9`: one method is added and one gains an optional field.
