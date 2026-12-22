@@ -7,6 +7,16 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.17.1
+
+A patch on 3.17.0, backend only: the app stays at `v4.12.0`. A Shopify order read can carry each order's facility (DAR-BE-543). The API contract stays at `9`.
+
+- `darpan-docker-config` `v3.17.1` moves `DARPAN_REF` and `SHOPIFY_DARPAN_REF` (`v0.20.1`). The other components stay.
+- The `SHOPIFY` connector gains the read option `withLocations`, off by default. With it on, an order carries `shopifyFacility`: the locations its fulfillments left from, else its retail location. The Shopify connection must be allowed to read locations, or the run fails.
+- Upgrade data: `data/upgrade-data.xml`, one `SourceSystemConnector` record for `SHOPIFY`. Coming from before 3.17.0, load `data/releases/3.17.0/upgrade-data.xml` too. No migration.
+
+**To 3.17.1.** Build from the `darpan-docker-config` `v3.17.1` tag; check live runs before the roll. To roll back, turn `withLocations` off on the runs that use it, then deploy 3.17.0.
+
 ## v3.17.0
 
 A minor release with app `v4.12.0`; it also covers 3.16.0 (app `v4.11.0`), cut the same day. A run's notification is configurable and can list causes and ignored rows (DAR-BE-537, DAR-BE-541), Global-E orders carry their id (DAR-BE-540), and one Slack workspace can serve several tenants (DAR-BE-542). The API contract stays at `9`: no public method is added; several gain optional fields.
