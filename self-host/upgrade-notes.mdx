@@ -18,6 +18,7 @@ A minor release with app `v4.14.0`. A job pulse counts failed runs (DAR-BE-550),
 - Each run stage's end line in the log carries the server's memory.
 
 **To 3.19.0.** Build from the `darpan-docker-config` `v3.19.0` tag, check live runs before the roll, deploy the backend, then app `v4.14.0`, then run the migration. To roll back, deploy 3.18.1 with app `v4.13.0`; the wider column can stay.
+
 ## v3.18.1
 
 A patch on 3.18.0, backend only: the app stays at `v4.13.0`. A NetSuite read over a window is faster when old records changed in it (DAR-BE-547), and a HotWax order-lines read no longer holds every order in memory (DAR-OPS-059). The API contract stays at `9`.
