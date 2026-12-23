@@ -16,6 +16,7 @@ A minor release with app `v4.14.0`. A job pulse counts failed runs (DAR-BE-550),
 - Upgrade data: `data/upgrade-data.xml`, 2,922 records, loaded on boot. Coming from before 3.17.1, load `data/releases/3.17.1/upgrade-data.xml` too.
 - Migration `AGENT_QUERY_TEXT_WIDE` (sequence 350) widens `AGENT_QUERY_LOG.QUERY_TEXT` to 4,095 characters. Until it runs, an agent's query longer than 255 characters is answered but not logged. It ships off: dry-run it, enable it, run it, then disable it. It needs no restart and changes no row.
 - Each run stage's end line in the log carries the server's memory.
+- A one-sided run no longer writes a row for a record that a plain expected cause explains; it counts them per cause in the result's `summary.settledExpected` (DAR-BE-522). Result files get much smaller. A script that reads expected rows from a result file must read that summary too.
 
 **To 3.19.0.** Build from the `darpan-docker-config` `v3.19.0` tag, check live runs before the roll, deploy the backend, then app `v4.14.0`, then run the migration. To roll back, deploy 3.18.1 with app `v4.13.0`; the wider column can stay.
 

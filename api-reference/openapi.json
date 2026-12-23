@@ -20948,6 +20948,11 @@
             "type": "integer",
             "description": "DAR-BE-427: the run's expected rows, which no\n                other facet or total counts; with facets only."
           },
+          "settledExpected": {
+            "type": "array",
+            "items": {},
+            "description": "DAR-BE-522: [code, label, count] per cause of the expected rows the\n                run counted and did not list; they are in expectedCount and in no page of differences; with facets only."
+          },
           "remindDays": {
             "type": "integer",
             "description": "DAR-BE-450: audit.acknowledge.remindDays, the days an\n                acknowledgement keeps a record out of Open when remind is on; with facets only."
