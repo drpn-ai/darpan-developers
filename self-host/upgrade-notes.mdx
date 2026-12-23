@@ -7,6 +7,18 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.18.1
+
+A patch on 3.18.0, backend only: the app stays at `v4.13.0`. A NetSuite read over a window is faster when old records changed in it (DAR-BE-547), and a HotWax order-lines read no longer holds every order in memory (DAR-OPS-059). The API contract stays at `9`.
+
+- `darpan-docker-config` `v3.18.1` moves `DARPAN_REF`, `NETSUITE_DARPAN_REF` (`v0.15.1`) and `DARPAN_HOTWAX_REF` (`v1.10.3`). The other components stay. `darpan` itself has no code change.
+- `netsuite-darpan` never asks for a range wider than 500,000 record ids, so a read may send more, shorter requests.
+- `darpan-hotwax` lets each batch of order lines go once it is written. Before, a read held all of them until it ended.
+- Memory: Darpan's own server now caps Java's heap at 5 GB of an 8 GB container (`-XX:MaxHeapSize=5g` in `JAVA_OPTS`), which leaves room for Spark and file buffers. Consider the same if your container is stopped for memory.
+- Upgrade data: none. Coming from before 3.17.1, load `data/releases/3.17.1/upgrade-data.xml`. No migration.
+
+**To 3.18.1.** Build from the `darpan-docker-config` `v3.18.1` tag; check live runs before the roll. To roll back, deploy 3.18.0.
+
 ## v3.18.0
 
 A minor release with app `v4.13.0`. NetSuite reads by key go out in smaller requests and a routine's window can be moved back (DAR-BE-549); a refund-only return carries what was refunded (DAR-BE-548). The API contract stays at `9`: no public method is added; the routine methods gain one optional field.
