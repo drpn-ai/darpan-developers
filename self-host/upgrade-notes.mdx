@@ -7,6 +7,17 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.19.0
+
+A minor release with app `v4.14.0`. A job pulse counts failed runs (DAR-BE-550), a scheduled insight's email has a template (DAR-BE-544), and the agent query log keeps long queries (DAR-BE-551). The API contract stays at `9`: no public method is added; the insight schedule gains two optional fields.
+
+- `darpan-docker-config` `v3.19.0` moves `DARPAN_REF`, `DARPAN_HOTWAX_REF` (`v1.10.4`) and `MOQUI_JEXL_REF` (`v0.2.5`). The other components stay. Move `darpan` and `moqui-jexl` together: with only one of the two, every insight email is a Summary.
+- A job pulse stalls when each of its newest runs failed or holds its text. A job that fails every run and was silent before alerts at its first check after the upgrade. The alert carries the run's error, with secrets and people masked.
+- Upgrade data: `data/upgrade-data.xml`, 2,922 records, loaded on boot. Coming from before 3.17.1, load `data/releases/3.17.1/upgrade-data.xml` too.
+- Migration `AGENT_QUERY_TEXT_WIDE` (sequence 350) widens `AGENT_QUERY_LOG.QUERY_TEXT` to 4,095 characters. Until it runs, an agent's query longer than 255 characters is answered but not logged. It ships off: dry-run it, enable it, run it, then disable it. It needs no restart and changes no row.
+- Each run stage's end line in the log carries the server's memory.
+
+**To 3.19.0.** Build from the `darpan-docker-config` `v3.19.0` tag, check live runs before the roll, deploy the backend, then app `v4.14.0`, then run the migration. To roll back, deploy 3.18.1 with app `v4.13.0`; the wider column can stay.
 ## v3.18.1
 
 A patch on 3.18.0, backend only: the app stays at `v4.13.0`. A NetSuite read over a window is faster when old records changed in it (DAR-BE-547), and a HotWax order-lines read no longer holds every order in memory (DAR-OPS-059). The API contract stays at `9`.
