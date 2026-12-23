@@ -32,6 +32,8 @@ Darpan 3.10.0 to 3.19.0. Current.
 No method added or removed (267). Additive, so the contract stays at 9.
 
 - `facade.TenantScriptFacadeServices.save#TenantQuerySchedule` takes the optional `emailTemplate` (`SUMMARY`, `BREAKDOWN`, `TABLE`) and `emailGroupBy`, the column a `BREAKDOWN` counts by. Left out, a saved schedule keeps its template.
+- `facade.AgentReadFacadeServices.get#RunTriageFacts` answers more: `runName` and `mustHold` on the run, `lookedUp` and `mayFit` on each row, and how each cause in `codes` is used.
+- `facade.AgentChangeFacadeServices.record#RunTriageSort` takes a sort `row` that is only a `conclusionCode`.
 
 ### Darpan 3.18.0
 
