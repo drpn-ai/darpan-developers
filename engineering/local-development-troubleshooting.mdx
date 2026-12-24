@@ -12,7 +12,7 @@ Local setup breaks in predictable ways — almost always a JDK version mismatch,
 | Backend fails to start with a `JVM version 21` or class-version error | Make JDK 21 the active Java: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`. The backend does not run on Java 17. |
 | `java -version` still reports 17 after installing JDK 21 | A version-manager shim such as jenv or asdf is ahead of JDK 21 on your `PATH`. Point `JAVA_HOME` at the JDK 21 home, put `$JAVA_HOME/bin` first on `PATH`, and confirm with `java -version` before running Gradle. |
 | Backend boots but reconciliation fails at the compare step, for example on `sun.nio.ch.DirectBuffer` or an `IllegalAccessError` | The Spark JVM flags were not set. Export `JAVA_TOOL_OPTIONS` with the full flag set from [Set the JDK 21 runtime flags](/engineering/local-development#set-the-jdk-21-runtime-flags) in the same shell, then restart the backend. `./gradlew run` and `npm run dev:stack` do not set these flags themselves. |
-| `Repository not found` while cloning a `drpn-ai` repo | Check the repository name and URL. If your organization uses SSH, switch to the SSH clone URL. |
+| `Repository not found` while cloning a `drpn-ai` repo | Most `drpn-ai` repositories are private, and GitHub gives this answer when you are not signed in or your account has no access. Run `gh auth login` with an account in the `drpn-ai` organization, then clone again. If it still fails, check the repository name. |
 | `runtime directory not found` | Run `./gradlew getRuntime` from `darpan-backend` before loading data. |
 | Gradle cannot find `:runtime:component:moqui-sftp` | Clone `moqui-sftp` into `runtime/component`. |
 | The backend fails at startup loading the `moqui-gql` component | Build its jar before loading or running: `./gradlew :runtime:component:moqui-gql:jar`. |
@@ -25,6 +25,6 @@ Local setup breaks in predictable ways — almost always a JDK version mismatch,
 | `http://localhost:8080/Login` answers 404 | Expected from Darpan 3.1.0: the backend's own sign-in screens are closed. Sign in through the app. |
 | A new password is refused as too short | Passwords need at least 12 characters. |
 | Data load fails with a database lock | The local database is H2, which allows one process at a time. Stop `npm run dev:stack` or any running backend process before rerunning the load. |
-| Ports keep changing or Vite starts on a different port | Use `npm run dev:stack`; it targets `8080` and `5173` and clears old listeners. Export `JAVA_TOOL_OPTIONS` in the same shell first. |
+| `npm run dev:stack` stops with `port 8080 is in use by PID ...` (or `5173`) | Another process, often an earlier stack, holds the port. Stop it, or let the helper kill it with `npm run dev:stack -- --force`. |
 
 For sign-in refusals from scripts and API clients, passkeys on a deployed instance, and failures after an upgrade, see [Troubleshooting](/self-host/troubleshooting) under Self-host.

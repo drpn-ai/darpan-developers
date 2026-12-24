@@ -46,7 +46,7 @@ docker build -f docker/prod/Dockerfile \
 | `MOQUI_RULES_REF` | The `drpn-ai/moqui-rules` tag to clone. Keep the one the file names: `darpan` does not build without moqui-rules, and the two move together. |
 | `MOQUI_JEXL_REF` | The `drpn-ai/moqui-jexl` tag to clone. Keep the one the file names: `darpan` does not start without moqui-jexl. |
 
-The cloned repositories are public, so the build needs no credentials. If you build from private forks, pass a netrc file as a BuildKit secret (`--secret id=netrc,src=<file>`). Never pass credentials as build arguments; they would remain in the image history.
+The framework fork and the `drpn-ai` components are private, except `moqui-rules` and `moqui-jexl`, so the build needs a GitHub account with access to them. Pass its sign-in as a netrc file in a BuildKit secret (`--secret id=netrc,src=<file>`). Never pass credentials as build arguments; they would remain in the image history.
 
 From 3.11.0 the framework fork and the `drpn-ai` components come from a build stage of their own, `drpn-src`, which clones each pinned ref. To build from checkouts you fetched yourself, hand them in with `--build-context drpn-src=<dir>`, laid out as `<dir>/moqui-framework` and `<dir>/component/<repo>`, each at the ref the Dockerfile names.
 

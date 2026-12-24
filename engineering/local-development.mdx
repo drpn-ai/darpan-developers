@@ -15,7 +15,7 @@ The local stack runs:
 
 ## Before you start
 
-The Darpan repositories are private. Cloning them needs a GitHub account in the `drpn-ai` organization, signed in for git (for example with `gh auth login`); without it, every `git clone` below asks for a password and fails.
+The Darpan repositories are private, except `moqui-rules` and `moqui-jexl`. Cloning them needs a GitHub account in the `drpn-ai` organization, signed in for git (for example with `gh auth login`). Without it, `git clone` asks for a password or answers `Repository not found`.
 
 Install these first:
 
@@ -37,8 +37,6 @@ java -version   # must report 21.x
 ```
 </Warning>
 
-The Darpan repositories are public, and the clone commands below use HTTPS URLs that need no sign-in. If a clone returns `Repository not found`, check the repository name before changing anything else.
-
 <Tip>
 Keep the backend and UI as sibling folders. The UI dev-stack helper expects that layout by default.
 </Tip>
@@ -52,6 +50,7 @@ darpan-local/
   darpan-backend/                       drpn-ai/moqui-framework
     runtime/                            from ./gradlew getRuntime
     runtime/component/darpan/
+    runtime/component/darpan-agent/     (optional)
     runtime/component/darpan-hotwax/
     runtime/component/database-darpan/
     runtime/component/moqui-gql/        (optional)
@@ -63,7 +62,7 @@ darpan-local/
   darpan-ui/
 ```
 
-`darpan-backend` is a checkout of Darpan's Moqui framework fork. The Darpan backend code lives inside `darpan-backend/runtime/component/**`: eight components, plus `moqui-gql` if you want the GraphQL API locally.
+`darpan-backend` is a checkout of Darpan's Moqui framework fork. The Darpan backend code lives inside `darpan-backend/runtime/component/**`: eight components, plus `moqui-gql` if you want the GraphQL API locally and `darpan-agent` if you want the embedded audit agent.
 
 <Note>
 Moqui 4 uses the **embedded Bitronix** transaction manager. The old `moqui-atomikos` component is retired and is no longer cloned or built.
@@ -163,6 +162,15 @@ git clone --branch main https://github.com/drpn-ai/moqui-gql.git runtime/compone
 ./gradlew :runtime:component:moqui-gql:jar
 ```
 
+`darpan-agent`, the embedded audit agent, is optional too: `darpan` runs without it. Clone it and build its jar the same way:
+
+```bash
+git clone --branch main https://github.com/drpn-ai/darpan-agent.git runtime/component/darpan-agent
+./gradlew :runtime:component:darpan-agent:jar
+```
+
+The agent stays off until you export `DARPAN_AGENT_ENABLED=true` and an `ANTHROPIC_API_KEY` in the shell that starts the backend, and turn the agent on for the tenant. Its model calls are billed to that key.
+
 <Tip>
 `main` is current development. To run a released version instead, check out the tags of one release together, as `docker/prod/Dockerfile` in darpan-docker-config pins them at that release's tag: the components of one release are built and tested as a set.
 </Tip>
@@ -227,7 +235,7 @@ If your backend folder is somewhere else, pass the path explicitly:
 DARPAN_BACKEND_DIR=/absolute/path/to/darpan-backend npm run dev:stack
 ```
 
-If port `8080` or `5173` is already in use, the helper tries to stop the existing listener before starting the new stack.
+If port `8080` or `5173` is already in use, the helper names the process that holds it and stops without starting anything. Stop that process yourself, or have the helper kill whatever holds the ports with `npm run dev:stack -- --force`. To move only the UI, set `DARPAN_FRONTEND_PORT`. The backend stays on `8080`, because the UI proxies to that port.
 
 ## Sign in locally
 
@@ -252,7 +260,7 @@ After sign-in, confirm these checks:
 - The app can sign in without a `No active authenticated session` loop.
 - **Ask Darpan** opens with `Cmd/Ctrl+K` or by clicking Tara (the red panda in the corner).
 - **Open User Settings** loads from the local backend.
-- **Open Runs Settings** or **Create Reconciliation Flow** loads without API errors.
+- **Open Runs Settings** or **Create Run** loads without API errors.
 
 If the UI opens before the backend finishes booting, wait a minute and refresh. Moqui startup takes longer on the first run.
 
