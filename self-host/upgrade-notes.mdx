@@ -11,15 +11,16 @@ Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`da
 
 A minor release with app `v4.14.0`. A job pulse counts failed runs (DAR-BE-550), a scheduled insight's email has a template (DAR-BE-544), and the agent query log keeps long queries (DAR-BE-551). The API contract stays at `9`: no public method is added; the insight schedule gains two optional fields.
 
-- `darpan-docker-config` `v3.19.0` moves `DARPAN_REF`, `DARPAN_HOTWAX_REF` (`v1.10.4`) and `MOQUI_JEXL_REF` (`v0.2.5`). The other components stay. Move `darpan` and `moqui-jexl` together: with only one of the two, every insight email is a Summary.
+- `darpan-docker-config` `v3.19.0` moves `DARPAN_REF`, `DARPAN_HOTWAX_REF` (`v1.10.4`), `SHOPIFY_DARPAN_REF` (`v0.20.2`) and `MOQUI_JEXL_REF` (`v0.2.5`). The other components stay. Move `darpan` and `moqui-jexl` together: with only one of the two, every insight email is a Summary.
 - A job pulse stalls when each of its newest runs failed or holds its text. A job that fails every run and was silent before alerts at its first check after the upgrade. The alert carries the run's error, with secrets and people masked.
 - Upgrade data: `data/upgrade-data.xml`, 2,922 records, loaded on boot. Coming from before 3.17.1, load `data/releases/3.17.1/upgrade-data.xml` too.
 - Migration `AGENT_QUERY_TEXT_WIDE` (sequence 350) widens `AGENT_QUERY_LOG.QUERY_TEXT` to 4,095 characters. Until it runs, an agent's query longer than 255 characters is answered but not logged. It ships off: dry-run it, enable it, run it, then disable it. It needs no restart and changes no row.
 - Each run stage's end line in the log carries the server's memory.
 - A one-sided run no longer writes a row for a record that a plain expected cause explains; it counts them per cause in the result's `summary.settledExpected` (DAR-BE-522). Result files get much smaller. A script that reads expected rows from a result file must read that summary too.
 - The nightly extract clean-up now reaches the change-only and shared reads that audits save (DAR-BE-557); until now they were never deleted. The first clean-up after the deploy permanently deletes every one older than 7 days, for every tenant. Download any you still need before deploying.
+- Shopify orders carry a new field, `isFulfilledNotCancelled`: fulfilled, and not cancelled since. Switch a check to it only once this release runs; an older build does not know the field and the check would pass every order.
 
-**To 3.19.0.** Build from the `darpan-docker-config` `v3.19.0` tag, check live runs before the roll, deploy the backend, then app `v4.14.0`, then run the migration. To roll back, deploy 3.18.1 with app `v4.13.0`; the wider column can stay.
+**To 3.19.0.** Build from the `darpan-docker-config` `v3.19.0` tag, check live runs before the roll, deploy the backend, then app `v4.14.0`, then run the migration. To roll back, first switch any check that reads `isFulfilledNotCancelled` back to `isFulfilled`, then deploy 3.18.1 with app `v4.13.1`; the wider column can stay.
 
 ## v3.18.1
 
