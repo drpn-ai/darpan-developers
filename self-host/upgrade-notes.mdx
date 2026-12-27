@@ -7,6 +7,21 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.19.2
+
+A patch on 3.19.1 with app `v4.14.1` and `darpan-agent` `v0.12.0`. It carries everything on `main`, so it brings more than a fix. One audit check's save no longer waits for another's (DAR-BE-565), a finding's card can show facts an agent picked (DAR-BE-523), and a scheduled run that never started is told to the alerts room (DAR-BE-561). The API contract stays at `9`: no public method is added.
+
+- `darpan-docker-config` `v3.19.2` moves `DARPAN_REF` and `DARPAN_AGENT_REF` (`v0.12.0`). Move the two together: the agent's new step calls code that only `darpan` 3.19.2 has.
+- Upgrade data: `data/upgrade-data.xml`, 2,923 records (the mascot's words), loaded on boot. No migration. The boot adds the nullable column `RULE_SET_CONCLUSION_RULE.CARD_FACTS_JSON`.
+- Run triage defaults: `darpan.agent.runTriageMaxTokens` is 24,000 (was 16,000) and `darpan.agent.runTriageTimeoutMs` 240,000 (was 120,000). A value stored in the database, or an edited `run-triage` prompt, still beats the new default. Reset an edited prompt, or the triage picks no facts and drafts no "Do this".
+- Each run's triage can make one more model request, for causes that have no facts yet. It counts toward the tenant's daily cost cap.
+- A loop never applies new "Do this" text, whatever `darpan.loop.apply.kinds` lists. It waits for a person.
+- Requests to Claude with workload identity use a new AWS token each time (DAR-BE-560). Before, a request 10 to 15 minutes after the last sign-in could be refused with `jti_reused`.
+- The alerts room can get two kinds of line it did not before: scheduled runs that never started (DAR-BE-561), and held keys only once they outlive their cause's own grace (DAR-BE-562).
+- A conclusion lookup takes `everyFinding` (DAR-BE-564). It is off until you set it on a run.
+
+**To 3.19.2.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.19.2` tag and deploy the backend, then deploy app `v4.14.1`. Do not transfer config from an instance on 3.19.2 to one on an older release. To roll back, deploy 3.19.1 with app `v4.14.0`; the new column can stay.
+
 ## v3.19.1
 
 A patch on 3.19.0, backend only: the app stays at `v4.14.0`. An audit with thousands of findings has more time to build its run update, and its insights read faster (DAR-BE-563). Saving an audit or a routine keeps a run that is waiting to start (DAR-BE-559). The API contract stays at `9`.
