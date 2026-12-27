@@ -7,6 +7,16 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.20.0
+
+A minor release on 3.19.2 with app `v4.15.0`, `netsuite-darpan` `v0.16.0` and `shopify-darpan` `v0.21.0`. An audit finding on a NetSuite invoice can show its amounts against the Shopify order's, by part and by item (DAR-BE-566). The API contract stays at `9`: no public method is added.
+
+- `darpan-docker-config` `v3.20.0` moves `DARPAN_REF`, `NETSUITE_DARPAN_REF` and `SHOPIFY_DARPAN_REF`. Move the three together.
+- Upgrade data: `data/upgrade-data.xml`, 2,935 records (the mascot's words), loaded on boot. No migration and no new column.
+- The comparison is off until a check's run has two conclusion lookups that name `amounts` in `parameters.keepRecordFields`. See [Amounts on an invoice's finding](/backend/reconciliation-engine#conclusions).
+
+**To 3.20.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.20.0` tag and deploy the backend, then deploy app `v4.15.0`. To roll back, remove the `amounts` lookups first, then deploy 3.19.2 with app `v4.14.1`.
+
 ## v3.19.2
 
 A patch on 3.19.1 with app `v4.14.1` and `darpan-agent` `v0.12.0`. It carries everything on `main`, so it brings more than a fix. One audit check's save no longer waits for another's (DAR-BE-565), a finding's card can show facts an agent picked (DAR-BE-523), and a scheduled run that never started is told to the alerts room (DAR-BE-561). The API contract stays at `9`: no public method is added.
