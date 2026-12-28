@@ -11,7 +11,7 @@ The voice lives in the **framing**, never the mechanics (VOICE_GUIDE rule #4). A
 | Section | Register | Voice budget |
 |---|---|---|
 | `getting-started`, `guides`, `troubleshooting` | Plain+ | Warm, disarming lead + transitions + "why this matters" asides; steps/tables/code clinical. |
-| `reference`, `api-reference` | Plain | Directness + clarity + next-step; near-zero warmth. A reference must not sound like a landing page. |
+| `reference` | Plain | Directness + clarity + next-step; near-zero warmth. A reference must not sound like a landing page. |
 | `backend`, `engineering` | Plain/Grave | Precision first; voice only in section intros. |
 
 **Troubleshooting is Plain+ on purpose** — it is the strongest disarm-the-dread moment on the site. The lead names the failure plainly and shrinks it, then the checks stay literal. Carve-out: disarm the dread of the *task*, never minimize a real failure. A page about data loss or a Darpan-caused failure drops to **Grave** — ownership and specifics, no reassurance.
@@ -41,7 +41,7 @@ The voice lives in the **framing**, never the mechanics (VOICE_GUIDE rule #4). A
 - [ ] Troubleshooting: lead names + shrinks the failure; Grave if data-loss / Darpan-caused.
 - [ ] No buzzwords; soft words reviewed; no factual change.
 
-**Plain (reference, api-reference)**
+**Plain (reference)**
 - [ ] Lead is one crisp orienting sentence — no disarming framing added.
 - [ ] Contracts, field tables, service shapes accurate and literal.
 - [ ] Ends with a reliable next-step link where one exists.

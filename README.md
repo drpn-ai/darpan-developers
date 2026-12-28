@@ -8,7 +8,6 @@ Mintlify site for [developers.drpn.ai](https://developers.drpn.ai): Darpan's Gra
 - `graphql-reference/` holds the SDL snapshot and the example request and response for each query.
 - `self-host/**` covers running Darpan yourself: local setup, environments, production, and local troubleshooting.
 - `backend/**` and `engineering/**` explain the Moqui backend engine, the frontend app, and the engineering workflow.
-- `api-reference/**` documents the internal JSON-RPC API (`/rpc/json`). It is listed in `.mintignore` and never published. It stays here so the service-catalog drift check keeps it accurate.
 
 ## GraphQL reference
 
