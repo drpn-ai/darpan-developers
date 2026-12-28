@@ -24,7 +24,7 @@ A minor release on 3.20.2 with app `v4.16.0`, `netsuite-darpan` `v0.17.0`, `shop
 - One person may make 60 insight runs by hand an hour in a tenant. `darpan_insight_runs_per_hour` sets another number. See [Tenant queries](/backend/tenant-queries).
 - GraphQL: `findings` takes `changedSince`.
 
-**To 3.21.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.21.0` tag and deploy the backend, then deploy app `v4.16.0`, then update the CLI. To roll back, first take `returnCancelled` out of any cause and `LINKED_SUM` out of any query, then deploy 3.20.2 with app `v4.15.2`. The new columns stay, unread.
+**To 3.21.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.21.0` tag and deploy the backend, then deploy app `v4.16.0`, then update the CLI to 0.11.0. To roll back, first take `returnCancelled` out of any cause and `LINKED_SUM` out of any query, then deploy 3.20.2 with app `v4.15.2`. The new columns stay, unread.
 
 ## v3.20.2
 
