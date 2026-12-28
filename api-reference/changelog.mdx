@@ -7,7 +7,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 
 | Contract version | Darpan releases | Public `facade.*` methods |
 | --- | --- | --- |
-| 9 (current) | 3.10.0, 3.10.1, 3.11.0, 3.12.0, 3.12.1, 3.13.0, 3.13.1, 3.14.0, 3.15.0, 3.15.1, 3.16.0, 3.17.0, 3.17.1, 3.18.0, 3.18.1, 3.19.0, 3.19.1, 3.19.2, 3.20.0, 3.20.1, 3.20.2, 3.21.0 | 267 |
+| 9 (current) | 3.10.0, 3.10.1, 3.11.0, 3.12.0, 3.12.1, 3.13.0, 3.13.1, 3.14.0, 3.15.0, 3.15.1, 3.16.0, 3.17.0, 3.17.1, 3.18.0, 3.18.1, 3.19.0, 3.19.1, 3.19.2, 3.20.0, 3.20.1, 3.20.2, 3.21.0 | 268 |
 | 8 | 3.9.0 to 3.9.5 | 254 |
 | 7 | 3.6.0 to 3.6.10, 3.7.0 to 3.7.2, 3.8.0 | 255 |
 | 6 | 3.5.0 to 3.5.9 (3.5.7 cut, never deployed) | 243 |
@@ -17,7 +17,7 @@ The generated contract carries `info.x-darpan-contract-version`, decoupled from 
 | 2 | 1.2.0, 1.3.0, 1.4.0 | 73 |
 | 1 | 1.0.0 to 1.1.0 | 66 |
 
-Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2, 3.6.6 to 3.6.10, 3.9.1, 3.9.2, 3.9.3, 3.9.4, 3.9.5, 3.10.1, 3.11.0, 3.12.1, 3.13.1, 3.15.0, 3.16.0, 3.17.0, 3.17.1, 3.18.0, 3.18.1, 3.19.0, 3.19.1, 3.19.2, 3.20.0, 3.20.1, 3.20.2 and 3.21.0 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
+Releases 1.3.0, 1.4.0, 1.5.1, 2.1.3 to 2.1.12, 3.0.2, 3.0.3, 3.2.1, 3.3.1, 3.3.2, 3.4.1, 3.4.2, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8, 3.4.10, 3.4.11, 3.4.14, 3.4.15, 3.4.16, 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6, 3.5.7, 3.5.9, 3.6.2, 3.6.6 to 3.6.10, 3.9.1, 3.9.2, 3.9.3, 3.9.4, 3.9.5, 3.10.1, 3.11.0, 3.12.1, 3.13.1, 3.15.0, 3.16.0, 3.17.0, 3.17.1, 3.18.0, 3.18.1, 3.19.0, 3.19.1, 3.19.2, 3.20.0, 3.20.1 and 3.20.2 added or removed no methods. In 3.4.15, `get#AuditChangeProposal` and `list#AuditChangeProposals` need edit access (editors and admins, as in the app); no method changed its parameters. There is no 3.0.1 release.
 
 <Note>
 This changelog covers the public methods only. A contract version can also move for a change outside the public API.
@@ -29,8 +29,13 @@ Darpan 3.10.0 to 3.21.0. Current.
 
 ### Darpan 3.21.0
 
-No method added or removed (267). Additive, so the contract stays at 9.
+One public method added (268), additive, so the contract stays at 9.
 
+- `facade.TenantScriptFacadeServices.get#TenantQuerySourceFields` (new): the field names of a kept dataset or of a saved run's newest result, and how many records were looked at. On the CLI allowlist.
+- `run#TenantQuery` and `save#TenantQuery` take a read without a script: the answer is its rows, one file per input, at most 5 inputs. `run#TenantQuery` takes `maxRows` (1 to 2,000).
+- `run#TenantQuery`, `create#TenantQueryProposal` and a preview of `run#TenantQuerySchedule` check the read before it runs, record it and count it. Past 60 runs an hour for one person in one tenant the answer is `THROTTLED` with `retryAfterSeconds`; a busy server answers `BUSY`. Past 180 attempts in the hour, whatever became of them, the answer is `THROTTLED` too and nothing more is recorded.
+- `get#TenantQueryCatalog` also lists runs that use a mapping instead of rules.
+- `facade.AgentFacadeServices.list#AgentQueryLogs` also lists the insights people ran by hand (`systemEnumId` `DARPAN`), with `userName`, `channel`, `readText` and `scriptText`.
 - `facade.ReconciliationFacadeServices.get#GeneratedOutputDifferences`: `state` takes `closed` and `earlier`, and `stateCounts` answers them (`earlier` only when the run lists such rows). A row carries `closed`, may carry `later` (`{state, runResultId, at}`) and `earlier` (a day), and a rule option may carry `earlierCount`. `totalDifferences` leaves out the rows an earlier day counted.
 - `facade.AuditFacadeServices.get#AuditRecheckProgress` takes `findingId` and answers `running` and `notCheckedIds`. `audit` and `period` are needed only without `findingId`.
 - `facade.AuditFacadeServices.verify#AuditFinding` answers `checkedSince`.

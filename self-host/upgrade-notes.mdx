@@ -9,16 +9,19 @@ Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`da
 
 ## v3.21.0
 
-A minor release on 3.20.2 with app `v4.16.0`, `netsuite-darpan` `v0.17.0`, `shopify-darpan` `v0.22.0`, `darpan-hotwax` `v1.10.5`, `moqui-gql` `v1.3.0` and `darpan-agent` `v0.13.0`. A daily audit check reads what is new or changed (DAR-BE-552), a run's open records close by themselves and count on one day (DAR-BE-490), and a re-check says what it did not read (DAR-BE-502). The API contract stays at `9`: no public method is added.
+A minor release on 3.20.2 with app `v4.16.0`, `netsuite-darpan` `v0.17.0`, `shopify-darpan` `v0.22.0`, `darpan-hotwax` `v1.10.5`, `moqui-gql` `v1.3.0`, `moqui-jexl` `v0.3.0` and `darpan-agent` `v0.13.0`. A daily audit check reads what is new or changed (DAR-BE-552), a run's open records close by themselves and count on one day (DAR-BE-490), and a re-check says what it did not read (DAR-BE-502). An insight can be run once without saving it, and every run by hand is recorded and counted (DAR-BE-570). The API contract stays at `9`: one public method is added, `get#TenantQuerySourceFields`.
 
-- `darpan-docker-config` `v3.21.0` moves the refs of all six components. Move them together: each connector's seed fills a field only `darpan` 3.21.0 has, and the agent calls code only it has.
+- `darpan-docker-config` `v3.21.0` moves the refs of all seven components. Move them together: each connector's seed fills a field only `darpan` 3.21.0 has, and the agent calls code only it has.
 - Upgrade data: `data/upgrade-data.xml`, RECORD_COUNT records (the mascot's words and one scheduled job), loaded on boot. The job `scan_ReconciliationAutomations_5m` gets `expireLockTime` 9 in place of 360.
-- Two new columns, added on boot: `RECONCILIATION_AUTOMATION_EXECUTION.EARLIER_OPEN_COUNT` and `SOURCE_SYSTEM_CONNECTOR.RECORD_KEYS_JSON`. No migration. On MySQL, read the boot log for "Row size too large".
+- Five new columns, added on boot: `RECONCILIATION_AUTOMATION_EXECUTION.EARLIER_OPEN_COUNT`, `SOURCE_SYSTEM_CONNECTOR.RECORD_KEYS_JSON`, and `CHANNEL`, `READ_TEXT` and `SCRIPT_TEXT` on `AGENT_QUERY_LOG`. No migration. On MySQL, read the boot log for "Row size too large".
 - No check reads its period again because of the upgrade: its first run builds on the last complete run that 3.20.2 made.
 - A check that reads HotWax and whose earlier runs left no change mark reads its new days, says that older changed orders were not looked for, and leaves a mark for the next run. To cover the days in between, run such a check once with `run#Audit` and `fullRead` after the upgrade.
 - The first nightly purge also deletes folders of records read again by key that are older than 7 days.
 - Spark takes memory in 1 MB pages (`spark.buffer.pageSize`). The images start without the Bitronix journal.
 - With `darpan-agent`, the alerts room (`errors.chat.webhookUrl`) gets a card when the agent stops working and one when it works again.
+- Migration `AGENT_QUERY_TEXT_WIDE`, which came with 3.19.0, must have run. Without it, an insight whose read and script are longer than 255 characters cannot be recorded when a person runs it by hand, so it does not run (`NOT_RECORDED`).
+- Insights sort in one fixed order: numbers, then dates, then text, with blank values last. A smallest or largest value skips blanks. A saved insight that sorts mixed or blank values can show another order. A window over dates stored as text now compares real times, so with an offset behind UTC a few hours of rows at its start can change.
+- One person may make 60 insight runs by hand an hour in a tenant. `darpan_insight_runs_per_hour` sets another number. See [Tenant queries](/backend/tenant-queries).
 - GraphQL: `findings` takes `changedSince`.
 
 **To 3.21.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.21.0` tag and deploy the backend, then deploy app `v4.16.0`, then update the CLI. To roll back, first take `returnCancelled` out of any cause and `LINKED_SUM` out of any query, then deploy 3.20.2 with app `v4.15.2`. The new columns stay, unread.
