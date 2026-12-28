@@ -31,7 +31,7 @@ Darpan 3.10.0 to 3.21.0. Current.
 
 No method added or removed (267). Additive, so the contract stays at 9.
 
-- `facade.ReconciliationFacadeServices.get#GeneratedOutputDifferences`: `state` takes `closed`, and `stateCounts` answers it. A row carries `closed` and may carry `later` (`{state, runResultId, at}`).
+- `facade.ReconciliationFacadeServices.get#GeneratedOutputDifferences`: `state` takes `closed` and `earlier`, and `stateCounts` answers them (`earlier` only when the run lists such rows). A row carries `closed`, may carry `later` (`{state, runResultId, at}`) and `earlier` (a day), and a rule option may carry `earlierCount`. `totalDifferences` leaves out the rows an earlier day counted.
 - `facade.AuditFacadeServices.get#AuditRecheckProgress` takes `findingId` and answers `running` and `notCheckedIds`. `audit` and `period` are needed only without `findingId`.
 - `facade.AuditFacadeServices.verify#AuditFinding` answers `checkedSince`.
 - `facade.AuditFacadeServices.verify#AuditFindings`: `skipped` also counts findings with no record key and those whose run was refused.

@@ -76,13 +76,13 @@ A record nobody asked for neither opens nor closes a finding. What a source cann
 | `pattern` | What the read by key takes. A key that does not match is never sent: the record is absent when the field is whole, else unknown. |
 | `typed` | `true` for a whole field that a person or a store writes, such as an order number. A key that does not match is then unknown. |
 
-**What a run left open (3.21.0).** An automation's next run reads again, by key and outside its own window, each row that an earlier run left open (`OpenRowCarry`), and judges it on its own rows. What later runs found is kept beside each result in `<result>.later.json` (no entity), so a result and its totals never change:
+**What a run left open, and which day counts it (3.21.0).** An automation's next run reads again, by key and outside its own window, each row that an earlier run left open (`OpenRowCarry`), and judges it on its own rows. What later runs found is kept beside each result in `<result>.later.json` (no entity), so a result and its totals never change:
 
 - `gone`: the later run compared the record and no longer lists it. `expected`: it lists it as expected. Both close the row on the earlier result.
-- `open`: the row is on the later run's result as well.
+- `open`: the row is on the later run's result as well. When an earlier calendar day, in the automation's time zone, already found the same record wrong in the same way (the same rule, or missing from the same side), the later result marks it `earlier: yyyy-MM-dd` before anything is stored or sent. The row stays listed and followed, and is in no count: not `differenceCount`, the side, rule and cause counts, the message or an insight. `ReconciliationAutomationExecution.earlierOpenCount` holds how many there are, and a day that has any is not clean for a streak.
 - A record that no system answered, that a filter set aside, or whose read failed, waits for the next run.
 
-A row is followed for as long as results are kept (15 days). One run reads at most 1,000 keys for all its earlier results, those read longest ago first, and a result with more than 1,000 new open rows carries none. An audit's automations carry none: the ledger closes their findings.
+A row is followed for as long as results are kept (15 days). One run reads at most 1,000 keys for all its earlier results, those read longest ago first, and a result with more than 1,000 new open rows carries none. An audit's automations carry none: the ledger closes their findings. A run whose earlier results cannot be read counts every row.
 
 A rule-set saved run whose sides are all uploads takes the interactive staged path too (3.6.1): each side staged (`EXTRACT_FILE1`, `EXTRACT_FILE2`), compare, conclusions and `HIDE` when the scope has conclusion rules (CSV sides included), `WRITE_OUTPUT`, notify, with a cancel honoured between steps. An upload side has no connection, so the verification passes skip it. `RunExtractSupport.stageTextInput` counts each uploaded side as the compare reads it, and a side with no records closes the run `NO_DATA` before the compare, on every run with an upload. `reconcile#GenericFiles` keeps only its mapping mode.
 
