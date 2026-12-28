@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Darpan Facade API",
-    "version": "3.20.2",
+    "version": "3.21.0",
     "x-darpan-contract-version": 9,
-    "description": "Public copy of the darpan v3.20.2 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
+    "description": "Public copy of the darpan v3.21.0 contract, public methods only. Generated from the facade service XML; see the Errors page for the authoritative error model.\n\nTransport: JSON-RPC 2.0 over POST /rpc/json. Auth channels: browser SPA uses the HttpOnly darpan_login_key cookie + CSRF token (canonical); integration callers and no-credentialed-CORS fallbacks use the login_key header (in-memory only, never query params). A call that ends with service errors returns HTTP 500 with a JSON-RPC error object; read the body on every status. JSON-RPC error object: protocol failures (-32700 parse, -32600 invalid request, -32601 method not found, -32602 invalid params), unhandled service errors (code 500), authorization denial (code 403). A result with ok=false is possible but uncommon; most validation failures arrive as error code 500 with the message in error.message."
   },
   "servers": [
     {
@@ -798,6 +798,9 @@
                     "$ref": "#/components/schemas/GetTenantQueryCatalogRequest"
                   },
                   {
+                    "$ref": "#/components/schemas/GetTenantQuerySourceFieldsRequest"
+                  },
+                  {
                     "$ref": "#/components/schemas/ListTenantQueriesRequest"
                   },
                   {
@@ -1086,6 +1089,7 @@
                     "facade.TenantScriptFacadeServices.delete#TenantQuery": "#/components/schemas/DeleteTenantQueryRequest",
                     "facade.TenantScriptFacadeServices.delete#TenantQuerySchedule": "#/components/schemas/DeleteTenantQueryScheduleRequest",
                     "facade.TenantScriptFacadeServices.get#TenantQueryCatalog": "#/components/schemas/GetTenantQueryCatalogRequest",
+                    "facade.TenantScriptFacadeServices.get#TenantQuerySourceFields": "#/components/schemas/GetTenantQuerySourceFieldsRequest",
                     "facade.TenantScriptFacadeServices.list#TenantQueries": "#/components/schemas/ListTenantQueriesRequest",
                     "facade.TenantScriptFacadeServices.list#TenantQuerySchedules": "#/components/schemas/ListTenantQuerySchedulesRequest",
                     "facade.TenantScriptFacadeServices.run#TenantQuery": "#/components/schemas/RunTenantQueryRequest",
@@ -1884,6 +1888,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/GetTenantQueryCatalogResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetTenantQuerySourceFieldsResponse"
                     },
                     {
                       "$ref": "#/components/schemas/ListTenantQueriesResponse"
@@ -2942,10 +2949,10 @@
           },
           "outcome": {
             "type": "string",
-            "description": "Only rows with this outcome: OK, REFUSED, THROTTLED, ERROR or TIMEOUT."
+            "description": "Only rows with this outcome: OK, REFUSED, THROTTLED, BUSY, ERROR, TIMEOUT or RUNNING."
           }
         },
-        "description": "List the fresh queries agents sent to this tenant's systems, newest first. Tenant admins only."
+        "description": "List the fresh queries agents sent to this tenant's systems and the insights people ran by hand on its\n            data in Darpan (systemEnumId DARPAN, DAR-BE-570), newest first. Tenant admins only."
       },
       "ListAgentQueryLogsResult": {
         "type": "object",
@@ -2993,17 +3000,33 @@
                 "userId": {
                   "type": "string"
                 },
+                "userName": {
+                  "type": "string",
+                  "description": "The person's full name, else their username."
+                },
                 "systemEnumId": {
                   "type": "string"
                 },
                 "connectionId": {
                   "type": "string"
                 },
+                "channel": {
+                  "type": "string",
+                  "description": "APP or CLI; empty on rows from before DAR-BE-570."
+                },
                 "queryHash": {
                   "type": "string"
                 },
                 "queryText": {
                   "type": "string"
+                },
+                "readText": {
+                  "type": "string",
+                  "description": "An insight's read in words, or the insight or schedule named by id when that was all."
+                },
+                "scriptText": {
+                  "type": "string",
+                  "description": "The first 2,000 characters of an insight's script."
                 },
                 "rowCount": {
                   "type": "integer"
@@ -5366,13 +5389,17 @@
       "GetAuditRecheckProgressParams": {
         "type": "object",
         "properties": {
+          "findingId": {
+            "type": "string",
+            "description": "One finding's id, e.g. F-100794; audit, period and statement are then ignored."
+          },
           "audit": {
             "type": "string",
-            "description": "The audit's code."
+            "description": "The audit's code; needed with no findingId."
           },
           "period": {
             "type": "string",
-            "description": "The report's period, e.g. 2026-11."
+            "description": "The report's period, e.g. 2026-11; needed with no findingId."
           },
           "statement": {
             "type": "string",
@@ -5387,15 +5414,13 @@
                 "type": "number"
               }
             ],
-            "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds. verify#AuditFindings' checkedSince."
+            "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds. The checkedSince that verify#AuditFindings or verify#AuditFinding answered."
           }
         },
         "required": [
-          "audit",
-          "period",
           "since"
         ],
-        "description": "How far a verify#AuditFindings has come: of the audit's findings in the period (one statement or all),\n            how many were checked since `since`, and how many of those are now closed. A finding whose read did not finish\n            is never counted, so the caller stops waiting after its own limit."
+        "description": "How far a verify#AuditFindings, or one finding's verify#AuditFinding, has come: of the audit's findings\n            in the period (one statement or all), or of the finding given, how many were checked since `since`, and how many\n            of those are now closed. Poll until running is false; notCheckedIds then names the open findings that were not\n            read again (both systems' filters set the record aside, its read failed, or no run was sent for it)."
       },
       "GetAuditRecheckProgressResult": {
         "type": "object",
@@ -5426,6 +5451,17 @@
           "notChecked": {
             "type": "integer",
             "description": "DAR-BE-444 (c). Open findings not checked since `since`: their\n                read has not come back, or never read their record."
+          },
+          "running": {
+            "type": "boolean",
+            "description": "DAR-BE-502. A run of these findings' checks is going or queued."
+          },
+          "notCheckedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DAR-BE-502. The findings notChecked counts, by id; empty while\n                running, for they may still be read."
           }
         }
       },
@@ -6594,7 +6630,7 @@
         "required": [
           "findingId"
         ],
-        "description": "Re-checks one finding's record now: its check runs for that record only, each system read by key, and the\n            ledger closes the finding if the problem is gone or refreshes it with today's cause. Submitted to the background;\n            get#AuditFinding shows the result once lastChecked moves. Writes no check run, so the check's health and its\n            next read are unchanged."
+        "description": "Re-checks one finding's record now: its check runs for that record only, each system read by key, and the\n            ledger closes the finding if the problem is gone or refreshes it with today's cause. Submitted to the background;\n            get#AuditFinding shows the result once lastChecked moves, and get#AuditRecheckProgress (findingId, since:\n            checkedSince) says when the run is over and whether the record was read. Writes no check run, so the check's\n            health and its next read are unchanged."
       },
       "VerifyAuditFindingResult": {
         "type": "object",
@@ -6616,6 +6652,17 @@
           },
           "submitted": {
             "type": "boolean"
+          },
+          "checkedSince": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Timestamp \u2014 ISO-8601 string or epoch milliseconds. Pass to get#AuditRecheckProgress as since."
           }
         }
       },
@@ -6699,7 +6746,7 @@
           "audit",
           "period"
         ],
-        "description": "Re-checks every open finding of one statement, or of the whole audit, in one period now: one run per\n            automation reads all their records by key in each system, and the ledger closes each finding whose problem is\n            gone or refreshes it with today's cause. Submitted to the background; get#AuditRecheckProgress counts the\n            findings checked since checkedSince. Writes no check run, so the checks' health and next read are unchanged.\n            Findings whose check has no automation yet are skipped (counted in skipped)."
+        "description": "Re-checks every open finding of one statement, or of the whole audit, in one period now: one run per\n            automation reads all their records by key in each system, and the ledger closes each finding whose problem is\n            gone or refreshes it with today's cause. Submitted to the background; get#AuditRecheckProgress counts the\n            findings checked since checkedSince and names those not read. Writes no check run, so the checks' health and\n            next read are unchanged. Findings no run was sent for are skipped (counted in skipped)."
       },
       "VerifyAuditFindingsResult": {
         "type": "object",
@@ -6729,7 +6776,7 @@
           },
           "skipped": {
             "type": "integer",
-            "description": "Open findings whose check has no automation yet."
+            "description": "Open findings no run was sent for: their check has no automation\n                yet, they have no record key, or their run was refused (messages says why)."
           },
           "checkedSince": {
             "oneOf": [
@@ -16563,10 +16610,52 @@
           "queryTemplate": {
             "type": "string"
           },
+          "absentChildRecordType": {
+            "type": "string"
+          },
+          "presentChildRecordType": {
+            "type": "string"
+          },
+          "requireFulfillableOpenLine": {
+            "type": "boolean"
+          },
+          "requireOverdueShipDate": {
+            "type": "boolean"
+          },
+          "pendingStates": {
+            "type": "string"
+          },
+          "statesExpectingShipment": {
+            "type": "string"
+          },
+          "statesExpectingInvoice": {
+            "type": "string"
+          },
+          "disallowedStates": {
+            "type": "string"
+          },
+          "overdueExcludedShipMethods": {
+            "type": "string"
+          },
+          "requireParentRecordType": {
+            "type": "string"
+          },
+          "amountColumn": {
+            "type": "string"
+          },
+          "minAmount": {
+            "type": "string"
+          },
           "joinKeyFieldName": {
             "type": "string"
           },
           "originFieldName": {
+            "type": "string"
+          },
+          "lineKeyColumn": {
+            "type": "string"
+          },
+          "usedTransactionTypes": {
             "type": "string"
           },
           "matchRules": {
@@ -16598,7 +16687,7 @@
           "recordType",
           "fields"
         ],
-        "description": "DAR-UI-064. Runs a query as submitted (nothing is saved) against NetSuite for one day and answers its\n            first rows as records with the SuiteQL sent. Read-only, one page. Same validation as save."
+        "description": "DAR-UI-064. Runs a query as submitted (nothing is saved) against NetSuite for one day and answers its\n            first rows as records with the SuiteQL sent. Read-only, one page. Same validation as save, so it takes every\n            field save validates (DAR-BE-520)."
       },
       "PreviewNsSuiteQlSourceQueryResult": {
         "type": "object",
@@ -20883,11 +20972,11 @@
           },
           "state": {
             "type": "string",
-            "description": "DAR-BE-450: open (records no one acknowledged on this saved run, or past their remind day),\n                    acknowledged, or empty / all for every record."
+            "description": "DAR-BE-450: open (records no one acknowledged on this saved run, or past their remind day),\n                    acknowledged, closed (DAR-BE-490: a later run of the same automation read the record again and no longer\n                    lists it, or expects it), earlier (still open, and counted on the earlier day it was first found), or\n                    empty / all for every record."
           },
           "expected": {
             "type": "string",
-            "description": "DAR-BE-427: exclude (only the differences that count), only (only the expected ones, which\n                    stay in the result and count in nothing), or empty for every row."
+            "description": "DAR-BE-427: exclude (every row but the expected ones), only (only the expected ones, which\n                    stay in the result and count in nothing), or empty for every row."
           }
         },
         "required": [
@@ -20927,7 +21016,8 @@
           },
           "ruleOptions": {
             "type": "array",
-            "items": {}
+            "items": {},
+            "description": "One per rule with rows: key, label, detail, count, bucketKeys, and\n                earlierCount, its rows an earlier day counted, which are not in count; absent when it has none (DAR-BE-490)."
           },
           "stateCounts": {
             "type": "object",
@@ -20935,14 +21025,22 @@
               "open": {
                 "type": "integer"
               },
+              "earlier": {
+                "type": "integer",
+                "description": "DAR-BE-490: records still open that count on the earlier day\n                    they were first found, and not in this run's totals. Absent when this run lists none."
+              },
               "acknowledged": {
                 "type": "integer"
+              },
+              "closed": {
+                "type": "integer",
+                "description": "DAR-BE-490: records a later run closed, acknowledged or not."
               },
               "all": {
                 "type": "integer"
               }
             },
-            "description": "DAR-BE-450: every record of the run by state, unfiltered as the other facets; with facets only."
+            "description": "DAR-BE-450: every record of the run by state, unfiltered as the other facets; with facets only.\n                    Each record is in one: open + earlier + acknowledged + closed = all."
           },
           "expectedCount": {
             "type": "integer",
@@ -20960,7 +21058,7 @@
           "differences": {
             "type": "array",
             "items": {},
-            "description": "Each row says acknowledged (true/false) and, when true,\n                carries its acknowledgement {note, by: {id, label}, at, remindOn, reminded}, and expected (true/false; DAR-BE-427).\n                An Unexplained row may carry cardFacts [label, value, since, sinceWords], the fields its triage picked with their\n                values from the row's own record. A row of a cause may carry that cause's own cardFacts, and doThis, its fix text\n                filled for the row, when the row is not expected and that text's rule has no outcome (DAR-BE-523). Each is absent\n                when empty."
+            "description": "Each row says acknowledged (true/false) and, when true,\n                carries its acknowledgement {note, by: {id, label}, at, remindOn, reminded}, and expected (true/false; DAR-BE-427).\n                One an earlier day counted carries earlier, that day (yyyy-MM-dd): it is listed and in no total (DAR-BE-490).\n                Each says closed (true/false; DAR-BE-490). One a later run of the same automation read again carries later\n                {state, runResultId, at}: gone (that run no longer lists it) or expected (it does, as expected), both closed; or open\n                (it still counts, on that run). Absent when no later run has judged the record.\n                An Unexplained row may carry cardFacts [label, value, since, sinceWords], the fields its triage picked with their\n                values from the row's own record. A row of a cause may carry that cause's own cardFacts, and doThis, its fix text\n                filled for the row, when the row is not expected and that text's rule has no outcome (DAR-BE-523). Each is absent\n                when empty."
           },
           "pageIndex": {
             "type": "integer"
@@ -20972,7 +21070,8 @@
             "type": "integer"
           },
           "totalDifferences": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The rows that count: not the expected ones, nor those an earlier day counted."
           },
           "totalFiltered": {
             "type": "integer"
@@ -34013,6 +34112,9 @@
                 "sourceCreatedStamp": {
                   "type": "string"
                 },
+                "lastCheckedStamp": {
+                  "type": "string"
+                },
                 "waitingMinutes": {
                   "type": "string"
                 },
@@ -34825,7 +34927,7 @@
           "queryName",
           "scriptBody"
         ],
-        "description": "A query proposed for the active tenant (by the agent or a person): its read is checked against\n            get#TenantQueryCatalog and, when every source and field is in it, the query runs on the tenant's data so its\n            result can be shown first. Nothing is saved; accepting it is save#TenantQuery. status: PROPOSED or REFUSED (code\n            NOT_KEPT, UNKNOWN_SOURCE or INVALID_READ, with the field). Needs edit access."
+        "description": "A query proposed for the active tenant (by the agent or a person): its read is checked against\n            get#TenantQueryCatalog and, when every source and field is in it, the query runs on the tenant's data so its\n            result can be shown first. Nothing is saved; accepting it is save#TenantQuery. status: PROPOSED or REFUSED (code\n            NOT_KEPT, UNKNOWN_SOURCE or INVALID_READ, with the field; THROTTLED or NOT_RECORDED). Recorded and limited as\n            run#TenantQuery is, with which it shares the hour. Needs edit access."
       },
       "CreateTenantQueryProposalResult": {
         "type": "object",
@@ -34856,6 +34958,10 @@
           },
           "message": {
             "type": "string"
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "description": "With code THROTTLED: when the person may run again (DAR-BE-570)."
           },
           "proposal": {
             "type": "object",
@@ -35210,6 +35316,107 @@
           "result"
         ]
       },
+      "GetTenantQuerySourceFieldsParams": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "A datasetId, or a savedRunId for runResult."
+          }
+        },
+        "description": "DAR-BE-570. The field names one of the active tenant's kept datasets or saved run results has, as a read\n            names them. source is dataset or runResult. Needs edit access, as running does."
+      },
+      "GetTenantQuerySourceFieldsResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {}
+          },
+          "recordsRead": {
+            "type": "integer",
+            "description": "Records looked at; 0 when the dataset keeps a known field list."
+          }
+        }
+      },
+      "GetTenantQuerySourceFieldsRequest": {
+        "type": "object",
+        "description": "JSON-RPC request envelope for facade.TenantScriptFacadeServices.get#TenantQuerySourceFields",
+        "x-darpan-method": "facade.TenantScriptFacadeServices.get#TenantQuerySourceFields",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "const": "facade.TenantScriptFacadeServices.get#TenantQuerySourceFields"
+          },
+          "params": {
+            "$ref": "#/components/schemas/GetTenantQuerySourceFieldsParams"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "id",
+          "method"
+        ]
+      },
+      "GetTenantQuerySourceFieldsResponse": {
+        "type": "object",
+        "description": "JSON-RPC success envelope for facade.TenantScriptFacadeServices.get#TenantQuerySourceFields. Check result.ok / result.errors for business failures.",
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GetTenantQuerySourceFieldsResult"
+          }
+        },
+        "required": [
+          "jsonrpc",
+          "result"
+        ]
+      },
       "ListTenantQueriesParams": {
         "type": "object",
         "properties": {},
@@ -35420,9 +35627,13 @@
           },
           "scriptBody": {
             "type": "string"
+          },
+          "maxRows": {
+            "type": "integer",
+            "description": "DAR-BE-570. Answer at most this many rows a file (1 to 2,000) and items of a data list. Left out, every row."
           }
         },
-        "description": "Run a saved query, or the read and script given, on the active tenant's data now. Nothing is sent. Needs edit access."
+        "description": "Run a saved query, or the read and script given, on the active tenant's data now. Nothing is sent. Needs\n            edit access. A read given with no script answers its rows as they are, one file per input (at most 5 inputs), even\n            when a saved query is named. Every run is recorded (list#AgentQueryLogs), and one person may make 60 an hour in a\n            tenant: refused and failed runs count; one turned away by a busy server before it read anything, or by the limit,\n            does not. Past three times that many attempts in the hour, whatever became of them, the answer is THROTTLED and\n            nothing more is recorded. The read is checked against get#TenantQueryCatalog before it runs (DAR-BE-570)."
       },
       "RunTenantQueryResult": {
         "type": "object",
@@ -35445,7 +35656,7 @@
           "result": {
             "type": "object",
             "additionalProperties": true,
-            "description": "{ok, summary, files: [{name, columns, rowCount, rows}] (every row, DAR-UI-188), data, nothing, invalid, readCounts, units, elapsedMs, logs, error, readText}"
+            "description": "{ok, summary, files: [{name, columns, rowCount, rows}] (every row, DAR-UI-188; with maxRows at most that many, rowCount still all, and truncated), data (a list is cut the same way, with dataCount and dataTruncated), nothing, invalid, readCounts, units, elapsedMs, logs, error, notes, readText}.\n                notes: what the read noticed, text (DAR-BE-570). error: {kind, message, ...}. A run that did not happen has no files and kind\n                REFUSED (with code and field, as create#TenantQueryProposal), THROTTLED (with retryAfterSeconds), NOT_RECORDED or BUSY\n                (turned away after it read its data, it is BUSY too, and counts)."
           }
         }
       },
@@ -35522,7 +35733,7 @@
         "required": [
           "scheduleId"
         ],
-        "description": "Run a schedule now: a preview by default (nothing sent); send=true delivers it and records the run. Only its owner can run it by hand."
+        "description": "Run a schedule now: a preview by default (nothing sent), any tenant admin's, recorded and limited as\n            run#TenantQuery is (DAR-BE-570); send=true, its owner's only, delivers it and records the run on the schedule."
       },
       "RunTenantQueryScheduleResult": {
         "type": "object",
@@ -35544,7 +35755,8 @@
           },
           "outcome": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "{status, message, result, readCounts}, and notes for a preview or deliveries for a\n                send. A preview's status: PREVIEW, NOTHING_TO_SEND, or, with why in message, RESULT_INVALID (its result cannot be used, as a\n                send's) or what stopped it as in run#TenantQuery's error.kind: REFUSED, THROTTLED, BUSY, NOT_RECORDED or the script's own\n                error."
           }
         }
       },
@@ -35634,10 +35846,9 @@
           }
         },
         "required": [
-          "queryName",
-          "scriptBody"
+          "queryName"
         ],
-        "description": "Create or update one of the active tenant's queries: a read over its kept data and Darpan results, and a JEXL script (profile QUERY). The script must parse and run on its sample; the read's sources must exist. Needs edit access to the tenant."
+        "description": "Create or update one of the active tenant's queries: a read over its kept data and Darpan results, and a JEXL script (profile QUERY). The script must parse and run on its sample; the read's sources must exist. Without a script, give a read of at most 5 inputs: the insight answers every row of it, and its scriptBody is answered empty. On an update, scriptBody left out keeps a written script and writes a plain one again from the read given; given blank, the script is cleared (DAR-BE-570). No input is named run. Needs edit access to the tenant."
       },
       "SaveTenantQueryResult": {
         "type": "object",
@@ -36422,6 +36633,7 @@
     "facade.TenantScriptFacadeServices.delete#TenantQuery": "DeleteTenantQuery",
     "facade.TenantScriptFacadeServices.delete#TenantQuerySchedule": "DeleteTenantQuerySchedule",
     "facade.TenantScriptFacadeServices.get#TenantQueryCatalog": "GetTenantQueryCatalog",
+    "facade.TenantScriptFacadeServices.get#TenantQuerySourceFields": "GetTenantQuerySourceFields",
     "facade.TenantScriptFacadeServices.list#TenantQueries": "ListTenantQueries",
     "facade.TenantScriptFacadeServices.list#TenantQuerySchedules": "ListTenantQuerySchedules",
     "facade.TenantScriptFacadeServices.run#TenantQuery": "RunTenantQuery",
