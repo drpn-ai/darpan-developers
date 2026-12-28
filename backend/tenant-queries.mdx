@@ -69,14 +69,15 @@ A read runs as the owner in a fresh execution context with no active tenant. `da
 
 A run a person starts is `run#TenantQuery`, `create#TenantQueryProposal` (each draft the agent tries), or a preview (`run#TenantQuerySchedule` with `send` false). All three go through `TenantQuerySupport.runQuery` (DAR-BE-570), in this order:
 
-1. The service checks edit access live (tenant admin for a preview). An attempt without it is recorded as `REFUSED`, as long as the person still reaches the tenant.
-2. `TenantQueryRunLog.open` writes an `AgentQueryLog` row as `RUNNING`, in its own transaction. If the row cannot be written, nothing runs and the answer is `NOT_RECORDED`.
-3. `TenantQueryRunLog.overLimit` counts the person's other rows in this tenant from the last hour, without `BUSY` and `THROTTLED` ones. At the limit the answer is `THROTTLED` with `retryAfterSeconds`. The row is written first, so two runs at once each count the other.
-4. `QueryCatalog.problem` checks each input's name, source, fields and window against the catalog, and that totals are sorted only by their group-by fields and measures. Then `PlainScript.problem` holds a read with no script to 5 inputs. The answer to a problem is `REFUSED` with a `code` and, for a field, the `field`.
-5. moqui-jexl's `run#UserScript` answers `BUSY` while the server is busy. Otherwise it reads the data as the person and runs the script with the `QUERY` limits.
-6. `TenantQueryRunLog.finish` writes the outcome, the row count and the time, in a transaction of its own. It never throws, so the person gets the answer even when the row stays `RUNNING`.
+1. The service checks edit access live (tenant admin for a preview). An attempt without it is recorded as `REFUSED`, as long as the person still reaches the tenant and is under the ceiling in step 2.
+2. `TenantQueryRunLog.overCeiling` counts all of the person's insight rows in this tenant from the last hour, whatever their outcome. At three times `darpan_insight_runs_per_hour` the answer is `THROTTLED` with `retryAfterSeconds`, and no row is written. Attempts under way at the same moment can each still leave a row.
+3. `TenantQueryRunLog.open` writes an `AgentQueryLog` row as `RUNNING`, in its own transaction. If the row cannot be written, nothing runs and the answer is `NOT_RECORDED`.
+4. `TenantQueryRunLog.overLimit` counts the person's other rows in this tenant from the last hour, without `BUSY` and `THROTTLED` ones. At the limit the answer is `THROTTLED` with `retryAfterSeconds`. The row is written first, so two runs at once each count the other.
+5. `QueryCatalog.problem` checks each input's name, source, fields and window against the catalog, and that totals are sorted only by their group-by fields and measures. Then `PlainScript.problem` holds a read with no script to 5 inputs. The answer to a problem is `REFUSED` with a `code` and, for a field, the `field`.
+6. moqui-jexl's `run#UserScript` answers `BUSY` while the server is busy. Otherwise it reads the data as the person and runs the script with the `QUERY` limits.
+7. `TenantQueryRunLog.finish` writes the outcome, the row count and the time, in a transaction of its own. It never throws, so the person gets the answer even when the row stays `RUNNING`.
 
-A run that stops at 2, 3, 4 or on `BUSY` has no files; `result.error` has the `kind` and the `message`. A server that turns busy after the read also answers `BUSY`, but its row says `ERROR` and counts towards the hour.
+A run that stops at 2, 3, 4, 5 or on `BUSY` has no files; `result.error` has the `kind` and the `message`. A server that turns busy after the read also answers `BUSY`, but its row says `ERROR` and counts towards the hour.
 
 These checks are for runs by hand only. Schedules keep their own. A scheduled run, and a `run#TenantQuerySchedule` with `send` true, go through moqui-jexl's `ScriptDeploymentRunner`, which checks the owner and writes a `UserScriptRun`. Only the read sources check the read. There is no `AgentQueryLog` row, and nothing counts towards the hour. So a saved insight that a run by hand would refuse for its window or its sort still runs on its schedule.
 
@@ -110,7 +111,7 @@ A read source may return `notes`, a list of texts about its rows. moqui-jexl's `
 | --- | --- | --- |
 | `OK` | It answered, or found nothing. | Yes |
 | `REFUSED` | No access, or a read that cannot be used. | Yes |
-| `THROTTLED` | The hour was used up. On a row of a client system, too many fresh queries were running (`AgentQueryLane`: 2 for a tenant, 4 on the server). | No |
+| `THROTTLED` | The hour was used up. Past the ceiling in step 2 there is no row. On a row of a client system, too many fresh queries were running (`AgentQueryLane`: 2 for a tenant, 4 on the server). | No |
 | `BUSY` | The server was busy, so nothing was read. | No |
 | `ERROR` | The read failed or ran past its time, the script failed or passed another limit, its result could not be used (`invalid`), or the server turned busy after the read. | Yes |
 | `TIMEOUT` | The script ran past its time, or the run was stuck. | Yes |
