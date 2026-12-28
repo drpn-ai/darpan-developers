@@ -53,6 +53,7 @@ while True:
 - **Run it after the morning checks.** Each audit runs once a morning; reading more often returns the same answer.
 - **Read `state`.** It is `open` or `fixed`. A finding that becomes `fixed` stays in the period's list, so the next sync updates it rather than leaving it behind.
 - **Pick the period.** `period:2026-10` is one month's run. At month end, sync the closing month one last time, then switch to the new one.
+- **Read only what changed.** Send `changedSince:` with the time of your last sync in place of `period:`, such as `changedSince:2026-12-01T09:00:00Z`. It returns the findings first found, closed or reopened since then, in any period, so a finding of last month that is fixed today is there too. Go back a few minutes before your last read: a change carries the time its check started to save, and shows once the save is done. A finding that is only seen again has not changed, so `lastSeen` and `ageDays` in your copy stay as they were.
 - **Narrow it** with `audit:`, `statement:`, `category:` or `state:` terms. See [List open findings](/graphql/tasks/list-open-findings#filter).
 
 ## Related

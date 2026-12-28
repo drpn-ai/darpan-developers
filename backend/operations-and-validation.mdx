@@ -92,7 +92,7 @@ The two purge periods are plain settings, edited from the same Schedule page; th
 
 A job's cron, pause state and parameters are edited on the Schedule page too. Those edits survive deploys; an edit made in Moqui Tools is reverted by the next seed load. A cron runs on the server's clock. Its gap between runs, checked against the job's minimum, counts the wall clock too, so a once-a-day job can be moved to any daily time on a server whose clock keeps daylight saving.
 
-Every job Darpan ships sets `expireLockTime` to 360 minutes. A task killed mid-job leaves the job's `ServiceJobRunLock` behind, and the job waits for it to expire: 6 hours, not Moqui's default 24. See [Stuck-run recovery](/backend/reconciliation-engine#stuck-run-recovery).
+Every job Darpan ships sets `expireLockTime` to 360 minutes, except the automation scan (`scan_ReconciliationAutomations_5m`), which sets 9 from 3.21.0. A task killed mid-job leaves the job's `ServiceJobRunLock` behind, and the job waits for it to expire: 6 hours, or about 10 minutes for the scan, not Moqui's default 24. See [Stuck-run recovery](/backend/reconciliation-engine#stuck-run-recovery).
 
 ## Other scheduled jobs
 

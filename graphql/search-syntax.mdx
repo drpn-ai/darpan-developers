@@ -21,7 +21,7 @@ findings(first: 50, query: "statement:R2,R8 state:open firstFound:>=2026-10-01")
 
 - Each query's page lists the keys it accepts, and which comparators each key takes.
 - A value can be wrapped in double quotes; the quotes are removed. A value cannot contain a space.
-- The key ends at the first `:`, so a value may contain `:` itself.
+- The key ends at the first `:`, so a value may contain `:` itself, as a time does: `changedSince:2026-12-01T09:00:00Z`.
 
 | Error code | Cause |
 |---|---|

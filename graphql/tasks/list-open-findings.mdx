@@ -33,6 +33,7 @@ Combine terms with spaces; every term must match. Separate values with commas to
 | `period:2026-10` | Findings from that period's run |
 | `priority:P0,P1` | Findings at that level: `P0`, `P1`, `P2` or `KNOWN`. Each line is matched by its own level |
 | `firstFound:>=2026-10-20` | First found on or after a day. `>`, `<` and `<=` work too |
+| `changedSince:2026-12-01` | First found, closed or reopened since the start of that day in the tenant's time zone, or since a time with its zone, such as `2026-12-01T09:00:00Z`. Takes one value and no comparator |
 
 More on terms: [Search syntax](/graphql/search-syntax).
 
