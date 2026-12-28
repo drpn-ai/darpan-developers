@@ -1,6 +1,6 @@
 ---
 title: "Tenant queries"
-description: "How Darpan runs tenant queries on the moqui-jexl component: the jexl.script entities and Darpan's tenant extension, the read sources, deliveries, owner checks, settings and the 3.4.0 migration from scripts."
+description: "How Darpan runs tenant queries on the moqui-jexl component: the jexl.script entities and Darpan's tenant extension, the read sources, runs by hand with their hourly limit and log, deliveries, owner checks, settings and the 3.4.0 migration from scripts."
 ---
 
 From 3.4.0 a tenant's query (before 3.4.0, a script) runs on `moqui-jexl`, a separate Moqui component with no Darpan code. moqui-jexl stores and runs scripts in a sandbox, reads their inputs, and schedules and delivers them. Darpan adds the tenant, three read sources over what audits keep, two deliveries, and the facade the app calls. Darpan's own engine (`darpan.script.*`) is deleted.
@@ -15,7 +15,7 @@ The app calls these queries *insights*; the code keeps the query names (`TenantQ
 | Sandbox | `org.moqui.jexl.ScriptSupervisor`. A script sees `input` (plain values) and the `fn:` library (`ScriptLibrary`): no host objects, no method calls, no I/O, no clock. Every run has a work budget, a time limit, caps on text, list and number size, and a memory check. See [Insight functions](https://docs.drpn.ai/reference/insight-functions). |
 | Profiles | `ScriptProfiles`: `EXPRESSION`, `SCRIPT`, and Darpan's `QUERY`, which every query uses. |
 | Lane | `ScriptLane`: a few threads, one run at a time per owner key (Darpan passes the tenant), a capped queue, holds while the server is busy, and stuck-run handling. A run past its time limit is stopped by a flag (`ScriptLane.stopRequested()`) that the read, the budget and the deliveries check between steps; only JEXL evaluation is interrupted (`ScriptLane.interruptible()`), because an interrupt in a database commit can close the transaction journal the whole server shares (0.2.4, DAR-BE-499). A run that has not stopped by the time limit plus `jexl_lane_grace_ms` is stuck: its thread is replaced, its owner stays held until it ends, and at `jexl_lane_stuck_cap` stuck runs every new run is held. |
-| Read step | A read spec (JSON, up to 10 inputs) names a source per input; `org.moqui.jexl.script.ReadConditions` applies `where`, `window`, `groupBy`, `measures` and `orderBy` in memory. Darpan lists no entities in `JEXL_READABLE`, so the built-in `entity` source reads nothing in Darpan. |
+| Read step | A read spec (JSON, up to 10 inputs) names a source per input; `org.moqui.jexl.script.ReadConditions` applies `where`, `window`, `groupBy`, `measures` and `orderBy` in memory. A source may return `notes` about its rows, which `run#UserScript` answers as `readNotes`. Darpan lists no entities in `JEXL_READABLE`, so the built-in `entity` source reads nothing in Darpan. |
 | Scheduler | `ScriptDeploymentToolFactory` checks for due deployments every `jexl_deployment_check_seconds` (60) on the factory's scheduled executor, after a 120-second delay. It is not a `ServiceJob`. |
 | Screens | User Scripts in the Moqui Tools app. Darpan's users work through the app's Insights pages instead. |
 
@@ -41,7 +41,8 @@ The retired `darpan.script.TenantScript` and `TenantScriptDeployment` definition
 
 | Setting | Darpan's value |
 | --- | --- |
-| `jexl_profiles`, `jexl_profile_QUERY_*` | `QUERY`, starting from `SCRIPT`: `maxReadRows` 20,000, `maxInputValues` 2,000,000, `maxCollectionSize` 20,000, `units` 5,000,000, `timeoutMs` 10,000. Other limits keep `SCRIPT`'s: source 64,000 characters, text 65,536, result 65,536 characters of JSON and 20,000 values. |
+| `jexl_profiles`, `jexl_profile_QUERY_*` | `QUERY`, starting from `SCRIPT`: `maxReadRows` 20,000, `maxInputValues` 2,000,000, `maxCollectionSize` 20,000, `units` 5,000,000, `timeoutMs` 10,000, `maxOutputJsonChars` 8,000,000, `maxOutputNodes` 400,000 (the values in a result). Other limits keep `SCRIPT`'s: source 64,000 characters, text 65,536. |
+| `darpan_insight_runs_per_hour` | `60`: how many runs by hand one person may make in one tenant in an hour, the app and the command line together. A value that is not a whole number of 1 or more reads as 60. See [Runs by hand](#runs-by-hand). |
 | `jexl_busy_service` | `query.QueryHostServices.get#QueryBusyReason`: queries wait while reconciliation runs are queued or at their cap (`darpan.query.QueryLoad` over `RunAdmission`), and on an instance with `scheduled_job_check_time` `0`, since moqui-jexl's scheduler does not read that setting. moqui-jexl adds its own heap and CPU holds. |
 | `jexl_owner_key_service` | `get#QueryOwnerKey`: a deployment's lane key is its tenant, so one tenant's queries run one at a time. |
 | `jexl_owner_fields_service` | `check#QueryOwnerFields`: stores only for the caller's active tenant. |
@@ -57,11 +58,64 @@ Each source implements `moqui.jexl.ScriptServices.read#ScriptSource`, is a `jexl
 
 | Source | Service | Reads |
 | --- | --- | --- |
-| `dataset` | `query.QueryHostServices.read#DatasetSource` (`DatasetQuerySource`) | A tenant's kept copy of a source read, streamed from its current version (`KeptCopyStore`). Every field the input names must be in `DatasetSupport.keptFields`; one that is not is `READ_ERROR` naming it. The window is on the dataset's `windowField`. |
-| `runResult` | `read#RunResultSource` (`RunResultQuerySource`) | The newest finished result of a saved run, through the result page's tenant-checked reader, paged. Each row is the difference's scalar values, its record's, and the record's data fields, flat. |
+| `dataset` | `query.QueryHostServices.read#DatasetSource` (`DatasetQuerySource`) | A tenant's kept copy of a source read, streamed from its current version (`KeptCopyStore`). Every field the input names must be in `DatasetSupport.keptFields`; one that is not is `READ_ERROR` naming it. A dataset that keeps whole records has no such list, so any field is read and one that no record has is noted. The window is on the dataset's `windowField`. |
+| `runResult` | `read#RunResultSource` (`RunResultQuerySource`) | The newest finished result of a saved run, through the result page's tenant-checked reader, paged. Each row is the difference's scalar values, its record's, and the record's data fields, flat. It has no field list, so a field that no record has is noted, and no window. |
 | `auditFindings` | `read#AuditFindingSource` (`AuditFindingQuerySource`) | One row per `darpan.audit.AuditFinding` of the audit's statements, open ones unless `includeClosed`, with a fixed field list. The window is on `firstFoundDate`. Since DAR-BE-449 the list adds `RECORD_FIELDS` (`orderName`, `sku`, `location`, `locationName`, `backorderedItems`) from the finding's `AuditFindingRecord` rows through `AuditRecordFacts`, the first record that has each. A row is a `FindingRow` that reads its records on the first ask for one of them, so a `where` on the finding's own fields drops rows before any record read. Since DAR-BE-465 nothing about a finding needs a new named field: a row also has `findingId`, `statementCode`, `checkCode`, `category`, `conclusionCode` and `diagnosis`; `records` (in `RECORD_FIELDS`, so read with them) lists every `AuditFindingRecord` whole, `{system, recordType, id, internalId, status, data}` with `data` the parsed `recordData`; and `finding` (`DOCUMENT_FIELD`) is `AuditFindingDocument.assembleFinding(...).finding`, read on its own first ask. |
 
 A read runs as the owner in a fresh execution context with no active tenant. `darpan.query.QuerySourceScope` takes the tenant from the saved query (`userScriptId`), or for an unsaved run from the `ownerKey` the facade passed (the active tenant), never from the read spec. It enters that tenant as the owner's requested tenant, refused unless the owner is a current member, then reads with explicit tenant conditions. A dataset, run or audit of another tenant is `READ_NOT_ALLOWED`. `QueryRows` stops at `maxRows + 1` (`READ_TOO_LARGE`) and when the lane interrupts the thread.
+
+## Runs by hand
+
+A run a person starts is `run#TenantQuery`, `create#TenantQueryProposal` (each draft the agent tries), or a preview (`run#TenantQuerySchedule` with `send` false). All three go through `TenantQuerySupport.runQuery` (DAR-BE-570), in this order:
+
+1. The service checks edit access live (tenant admin for a preview). An attempt without it is recorded as `REFUSED`, as long as the person still reaches the tenant.
+2. `TenantQueryRunLog.open` writes an `AgentQueryLog` row as `RUNNING`, in its own transaction. If the row cannot be written, nothing runs and the answer is `NOT_RECORDED`.
+3. `TenantQueryRunLog.overLimit` counts the person's other rows in this tenant from the last hour, without `BUSY` and `THROTTLED` ones. At the limit the answer is `THROTTLED` with `retryAfterSeconds`. The row is written first, so two runs at once each count the other.
+4. `QueryCatalog.problem` checks each input's name, source, fields and window against the catalog, and `PlainScript.problem` holds a read with no script to 5 inputs. The answer to a problem is `REFUSED` with a `code` and, for a field, the `field`.
+5. moqui-jexl's `run#UserScript` answers `BUSY` while the server is busy. Otherwise it reads the data as the person and runs the script with the `QUERY` limits.
+6. `TenantQueryRunLog.finish` writes the outcome, the row count and the time, in a transaction of its own. It never throws, so the person gets the answer even when the row stays `RUNNING`.
+
+A run that stops at 2, 3, 4 or on `BUSY` has no files; `result.error` has the `kind` and the `message`. A server that turns busy after the read also answers `BUSY`, but its row says `ERROR` and counts towards the hour.
+
+Scheduled runs, and a `run#TenantQuerySchedule` with `send` true, do not go through this path. They keep their `UserScriptRun`, do not count towards the hour, and are checked only by the read sources, so a saved insight that a run by hand would refuse for its window still runs on its schedule.
+
+### Without a script
+
+A read given with no script runs `PlainScript.of(read)`: one file per input, named after it, with its fields (or its group-by fields and measures) as columns. `save#TenantQuery` stores that script, answers `scriptBody` as an empty string, and writes the script again when the read changes. The result limit of 400,000 values is reached first: 20,000 rows fit with at most 18 columns.
+
+### Fewer rows and notes
+
+`maxRows` (1 to 2,000) cuts each file's `rows`, and `data` when it is a list. `rowCount` and `dataCount` still say how many there were, and `truncated` and `dataTruncated` say whether any were cut. It cuts the answer, not the run, so a read that is too wide still answers `MEMORY`. Leave it out to get every row.
+
+A read source may return `notes`, a list of texts about its rows. moqui-jexl's `run#UserScript` answers the first 20, in input order, as `readNotes`, and the facade passes them on as `result.notes`. `runResult`, and `dataset` when it keeps whole records, note ``No record has `<field>`.`` for a named field that no record has. A schedule's run does not use them.
+
+### The log
+
+`darpan.agent.AgentQueryLog` also holds the fresh queries agents send to NetSuite, HotWax and Shopify. A run by hand fills it like this:
+
+| Field | What it holds |
+| --- | --- |
+| `systemEnumId` | `DARPAN`. It is a constant and not an `Enumeration` row, because that enum type feeds the connection pickers. |
+| `connectionId` | Empty. |
+| `channel` | `APP` or `CLI`. Agent queries fill it too. Empty on rows from before DAR-BE-570. |
+| `queryText` | The first 2,000 characters of the read, as JSON. |
+| `readText` | The first 255 characters of the read in words, or the insight or schedule by its id when that is all there is. |
+| `scriptText` | The first 2,000 characters of the script. Empty without one. |
+| `queryHash` | SHA-256 of the whole read and script. |
+| `rowCount`, `durationMs` | The rows in the answer's files, and how long the run took. |
+| `outcome` | How it ended, as below. |
+
+| `outcome` | When | Counts towards the hour |
+| --- | --- | --- |
+| `OK` | It answered, or found nothing. | Yes |
+| `REFUSED` | No access, or a read that cannot be used. | Yes |
+| `THROTTLED` | The hour was used up. | No |
+| `BUSY` | The server was busy, so nothing was read. | No |
+| `ERROR` | The read failed or ran past its time, the script failed or passed another limit, or the server turned busy after the read. | Yes |
+| `TIMEOUT` | The script ran past its time, or the run was stuck. | Yes |
+| `RUNNING` | Still going, or the server stopped while it ran. | Yes |
+
+The answer is never stored. A character outside three-byte UTF-8, such as an emoji, is kept as U+FFFD, because MySQL would refuse the row. `list#AgentQueryLogs` lists the rows for tenant admins. They are kept until `darpan.retention.agentQueryLog.days` is set: see [Scheduled data cleanup](/backend/operations-and-validation#scheduled-data-cleanup).
 
 ## Deliveries
 
@@ -87,7 +141,7 @@ moqui-jexl's scheduler then runs a due schedule within `jexl_deployment_check_se
 
 ## Facade
 
-`service/facade/TenantScriptFacadeServices.xml` keeps its file name and serves the query methods (`list#TenantQueries`, `save#TenantQuery`, `run#TenantQuery`, `list#TenantQuerySchedules`, `save#TenantQuerySchedule`, `run#TenantQuerySchedule`, `get#TenantQueryCatalog`, `create#TenantQueryProposal` and the deletes). `save#TenantQueryPins` (3.4.3) keeps each user's pinned queries per tenant in the user preference `darpan.queries.pinnedIds.<tenantId>` (a JSON list, parsed and normalised by `ReconciliationDashboardPreferenceSupport` as the dashboard pins are), and `list#TenantQueries` returns them as `pinnedQueryIds`, dropping any query that no longer exists; it needs view access only. Writing and running need tenant write access; schedules, and changing or deleting a query that has one, need `isTenantAdmin` (otherwise an editor's save would make them the owner in moqui-jexl and the owner check would switch it off). A preview (`run#TenantQuerySchedule` with `send` false) runs the saved query as the calling tenant admin; moqui-jexl's own preview is the owner's only. A draft of a saved query runs as written. A run (`run#TenantQuery`) returns each file's every row as `rows` (3.9.3; before, `previewRows` held 20); the app builds a file's CSV download from them. Darpan grants `JEXL_SCRIPT_EDIT` and `JEXL_SCRIPT_SCHEDULE` to `DARPAN_USER` and enforces the per-tenant rule in the facade. `darpan-agent`'s `send#AgentQueryTurn` runs the `QUERY_AUTHOR` role (prompt `query-author.md`, data like the other prompts) with tools `get_query_catalog`, `propose_query` and `ask_human`.
+`service/facade/TenantScriptFacadeServices.xml` keeps its file name and serves the query methods (`list#TenantQueries`, `save#TenantQuery`, `run#TenantQuery`, `list#TenantQuerySchedules`, `save#TenantQuerySchedule`, `run#TenantQuerySchedule`, `get#TenantQueryCatalog`, `get#TenantQuerySourceFields`, `create#TenantQueryProposal` and the deletes). `get#TenantQuerySourceFields` lists the fields of one `dataset` or `runResult` the catalog has no list for, read from its first 200 records; it needs edit access, as running does. `save#TenantQueryPins` (3.4.3) keeps each user's pinned queries per tenant in the user preference `darpan.queries.pinnedIds.<tenantId>` (a JSON list, parsed and normalised by `ReconciliationDashboardPreferenceSupport` as the dashboard pins are), and `list#TenantQueries` returns them as `pinnedQueryIds`, dropping any query that no longer exists; it needs view access only. Writing and running need tenant write access; schedules, and changing or deleting a query that has one, need `isTenantAdmin` (otherwise an editor's save would make them the owner in moqui-jexl and the owner check would switch it off). A preview (`run#TenantQuerySchedule` with `send` false) runs the saved query as the calling tenant admin; moqui-jexl's own preview is the owner's only. A draft of a saved query runs as written. A run (`run#TenantQuery`) returns each file's every row as `rows` (3.9.3; before, `previewRows` held 20) unless the caller sends `maxRows`; the app builds a file's CSV download from them. A read given with no script runs without one, even when a saved query is named. Darpan grants `JEXL_SCRIPT_EDIT` and `JEXL_SCRIPT_SCHEDULE` to `DARPAN_USER` and enforces the per-tenant rule in the facade. `darpan-agent`'s `send#AgentQueryTurn` runs the `QUERY_AUTHOR` role (prompt `query-author.md`, data like the other prompts) with tools `get_query_catalog`, `propose_query` and `ask_human`. When a proposal answers `THROTTLED` or `NOT_RECORDED`, the agent stops and tells the person.
 
 Config transfer and config versions carry queries (`SCRIPT` kind, natural key `scriptName`), their schedules by position, and each schedule's deliveries by position. A read's `savedRunId` and a delivery's `chatSpaceId` travel as refs, except a run the tenant does not have, which stays a plain id; owner, run state and delivery outcomes stay the target's. Every schedule of a query an import or restore creates or changes arrives switched off with no next run, because import and restore need only edit access. `TenantConfig.eecas.xml` records a change to the three config entities, never `UserScriptRun`.
 
@@ -104,4 +158,4 @@ A migrated schedule runs only once a tenant admin switches it on and saves it, a
 
 ## Tests
 
-`darpan.query.*Tests`: `QueryHostSmokeTests`, `QuerySourcesSmokeTests`, `QueryDeliverySmokeTests`, `TenantQueryFacadeSmokeTests`, `QueryMigrationSmokeTests`, `QueryLoadAndDeliveryUnitTests`, `MoquiJexlSeedDataMirrorTests`, with config transfer, config version and notification route cases. Test JVMs set `jexl_hold_cpu_percent` and `jexl_hold_heap_percent` to `101` and `jexl_deployment_check_seconds` to `0`. `darpan-agent`'s `ProposeQueryTests`. moqui-jexl's own suite runs with `./gradlew :runtime:component:moqui-jexl:test`.
+`darpan.query.*Tests`: `QueryHostSmokeTests`, `QuerySourcesSmokeTests`, `QueryDeliverySmokeTests`, `TenantQueryFacadeSmokeTests`, `TenantQueryRunLogSmokeTests` (the record and the hour), `PlainScriptSmokeTests` (no script, `maxRows`), `TenantQueryAdversarialSmokeTests` (scripts and reads that try to get out), `QueryRowsNotesUnitTests`, `QueryMigrationSmokeTests`, `QueryLoadAndDeliveryUnitTests`, `MoquiJexlSeedDataMirrorTests`, with config transfer, config version and notification route cases. Test JVMs set `jexl_hold_cpu_percent` and `jexl_hold_heap_percent` to `101` and `jexl_deployment_check_seconds` to `0`. `darpan-agent`'s `ProposeQueryTests`. moqui-jexl's own suite runs with `./gradlew :runtime:component:moqui-jexl:test`.
