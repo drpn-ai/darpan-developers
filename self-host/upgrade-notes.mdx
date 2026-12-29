@@ -9,7 +9,7 @@ Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`da
 
 ## v3.22.0
 
-A minor release on 3.21.0 with app `v4.17.0`. An audit checks an order in the month it was completed, whenever it was placed (DAR-BE-579), and an ended month's morning re-check reads all of its open findings (DAR-BE-583). Two waiting runs that start together both run (DAR-BE-585). Deactivating a tenant stops all of its work (DAR-BE-556). The API contract stays at `9`: nine methods are added for a feature that is switched off, and `verify#AuditFindings` takes `orders`.
+A minor release on 3.21.0 with app `v4.17.0`. An audit checks an order in the month it was completed, whenever it was placed (DAR-BE-579), and an ended month's morning re-check reads all of its open findings (DAR-BE-583). Two waiting runs that start together both run (DAR-BE-585). Deactivating a tenant stops all of its work (DAR-BE-556). The API contract stays at `9`: nine methods are added for a feature that is switched off, `validate#RunConclusions` holds a run's causes to the checks of a save and writes nothing (DRP-258), `activate#DataSourceDefinition` puts a saved source definition in use, and `verify#AuditFindings` takes `orders`.
 
 - `darpan-docker-config` `v3.22.0` moves the refs of `darpan`, the three connectors, `moqui-gql` and `darpan-agent`. Move them together: the connectors name the orders they read from before the period, and only `darpan` 3.22.0 keeps those from opening a second finding.
 - Upgrade data: `data/upgrade-data.xml`, the mascot's words and three access filters for the new tables, loaded on boot. No migration and no new column.
@@ -19,6 +19,8 @@ A minor release on 3.21.0 with app `v4.17.0`. An audit checks an order in the mo
 - HotWax's list of open orders starts at the tenant's go-live date, not on the first of the month; without a go-live date it holds every open order. The first run after the upgrade builds on the shorter list, so it names no order placed before the month. From the second run on, older orders that change are read too.
 - A check that lacks a changed order, or an open finding's order, asks for it once more by key with no date, 100 orders a request. The run log names the count and the time ("Audit re-check").
 - An audit that re-checks one ended period back now means last month, also when last month has no open finding.
+- A config import stops at a run whose causes a save would refuse (`CAUSE_REFUSED`), and its plan lists the values of each list one by one. Bringing back a tenant's own earlier version only warns (DRP-258).
+- A script over 4,095 characters, or a config version kept before 3.6.0, no longer blocks a restore or an import (DAR-BE-589).
 - New for query and lookup settings (DAR-BE-555): `KEYED_SUM` in a NetSuite query, `amountKept` and `refundNotes` on the Shopify read of orders by id, and a lookup's `above`. Save a run that uses one only after the backend is on 3.22.0. See [One system's amount above another's](/backend/reconciliation-engine#conclusions).
 
 **To 3.22.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.22.0` tag and deploy the backend, then deploy app `v4.17.0`. To roll back, first take `KEYED_SUM` out of any query, and `amountKept`, `refundNotes` and `above` out of any lookup, then deploy 3.21.0 with app `v4.16.0`. The new tables stay, unread. A cause of the shared brain that carries its rows over is ignored by 3.21.0, as before.
