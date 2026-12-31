@@ -7,6 +7,22 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.23.0
+
+A minor release on 3.22.0 with app `v4.18.0`, `darpan-agent` `v0.15.0` and `shopify-darpan` `v0.23.1`. A run whose server stopped is closed within minutes, a scheduled job's lock is let go when its server dies, and the agent's drafts are decided one cause at a time (DAR-UI-224). The API contract stays at `9`: one read-only method is added, `get#AuditChangeExample`.
+
+- `darpan-docker-config` `v3.23.0` moves the refs of `darpan`, `darpan-agent`, `shopify-darpan` and `moqui-framework` (`f1a5e9ae`). Move them together: `darpan` 3.23.0 uses fields that the older framework does not have.
+- Upgrade data: `data/upgrade-data.xml`, the mascot's words and one scheduled job, loaded on boot. The job `scan_ReconciliationAutomations_5m` gets `lockHeartbeat` `N` and keeps its 9 minutes. No migration.
+- One new table, `RUNNER_INSTANCE`, and a new column `RUNNER_INSTANCE_ID` on `RECONCILIATION_RUN_RESULT` and `RECONCILIATION_AUTOMATION_EXECUTION`, added on boot. The framework adds its own columns for the job lock.
+- Before you upgrade on MySQL, add up the columns of `RECONCILIATION_AUTOMATION_EXECUTION`. By calculation the new column leaves 171 of the 65,535 bytes a row may have, so a column left over from an older version can make it fail. After the boot, read the log for "Row size too large". If the column was refused, scheduled runs cannot be recorded.
+- A run is closed when its server has been silent for 5 minutes. `darpan.reconciliation.runHealth.deadServerMinutes` sets another number, and 0 turns the rule off. A closed run is not started again.
+- A scheduled job's lock has a heartbeat. When its server dies, the job can run again after about 5 minutes, not after its `expireLockTime`. `lock_heartbeat_expire_time` sets the seconds (300), and 0 turns it off. An environment variable of the same name wins.
+- **Run now** is refused while a scheduled run of the same job is alive.
+- Up to 8 scheduled jobs run at once, so allow for about 12 more database connections.
+- If the server stops while the sweep for stuck runs is itself running, a cut-off run is closed after about 17 minutes.
+
+**To 3.23.0.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.23.0` tag and deploy the backend, then deploy app `v4.18.0`. To roll back, deploy app `v4.17.0` first, then backend 3.22.0. The new table and columns stay, unread.
+
 ## v3.22.0
 
 A minor release on 3.21.0 with app `v4.17.0`. An audit checks an order in the month it was completed, whenever it was placed (DAR-BE-579), and an ended month's morning re-check reads all of its open findings (DAR-BE-583). Two waiting runs that start together both run (DAR-BE-585). Deactivating a tenant stops all of its work (DAR-BE-556). The API contract stays at `9`: nine methods are added for a feature that is switched off, `validate#RunConclusions` holds a run's causes to the checks of a save and writes nothing (DRP-258), `activate#DataSourceDefinition` puts a saved source definition in use, and `verify#AuditFindings` takes `orders`.
