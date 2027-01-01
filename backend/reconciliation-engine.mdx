@@ -123,8 +123,6 @@ A key field with no path (`orderId`, record root blank) is read as a field of ea
 
 From 3.6.1 the summary records the extract's identity (`extractIdentity`: records, bytes and a SHA-256, streamed once per file version by `ExtractFingerprint`). Readers get the artifact only through `KeepArtifacts.forExtract(File)`, which returns it when the identity matches the extract on disk and `null` otherwise. A stale artifact, left beside an extract that was read again under the same name, therefore reads as no Keep: every record kept, none set aside, for the conclude pass, the sync pulse, return-presence verification and audit backtests alike. A summary written before 3.6.1 has no identity; it is accepted and logged for this release only (`KeepArtifacts.ACCEPT_UNIDENTIFIED`).
 
-A Keep decision saved through moqui-rules (stage `CDS_KEEP_FILE_1` or `CDS_KEEP_FILE_2`) is checked first by `judge.JudgeConfigServices.check#KeepRuleLines`, run as a pre-service ECA on `moqui.rules.RuleServices.store#Rule` (`service/KeepRule.secas.xml`). A line Keep cannot run in Spark (an exists, piece or field-to-field line, an ask, a date or list field, a field of the other side) is refused and nothing is saved.
-
 ## Kept copies
 
 A dataset (`darpan.dataset.Dataset`, one tenant, one system and connection) keeps a rolling copy of a source on disk, so a run can be served its window from the copy instead of reading the system live. `DatasetRead` records each refresh. A refresh reads what changed since the last read every day and the whole horizon weekly (`DRK_INCREMENTAL`, `DRK_FULL`), counting records that went missing. The copy keeps only the fields its checks read (`keptFieldsJson`).
@@ -234,7 +232,7 @@ Each stage writes one `ReconciliationRunStep` row with its own status, timing, a
 
 darpan-ui's `RUN_STAGE_SEQUENCE` holds the same order by position; change both together. Rows written before 3.4.4 number `VERIFY_MISSING` 6, `VERIFY_EXCHANGE` 7 and `VERIFY_RETURNS` 8, and rows written before `RECHECK` existed number `COMPARE` through `NOTIFY` one lower.
 
-Verification runs before `WRITE_OUTPUT`, so the file a user downloads is the corrected one. Lookup and brain answers are captured into the run folder, so a replay answers them without calling any system; a capture never changes a conclusion. Each pass has its own stage code and records the systems it rechecked in its own step metrics. A pass that declines to run records why.
+Verification runs before `WRITE_OUTPUT`, so the file a user downloads is the corrected one. Lookup and brain answers are captured into the run folder; a capture never changes a conclusion. Each pass has its own stage code and records the systems it rechecked in its own step metrics. A pass that declines to run records why.
 
 Rows written before 2.0.0 carry a single `VERIFY` code at 5, with `WRITE_OUTPUT` and `NOTIFY` at 6 and 7. New runs never enter `VERIFY`. A consumer that reads `stageCode` or `stageSequence` must accept every set.
 
@@ -283,12 +281,6 @@ The compare flow is:
 ## File and source handling
 
 The backend can compare uploaded files, text payloads, and configured sources. CSV and JSON inputs are normalized before comparison. The comparison layer receives structured data and saved run context, not UI-specific state.
-
-Generic file reconciliation is routed through:
-
-```text
-reconciliation.ReconciliationGenericServices.reconcile#GenericFiles
-```
 
 RuleSet comparison uses:
 
@@ -359,7 +351,6 @@ Generated output operations are exposed through facade services such as:
 ```text
 facade.ReconciliationFacadeServices.list#GeneratedOutputs
 facade.ReconciliationFacadeServices.get#GeneratedOutput
-facade.ReconciliationFacadeServices.delete#GeneratedOutput
 ```
 
 ## Run-completion notifications

@@ -23,11 +23,11 @@ screen/
 
 | Path | Purpose |
 | --- | --- |
-| `entity/` | Moqui entity definitions: `AuthEntities.xml` (tenant membership, config sharing, tenant settings), `JsonSchemaEntities.xml`, `MappingEntities.xml`, `RuleEntities.xml`, `ReconciliationEntities.xml` (runs, steps, automations, sources, chat spaces, connector registry), `MigrationEntities.xml`, `AdminEntities.xml` (admin audit log), `JudgeEntities.xml` (the judge's decisions and parameters), `DatasetEntities.xml` (kept copies), `PeakEntities.xml` (peak periods), `SyncPulseEntities.xml` (sync pairs, samples and tracked orders), `JobPulseEntities.xml` (job pulses and their checks), `RulesTenantEntities.xml` (the tenant stamp on moqui-rules entities), `OpsEntities.xml` (Darpan's run error cards, stored error log lines and daily error email sends; no tenant scope), and `QueryEntities.xml` (the tenant stamp on moqui-jexl's `jexl.script` entities). The `*.eecas.xml` files hold entity ECAs; from 3.6.1 `AccessScope.eecas.xml` and `RuleSetKieBase.eecas.xml` drop a request's cached access scope and a rule set's compiled `KieBase` after the writes that change them. |
+| `entity/` | Moqui entity definitions: `AuthEntities.xml` (tenant membership, config sharing, tenant settings), `JsonSchemaEntities.xml`, `MappingEntities.xml`, `RuleEntities.xml`, `ReconciliationEntities.xml` (runs, steps, automations, sources, chat spaces, connector registry), `MigrationEntities.xml`, `AdminEntities.xml` (admin audit log), `JudgeEntities.xml` (tables of the removed judge, kept for their data), `DatasetEntities.xml` (kept copies), `PeakEntities.xml` (peak periods), `SyncPulseEntities.xml` (sync pairs, samples and tracked orders), `JobPulseEntities.xml` (job pulses and their checks), `RulesTenantEntities.xml` (the tenant stamp on moqui-rules entities), `OpsEntities.xml` (Darpan's run error cards, stored error log lines and daily error email sends; no tenant scope), and `QueryEntities.xml` (the tenant stamp on moqui-jexl's `jexl.script` entities). The `*.eecas.xml` files hold entity ECAs; from 3.6.1 `AccessScope.eecas.xml` and `RuleSetKieBase.eecas.xml` drop a request's cached access scope and a rule set's compiled `KieBase` after the writes that change them. |
 | `service/facade/` | JSON-RPC facade services used by the app (`facade.*`). |
 | `service/reconciliation/` | Internal reconciliation, rule engine, automation, and notification services. |
 | `service/jsonschema/`, `service/migration/` | Internal schema and data-migration services. |
-| `service/judge/`, `service/dataset/`, `service/pulse/` | Internal judge (pair facts, decisions, replay), kept-copy and sync pulse services (`run#DuePulses` also runs due job pulses). |
+| `service/dataset/`, `service/pulse/` | Internal kept-copy and sync pulse services (`run#DuePulses` also runs due job pulses). |
 | `service/ops/` | `OpsServices` and `ErrorDigestServices`: run error cards, error log capture and the daily Darpan error email. Internal only. |
 | `service/query/` | `QueryHostServices`: tenant queries' read sources, deliveries, moqui-jexl hooks and the scripts migration. |
 | `screen/` | Moqui screens: the `darpan.xml` entrypoint (including the CSRF token and Slack OAuth callback endpoints), legacy backend screens, and the `Migrations` operator screen. |
@@ -54,7 +54,7 @@ Other components install beside `darpan` in the same Moqui runtime:
 | `darpan-demo` | In the 3.11.0 images only. A demo world of made-up Shopify, HotWax and NetSuite data in a MySQL schema of its own, read through the database reader as three demo-only systems (`SourceSystemConnector.demoOnly`). From 3.12.0 the images leave it out, and its repository stays for a demo instance of its own. `darpan` keeps `demoOnly` and `TenantSetting.demoTenant`, which names the only tenant offered those systems. |
 | `moqui-gql` | The read-only [GraphQL API](/graphql/overview): schema, per-tenant API keys with a maximum lifetime (`gql.apiKey.maxDays`), cost limits and throttling. |
 | `moqui-sftp` | SFTP transport for file sources. |
-| `moqui-rules` | Decisions as data (`rules.*` entities, `moqui.rules.*` services) on Drools 10.2.0. Required from 3.4.0: `darpan` compiles against it, Keep in Spark loads its value checks, and the image builds its jar. See [moqui-rules and the judge](/backend/rules-and-schemas#moqui-rules-and-the-judge). |
+| `moqui-rules` | Decisions as data (`rules.*` entities, `moqui.rules.*` services) on Drools 10.2.0. Required from 3.4.0: `darpan` compiles against it, Keep in Spark loads its value checks, and the image builds its jar. See [moqui-rules](/backend/rules-and-schemas#moqui-rules). |
 | `moqui-jexl` | User scripts in a sandbox (`jexl.script.*` entities, `moqui.jexl.*` services): read step, limits, schedules and deliveries. Required from 3.4.0: `darpan` compiles against it and declares `depends-on` it, so the server does not start without it, and the image builds its jar. See [Tenant queries](/backend/tenant-queries). |
 
 ## Runtime stack
@@ -65,7 +65,7 @@ The component uses these runtime pieces:
 - XML service definitions and XML actions for contracts and orchestration
 - Groovy helpers for dense processing
 - Apache Spark SQL for file and dataset comparison
-- Drools for RuleSet compilation and execution, and moqui-rules for Keep and judge decisions
+- Drools for RuleSet compilation and execution, and moqui-rules for Keep's value checks
 - moqui-jexl (Apache Commons JEXL) for tenant queries
 - webauthn4j for passkey and security-key sign-in
 - JSON Schema, JSONPath, and schema inference libraries
