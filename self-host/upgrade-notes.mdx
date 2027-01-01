@@ -7,6 +7,17 @@ What each release needs when you upgrade a Darpan you run yourself, newest first
 
 Version key: headings carry the backend version (`drpn-ai/darpan`); the app (`darpan-ui`) has its own tags, named in each entry: `v2.x` alongside backend `v1.x`, `v3.x` from backend `v2.0.0`, and `v4.x` from backend `v3.0.0`. Backend and app tags are cut together for major and minor releases. A patch can be backend-only or carry an app tag too, as `v1.5.1` did with app `v2.6.1`.
 
+## v3.24.1
+
+A correction to 3.24.0, backend only. 3.24.0 began to look at last month's orders that change this month. When such an order had a new exchange, an audit could take the exchange for the order itself and report the order as missing, or leave it out (DAR-BE-595).
+
+- `darpan-docker-config` `v3.24.1` moves only the ref of `darpan`. The app stays `v4.19.0`.
+- No upgrade data, migration, new table or column, or setting. The API contract stays `10`.
+- HotWax is asked for some more orders by id, 100 in a request.
+- Findings that 3.24.0 opened by mistake may stay open until they are checked again by id.
+
+**To 3.24.1.** Check live runs before the roll. Build from the `darpan-docker-config` `v3.24.1` tag and deploy the backend. To roll back, deploy backend 3.24.0. There is nothing to undo first.
+
 ## v3.24.0
 
 A minor release on 3.23.0 with app `v4.19.0`, `netsuite-darpan` `v0.19.0` and `shopify-darpan` `v0.24.0`. The audit update in Slack says what broke (DAR-BE-592), an insight's schedule can place its files in the NetSuite File Cabinet (DAR-BE-593), Darpan can read Slack channels (DAR-BE-591), and an audit checks last month's orders that change this month (DAR-BE-595).
